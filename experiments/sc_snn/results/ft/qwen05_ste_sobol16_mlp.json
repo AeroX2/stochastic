@@ -1,0 +1,50 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "spike_mode": "none",
+  "target_sparsity": 0.8,
+  "tau": 0.15,
+  "sc_mode": "h_sobol_sm",
+  "sc_K": 16,
+  "sc_scope": "mlp",
+  "down_no_rotate": false,
+  "steps": 256,
+  "seed": 0,
+  "tokens_seen": 524288,
+  "zero_shot_ppl": 24.07372344295908,
+  "zero_shot_sparsity": null,
+  "final_val_ppl": 20.41979603431737,
+  "final_sparsity": null,
+  "elapsed_min": 32.34,
+  "history": [
+    {
+      "step": 0,
+      "val_loss": 3.1811209321022034,
+      "val_ppl": 24.07372344295908,
+      "sparsity": null
+    },
+    {
+      "step": 64,
+      "val_loss": 3.0186790227890015,
+      "val_ppl": 20.464241025439648,
+      "sparsity": null
+    },
+    {
+      "step": 128,
+      "val_loss": 3.034519463777542,
+      "val_ppl": 20.790984677377345,
+      "sparsity": null
+    },
+    {
+      "step": 192,
+      "val_loss": 3.014488458633423,
+      "val_ppl": 20.378663744304703,
+      "sparsity": null
+    },
+    {
+      "step": 256,
+      "val_loss": 3.0165048241615295,
+      "val_ppl": 20.41979603431737,
+      "sparsity": null
+    }
+  ]
+}

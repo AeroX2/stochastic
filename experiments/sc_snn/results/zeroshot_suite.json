@@ -1,0 +1,793 @@
+{
+  "part1": {
+    "dense_ppl": 15.588241551910809,
+    "audit": [
+      {
+        "outlier_frac": 0.0,
+        "rms_c": 1.0,
+        "K": 64,
+        "ppl": 318528.9786861049,
+        "ratio": 20433.926278686613
+      },
+      {
+        "outlier_frac": 0.0,
+        "rms_c": 2.0,
+        "K": 64,
+        "ppl": 409241.89141120703,
+        "ratio": 26253.24287209561
+      },
+      {
+        "outlier_frac": 0.05,
+        "rms_c": 1.0,
+        "K": 64,
+        "ppl": 341666.6176067442,
+        "ratio": 21918.227047544224
+      },
+      {
+        "outlier_frac": 0.05,
+        "rms_c": 2.0,
+        "K": 64,
+        "ppl": 393313.1575321474,
+        "ratio": 25231.39997685852
+      },
+      {
+        "outlier_frac": 0.2,
+        "rms_c": 1.0,
+        "K": 64,
+        "ppl": 370374.0516803461,
+        "ratio": 23759.835286549405
+      },
+      {
+        "outlier_frac": 0.2,
+        "rms_c": 2.0,
+        "K": 64,
+        "ppl": 332177.2421562446,
+        "ratio": 21309.47490453317
+      },
+      {
+        "outlier_frac": 0.5,
+        "rms_c": 1.0,
+        "K": 64,
+        "ppl": 400277.2993051758,
+        "ratio": 25678.156062196107
+      },
+      {
+        "outlier_frac": 0.5,
+        "rms_c": 2.0,
+        "K": 64,
+        "ppl": 310208.4415202561,
+        "ratio": 19900.156184212497
+      }
+    ],
+    "ablation": [
+      {
+        "label": "1. Unrot Bipolar Bernoulli (per-row)",
+        "mode": "bern_bipolar",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 31140661.983717997,
+        "ratio": 1997702.042274343,
+        "activity": {
+          "mean_bit_ones_x": 0.5,
+          "mean_bit_ones_w": 0.5001,
+          "approx_and_activity": 0.25
+        }
+      },
+      {
+        "label": "2. Unrot Sign-Mag Bernoulli (per-row)",
+        "mode": "bern_sm",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 1244154.2518897946,
+        "ratio": 79813.63694850405,
+        "activity": {
+          "mean_bit_ones_x": 0.1083,
+          "mean_bit_ones_w": 0.1986,
+          "approx_and_activity": 0.0215
+        }
+      },
+      {
+        "label": "3. Hadamard + Bipolar Bernoulli (per-row)",
+        "mode": "h_bern_bipolar",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 20015240.497357953,
+        "ratio": 1283996.0447562146,
+        "activity": {
+          "mean_bit_ones_x": 0.5,
+          "mean_bit_ones_w": 0.5,
+          "approx_and_activity": 0.25
+        }
+      },
+      {
+        "label": "4. Hadamard + Sign-Mag Bernoulli (per-row)",
+        "mode": "h_bern_sm",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 11770.501555201348,
+        "ratio": 755.0884758876808,
+        "activity": {
+          "mean_bit_ones_x": 0.2203,
+          "mean_bit_ones_w": 0.2267,
+          "approx_and_activity": 0.0499
+        }
+      },
+      {
+        "label": "5. Hadamard + Sign-Mag Hammersley (per-row)",
+        "mode": "h_hammersley_sm",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 189.0582967869172,
+        "ratio": 12.128263226954063,
+        "activity": {
+          "mean_bit_ones_x": 0.2162,
+          "mean_bit_ones_w": 0.2266,
+          "approx_and_activity": 0.049
+        }
+      },
+      {
+        "label": "6. Hadamard + Sign-Mag Sobol-2D (per-row)",
+        "mode": "h_sobol_sm",
+        "K": 32,
+        "group_scale": false,
+        "ppl": 23.21736248076494,
+        "ratio": 1.4894151083974545,
+        "activity": {
+          "mean_bit_ones_x": 0.216,
+          "mean_bit_ones_w": 0.2268,
+          "approx_and_activity": 0.049
+        }
+      },
+      {
+        "label": "7. Hadamard + Sign-Mag Sobol-2D (grp128)",
+        "mode": "h_sobol_sm",
+        "K": 32,
+        "group_scale": true,
+        "ppl": 17.553403200121508,
+        "ratio": 1.1260669230500735,
+        "activity": {
+          "mean_bit_ones_x": 0.3102,
+          "mean_bit_ones_w": 0.2876,
+          "approx_and_activity": 0.0892
+        }
+      },
+      {
+        "label": "8. Hadamard + Sign-Mag Sobol-2D K=64 (grp128)",
+        "mode": "h_sobol_sm",
+        "K": 64,
+        "group_scale": true,
+        "ppl": 16.28514012401486,
+        "ratio": 1.044706682904758,
+        "activity": {
+          "mean_bit_ones_x": 0.3107,
+          "mean_bit_ones_w": 0.2874,
+          "approx_and_activity": 0.0893
+        }
+      }
+    ],
+    "unified": [
+      {
+        "sparsity": 0.5,
+        "K": 32,
+        "down_rotate": false,
+        "ppl": 19.74191260038576,
+        "ratio": 1.2664618093479436,
+        "down_bit_ones_x": 0.1116,
+        "down_bit_ones_w": 0.2596,
+        "down_and_activity": 0.02898
+      },
+      {
+        "sparsity": 0.5,
+        "K": 32,
+        "down_rotate": true,
+        "ppl": 18.197843763058625,
+        "ratio": 1.167408376529034,
+        "down_bit_ones_x": 0.3116,
+        "down_bit_ones_w": 0.2877,
+        "down_and_activity": 0.08964
+      },
+      {
+        "sparsity": 0.5,
+        "K": 64,
+        "down_rotate": false,
+        "ppl": 17.323124024271806,
+        "ratio": 1.1112943026051796,
+        "down_bit_ones_x": 0.1117,
+        "down_bit_ones_w": 0.2597,
+        "down_and_activity": 0.02901
+      },
+      {
+        "sparsity": 0.5,
+        "K": 64,
+        "down_rotate": true,
+        "ppl": 16.846771332872134,
+        "ratio": 1.0807358403300502,
+        "down_bit_ones_x": 0.3127,
+        "down_bit_ones_w": 0.2878,
+        "down_and_activity": 0.08999
+      },
+      {
+        "sparsity": 0.7,
+        "K": 32,
+        "down_rotate": false,
+        "ppl": 21.637515091121323,
+        "ratio": 1.3880664486154946,
+        "down_bit_ones_x": 0.0882,
+        "down_bit_ones_w": 0.2596,
+        "down_and_activity": 0.0229
+      },
+      {
+        "sparsity": 0.7,
+        "K": 32,
+        "down_rotate": true,
+        "ppl": 20.382433192210527,
+        "ratio": 1.3075517930829117,
+        "down_bit_ones_x": 0.3146,
+        "down_bit_ones_w": 0.2877,
+        "down_and_activity": 0.0905
+      },
+      {
+        "sparsity": 0.7,
+        "K": 64,
+        "down_rotate": false,
+        "ppl": 19.070275113646638,
+        "ratio": 1.2233756482500107,
+        "down_bit_ones_x": 0.0882,
+        "down_bit_ones_w": 0.2597,
+        "down_and_activity": 0.02291
+      },
+      {
+        "sparsity": 0.7,
+        "K": 64,
+        "down_rotate": true,
+        "ppl": 18.71893814794396,
+        "ratio": 1.2008370594981823,
+        "down_bit_ones_x": 0.3157,
+        "down_bit_ones_w": 0.2878,
+        "down_and_activity": 0.09085
+      },
+      {
+        "sparsity": 0.8,
+        "K": 32,
+        "down_rotate": false,
+        "ppl": 25.691948974307568,
+        "ratio": 1.648162102745851,
+        "down_bit_ones_x": 0.0705,
+        "down_bit_ones_w": 0.2596,
+        "down_and_activity": 0.0183
+      },
+      {
+        "sparsity": 0.8,
+        "K": 32,
+        "down_rotate": true,
+        "ppl": 24.455983662540614,
+        "ratio": 1.568873793820753,
+        "down_bit_ones_x": 0.3189,
+        "down_bit_ones_w": 0.2877,
+        "down_and_activity": 0.09175
+      },
+      {
+        "sparsity": 0.8,
+        "K": 64,
+        "down_rotate": false,
+        "ppl": 22.68979538311953,
+        "ratio": 1.4555711949651058,
+        "down_bit_ones_x": 0.0705,
+        "down_bit_ones_w": 0.2597,
+        "down_and_activity": 0.01829
+      },
+      {
+        "sparsity": 0.8,
+        "K": 64,
+        "down_rotate": true,
+        "ppl": 22.02956360860714,
+        "ratio": 1.4132167207728927,
+        "down_bit_ones_x": 0.3201,
+        "down_bit_ones_w": 0.2878,
+        "down_and_activity": 0.0921
+      }
+    ]
+  },
+  "part2": {
+    "Qwen2.5-0.5B": {
+      "model_id": "Qwen/Qwen2.5-0.5B",
+      "dense_ppl": 15.884197886253135,
+      "eval_batches": 4,
+      "batch_size": 4,
+      "runs": [
+        {
+          "label": "MLP  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "mlp",
+          "ppl": 23.81608850833818,
+          "ratio": 1.4993573285151303
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "mlp",
+          "ppl": 17.553403200121508,
+          "ratio": 1.1050859052387514
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "mlp",
+          "ppl": 16.28514012401486,
+          "ratio": 1.0252415791236595
+        },
+        {
+          "label": "MLP  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 19.3973883401218,
+          "ratio": 1.2211751880092812
+        },
+        {
+          "label": "MLP  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 16.771226617506624,
+          "ratio": 1.055843470196324
+        },
+        {
+          "label": "MLP  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 16.135468582735516,
+          "ratio": 1.0158189099809591
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "all",
+          "ppl": 32.0980926970153,
+          "ratio": 2.0207562841303033
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "all",
+          "ppl": 18.374752984809998,
+          "ratio": 1.1567945146737497
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "all",
+          "ppl": 16.50377832398095,
+          "ratio": 1.0390060890807729
+        },
+        {
+          "label": "ALL  H-Sobol-SM Mixed-K",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 37.5,
+          "scope": "all",
+          "ppl": 19.892066433351058,
+          "ratio": 1.2523179688265218
+        },
+        {
+          "label": "ALL  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 21.273296889885053,
+          "ratio": 1.3392742297863132
+        },
+        {
+          "label": "ALL  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 16.942994232471435,
+          "ratio": 1.0666572120166438
+        },
+        {
+          "label": "ALL  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 16.19353356647615,
+          "ratio": 1.0194744287648752
+        }
+      ]
+    },
+    "SmolLM2-360M": {
+      "model_id": "HuggingFaceTB/SmolLM2-360M",
+      "dense_ppl": 10.673816422928235,
+      "eval_batches": 4,
+      "batch_size": 4,
+      "runs": [
+        {
+          "label": "MLP  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "mlp",
+          "ppl": 16.291342915575292,
+          "ratio": 1.5262903417169653
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "mlp",
+          "ppl": 11.951444941563684,
+          "ratio": 1.1196974416658505
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "mlp",
+          "ppl": 11.05391611544333,
+          "ratio": 1.0356104768392502
+        },
+        {
+          "label": "MLP  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 14.266984286225407,
+          "ratio": 1.3366338450021262
+        },
+        {
+          "label": "MLP  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 11.282212492463696,
+          "ratio": 1.0569989257289993
+        },
+        {
+          "label": "MLP  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 10.830405880629625,
+          "ratio": 1.0146704282233132
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "all",
+          "ppl": 20.262133039083636,
+          "ratio": 1.898302559856558
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "all",
+          "ppl": 12.322286348253845,
+          "ratio": 1.1544405356067922
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "all",
+          "ppl": 11.072216061040656,
+          "ratio": 1.0373249475470296
+        },
+        {
+          "label": "ALL  H-Sobol-SM Mixed-K",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 35.0,
+          "scope": "all",
+          "ppl": 13.114895537445184,
+          "ratio": 1.2286978731687113
+        },
+        {
+          "label": "ALL  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 16.458680269425667,
+          "ratio": 1.5419677102625702
+        },
+        {
+          "label": "ALL  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 11.493750528508947,
+          "ratio": 1.0768173325352894
+        },
+        {
+          "label": "ALL  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 10.852379814658644,
+          "ratio": 1.0167291046290472
+        }
+      ]
+    },
+    "GPT-2-124M": {
+      "model_id": "openai-community/gpt2",
+      "dense_ppl": 26.443341484652166,
+      "eval_batches": 4,
+      "batch_size": 4,
+      "runs": [
+        {
+          "label": "MLP  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "mlp",
+          "ppl": 31.721674835264437,
+          "ratio": 1.1996091664011463
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "mlp",
+          "ppl": 27.933241026775352,
+          "ratio": 1.0563430889771601
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "mlp",
+          "ppl": 26.812689970520676,
+          "ratio": 1.013967542115768
+        },
+        {
+          "label": "MLP  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 29.1584635636968,
+          "ratio": 1.1026769661701228
+        },
+        {
+          "label": "MLP  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 26.90492148228926,
+          "ratio": 1.017455433834071
+        },
+        {
+          "label": "MLP  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 26.59093076657182,
+          "ratio": 1.0055813400891607
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "all",
+          "ppl": 41.36683457766412,
+          "ratio": 1.564357310957604
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "all",
+          "ppl": 28.706666987608195,
+          "ratio": 1.0855915090863109
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "all",
+          "ppl": 27.04934833295866,
+          "ratio": 1.022917181198837
+        },
+        {
+          "label": "ALL  H-Sobol-SM Mixed-K",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 35.0,
+          "scope": "all",
+          "ppl": 30.748131609475035,
+          "ratio": 1.1627929710517633
+        },
+        {
+          "label": "ALL  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 34.602718871680416,
+          "ratio": 1.308560754009246
+        },
+        {
+          "label": "ALL  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 27.438234251790032,
+          "ratio": 1.0376235646208065
+        },
+        {
+          "label": "ALL  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 26.75442688545789,
+          "ratio": 1.0117642243128115
+        }
+      ]
+    },
+    "Qwen2.5-1.5B": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "dense_ppl": 13.073999850976014,
+      "eval_batches": 4,
+      "batch_size": 2,
+      "runs": [
+        {
+          "label": "MLP  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "mlp",
+          "ppl": 16.70311666752219,
+          "ratio": 1.2775827488077607
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "mlp",
+          "ppl": 13.855172828218539,
+          "ratio": 1.0597501136719232
+        },
+        {
+          "label": "MLP  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "mlp",
+          "ppl": 13.258168587602656,
+          "ratio": 1.0140866405634
+        },
+        {
+          "label": "MLP  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 14.794357748632988,
+          "ratio": 1.131586195293443
+        },
+        {
+          "label": "MLP  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 13.330437869435976,
+          "ratio": 1.0196143507253304
+        },
+        {
+          "label": "MLP  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "mlp",
+          "ppl": 13.211232084869067,
+          "ratio": 1.0104965760637368
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=16",
+          "mode": "h_sobol_sm",
+          "K": 16,
+          "avg_K": 16.0,
+          "scope": "all",
+          "ppl": 19.29832447100319,
+          "ratio": 1.4760841893051202
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=32",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 32.0,
+          "scope": "all",
+          "ppl": 14.286454220086068,
+          "ratio": 1.0927378295036114
+        },
+        {
+          "label": "ALL  H-Sobol-SM K=64",
+          "mode": "h_sobol_sm",
+          "K": 64,
+          "avg_K": 64.0,
+          "scope": "all",
+          "ppl": 13.284562649343966,
+          "ratio": 1.01610546127949
+        },
+        {
+          "label": "ALL  H-Sobol-SM Mixed-K",
+          "mode": "h_sobol_sm",
+          "K": 32,
+          "avg_K": 37.6,
+          "scope": "all",
+          "ppl": 14.832193474262512,
+          "ratio": 1.1344801624083882
+        },
+        {
+          "label": "ALL  H-W4A4 INT4",
+          "mode": "h_int4",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 15.521489268273672,
+          "ratio": 1.1872028029061776
+        },
+        {
+          "label": "ALL  H-W5A5 INT5",
+          "mode": "h_int5",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 13.460353028515451,
+          "ratio": 1.029551260665694
+        },
+        {
+          "label": "ALL  H-W6A6 INT6",
+          "mode": "h_int6",
+          "K": 1,
+          "avg_K": 1.0,
+          "scope": "all",
+          "ppl": 13.27682484721297,
+          "ratio": 1.0155136146970214
+        }
+      ]
+    }
+  }
+}

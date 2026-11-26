@@ -1,0 +1,236 @@
+[
+  {
+    "layer": "Qwen2.5-0.5B MLP proj (4864x896)",
+    "O": 4864,
+    "D": 896,
+    "rows": [
+      {
+        "label": "Dense FP32",
+        "dram_MB": 17.433,
+        "compute_uJ": 20.047,
+        "dram_uJ": 2091.909,
+        "total_uJ": 2111.957,
+        "compute_vs_fp16": 0.33,
+        "dram_vs_fp16": 0.5,
+        "notes": "Exact FP32 FMA"
+      },
+      {
+        "label": "Dense FP16",
+        "dram_MB": 8.716,
+        "compute_uJ": 6.537,
+        "dram_uJ": 1045.955,
+        "total_uJ": 1052.492,
+        "compute_vs_fp16": 1.0,
+        "dram_vs_fp16": 1.0,
+        "notes": "Exact FP16 FMA"
+      },
+      {
+        "label": "H-W8A8 INT8 (grp128)",
+        "dram_MB": 4.426,
+        "compute_uJ": 1.002,
+        "dram_uJ": 531.149,
+        "total_uJ": 532.151,
+        "compute_vs_fp16": 6.52,
+        "dram_vs_fp16": 1.97,
+        "notes": "8x8 int multiplier"
+      },
+      {
+        "label": "H-W4A4 INT4 (grp128)",
+        "dram_MB": 2.247,
+        "compute_uJ": 0.283,
+        "dram_uJ": 269.66,
+        "total_uJ": 269.943,
+        "compute_vs_fp16": 23.08,
+        "dram_vs_fp16": 3.88,
+        "notes": "4x4 int multiplier"
+      },
+      {
+        "label": "Bipolar Bernoulli SC K=1024",
+        "dram_MB": 5.516,
+        "compute_uJ": 13.388,
+        "dram_uJ": 661.893,
+        "total_uJ": 675.281,
+        "compute_vs_fp16": 0.49,
+        "dram_vs_fp16": 1.58,
+        "notes": "Needs K>=1024; 50% bit activity"
+      },
+      {
+        "label": "HS-Sobol-SC K=32 (6b packed)",
+        "dram_MB": 3.337,
+        "compute_uJ": 0.189,
+        "dram_uJ": 400.404,
+        "total_uJ": 400.594,
+        "compute_vs_fp16": 34.57,
+        "dram_vs_fp16": 2.61,
+        "notes": "0 mults; measured AND act=0.089"
+      },
+      {
+        "label": "HS-Sobol-SC K=64 (7b packed)",
+        "dram_MB": 3.881,
+        "compute_uJ": 0.378,
+        "dram_uJ": 465.777,
+        "total_uJ": 466.155,
+        "compute_vs_fp16": 17.28,
+        "dram_vs_fp16": 2.25,
+        "notes": "0 mults; measured AND act=0.089"
+      },
+      {
+        "label": "Bi-Spike 80% + Dense FP16 (down)",
+        "dram_MB": 1.743,
+        "compute_uJ": 1.307,
+        "dram_uJ": 209.191,
+        "total_uJ": 210.498,
+        "compute_vs_fp16": 5.0,
+        "dram_vs_fp16": 5.0,
+        "notes": "Skips 80% DRAM + MACs"
+      },
+      {
+        "label": "Bi-Spike 80% + INT4 (down)",
+        "dram_MB": 0.449,
+        "compute_uJ": 0.057,
+        "dram_uJ": 53.932,
+        "total_uJ": 53.989,
+        "compute_vs_fp16": 115.38,
+        "dram_vs_fp16": 19.39,
+        "notes": "Skips 80% cols + 4b weights"
+      },
+      {
+        "label": "Bi-Spike 80% + Sobol-SC K=32 (down)",
+        "dram_MB": 0.667,
+        "compute_uJ": 0.038,
+        "dram_uJ": 80.081,
+        "total_uJ": 80.119,
+        "compute_vs_fp16": 171.58,
+        "dram_vs_fp16": 13.06,
+        "notes": "Skips 80% cols; measured total AND=0.0183"
+      },
+      {
+        "label": "Bi-Spike 80% + Sobol-SC K=64 (down)",
+        "dram_MB": 0.776,
+        "compute_uJ": 0.076,
+        "dram_uJ": 93.155,
+        "total_uJ": 93.232,
+        "compute_vs_fp16": 85.79,
+        "dram_vs_fp16": 11.23,
+        "notes": "Skips 80% cols; measured total AND=0.0183"
+      }
+    ]
+  },
+  {
+    "layer": "Qwen2.5-1.5B MLP proj (8960x1536)",
+    "O": 8960,
+    "D": 1536,
+    "rows": [
+      {
+        "label": "Dense FP32",
+        "dram_MB": 55.05,
+        "compute_uJ": 63.308,
+        "dram_uJ": 6606.029,
+        "total_uJ": 6669.337,
+        "compute_vs_fp16": 0.33,
+        "dram_vs_fp16": 0.5,
+        "notes": "Exact FP32 FMA"
+      },
+      {
+        "label": "Dense FP16",
+        "dram_MB": 27.525,
+        "compute_uJ": 20.644,
+        "dram_uJ": 3303.014,
+        "total_uJ": 3323.658,
+        "compute_vs_fp16": 1.0,
+        "dram_vs_fp16": 1.0,
+        "notes": "Exact FP16 FMA"
+      },
+      {
+        "label": "H-W8A8 INT8 (grp128)",
+        "dram_MB": 13.978,
+        "compute_uJ": 3.165,
+        "dram_uJ": 1677.312,
+        "total_uJ": 1680.477,
+        "compute_vs_fp16": 6.52,
+        "dram_vs_fp16": 1.97,
+        "notes": "8x8 int multiplier"
+      },
+      {
+        "label": "H-W4A4 INT4 (grp128)",
+        "dram_MB": 7.096,
+        "compute_uJ": 0.895,
+        "dram_uJ": 851.558,
+        "total_uJ": 852.453,
+        "compute_vs_fp16": 23.08,
+        "dram_vs_fp16": 3.88,
+        "notes": "4x4 int multiplier"
+      },
+      {
+        "label": "Bipolar Bernoulli SC K=1024",
+        "dram_MB": 17.418,
+        "compute_uJ": 42.279,
+        "dram_uJ": 2090.189,
+        "total_uJ": 2132.467,
+        "compute_vs_fp16": 0.49,
+        "dram_vs_fp16": 1.58,
+        "notes": "Needs K>=1024; 50% bit activity"
+      },
+      {
+        "label": "HS-Sobol-SC K=32 (6b packed)",
+        "dram_MB": 10.537,
+        "compute_uJ": 0.597,
+        "dram_uJ": 1264.435,
+        "total_uJ": 1265.032,
+        "compute_vs_fp16": 34.57,
+        "dram_vs_fp16": 2.61,
+        "notes": "0 mults; measured AND act=0.089"
+      },
+      {
+        "label": "HS-Sobol-SC K=64 (7b packed)",
+        "dram_MB": 12.257,
+        "compute_uJ": 1.194,
+        "dram_uJ": 1470.874,
+        "total_uJ": 1472.068,
+        "compute_vs_fp16": 17.28,
+        "dram_vs_fp16": 2.25,
+        "notes": "0 mults; measured AND act=0.089"
+      },
+      {
+        "label": "Bi-Spike 80% + Dense FP16 (down)",
+        "dram_MB": 5.505,
+        "compute_uJ": 4.129,
+        "dram_uJ": 660.603,
+        "total_uJ": 664.732,
+        "compute_vs_fp16": 5.0,
+        "dram_vs_fp16": 5.0,
+        "notes": "Skips 80% DRAM + MACs"
+      },
+      {
+        "label": "Bi-Spike 80% + INT4 (down)",
+        "dram_MB": 1.419,
+        "compute_uJ": 0.179,
+        "dram_uJ": 170.312,
+        "total_uJ": 170.491,
+        "compute_vs_fp16": 115.38,
+        "dram_vs_fp16": 19.39,
+        "notes": "Skips 80% cols + 4b weights"
+      },
+      {
+        "label": "Bi-Spike 80% + Sobol-SC K=32 (down)",
+        "dram_MB": 2.107,
+        "compute_uJ": 0.12,
+        "dram_uJ": 252.887,
+        "total_uJ": 253.007,
+        "compute_vs_fp16": 171.58,
+        "dram_vs_fp16": 13.06,
+        "notes": "Skips 80% cols; measured total AND=0.0183"
+      },
+      {
+        "label": "Bi-Spike 80% + Sobol-SC K=64 (down)",
+        "dram_MB": 2.451,
+        "compute_uJ": 0.241,
+        "dram_uJ": 294.175,
+        "total_uJ": 294.415,
+        "compute_vs_fp16": 85.79,
+        "dram_vs_fp16": 11.23,
+        "notes": "Skips 80% cols; measured total AND=0.0183"
+      }
+    ]
+  }
+]

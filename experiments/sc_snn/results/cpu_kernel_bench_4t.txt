@@ -1,0 +1,31 @@
+=== PART A: AVX-512 In-Register ZMM-LUT Sobol-SC K=32 vs FP32 vs INT4 (Batch-1 Decode) ===
+
+Qwen2.5-0.5B gate_proj (4864x896) (FWHT+encode overhead=10.64 us, AVX vs scalar max_diff=0.00e+00)
+  Dense FP32 (AVX-512)              |   550.9 us (1.00x) | 17.43 MB |  31.6 GB/s | SNR=  inf
+  H-INT4 grp128 (AVX-512)           |   199.6 us (2.76x) |  2.32 MB |  11.6 GB/s | SNR= 8.72
+  H-Sobol-SC K=32 (Scalar POPCNT)   |  6922.4 us (0.08x) |  4.49 MB |   0.6 GB/s | SNR= 9.89
+  H-Sobol-SC K=32 (AVX-512 ZMM-LUT) |   577.5 us (0.95x) |  4.49 MB |   7.8 GB/s | SNR= 9.89
+
+Qwen2.5-1.5B gate_proj (8960x1536) (FWHT+encode overhead=18.09 us, AVX vs scalar max_diff=0.00e+00)
+  Dense FP32 (AVX-512)              |  2700.7 us (1.00x) | 55.05 MB |  20.4 GB/s | SNR=  inf
+  H-INT4 grp128 (AVX-512)           |   625.7 us (4.32x) |  7.31 MB |  11.7 GB/s | SNR= 8.54
+  H-Sobol-SC K=32 (Scalar POPCNT)   | 21853.9 us (0.12x) | 14.19 MB |   0.6 GB/s | SNR= 8.35
+  H-Sobol-SC K=32 (AVX-512 ZMM-LUT) |  1777.2 us (1.52x) | 14.19 MB |   8.0 GB/s | SNR= 8.35
+
+=== PART B: Column-Skipping Sparse down_proj (FP32 vs INT4) ===
+
+Qwen2.5-0.5B down_proj (896x4864) (Dense FP32 = 563.8 us)
+  sp=   0% | Sparse-FP32= 963.7 us ( 0.59x) | Sparse-INT4= 312.5 us ( 1.80x)
+  sp=  50% | Sparse-FP32= 427.7 us ( 1.32x) | Sparse-INT4= 168.1 us ( 3.35x)
+  sp=  70% | Sparse-FP32= 211.0 us ( 2.67x) | Sparse-INT4= 103.4 us ( 5.45x)
+  sp=  80% | Sparse-FP32= 137.2 us ( 4.11x) | Sparse-INT4=  66.0 us ( 8.54x)
+  sp=  85% | Sparse-FP32= 103.2 us ( 5.46x) | Sparse-INT4=  48.9 us (11.52x)
+  sp=  90% | Sparse-FP32=  67.6 us ( 8.34x) | Sparse-INT4=  33.0 us (17.06x)
+
+Qwen2.5-1.5B down_proj (1536x8960) (Dense FP32 = 2621.3 us)
+  sp=   0% | Sparse-FP32=3756.2 us ( 0.70x) | Sparse-INT4= 993.7 us ( 2.64x)
+  sp=  50% | Sparse-FP32=1904.9 us ( 1.38x) | Sparse-INT4= 527.3 us ( 4.97x)
+  sp=  70% | Sparse-FP32=1084.9 us ( 2.42x) | Sparse-INT4= 326.4 us ( 8.03x)
+  sp=  80% | Sparse-FP32= 617.1 us ( 4.25x) | Sparse-INT4= 222.7 us (11.77x)
+  sp=  85% | Sparse-FP32= 406.7 us ( 6.45x) | Sparse-INT4= 169.5 us (15.47x)
+  sp=  90% | Sparse-FP32= 227.4 us (11.53x) | Sparse-INT4= 110.7 us (23.69x)

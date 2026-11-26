@@ -60,48 +60,135 @@ Traditional LLMs rely on dense floating-point matrix multiplications. By replaci
 | **Spike-Driven-Transformer-V3** | https://github.com/BICLab/Spike-Driven-Transformer-V3 | IEEE T-PAMI 2025, efficient spike firing approximation |
 | **SpikingBERT** | https://github.com/NeuroCompLab-psu/SpikingBERT | Knowledge distillation approach for spiking language models |
 
-## Ready for training (environment)
+## Ready for training (RX 9070 / ROCm on WSL)
 
-A **Python 3.12** venv with PyTorch and nanochat deps is in `nanochat/.venv312` so `torch.compile` works.
+The local GPU environment uses Ubuntu 24.04 under WSL2, AMD ROCm 7.2, and
+PyTorch 2.9.1. The venv lives in the Linux filesystem at
+`~/.venvs/stochastic-rocm`.
 
-- **Validation (all four variants, synthetic data):**  
-  From repo root:  
-  `.\run_validation.ps1`  
-  Or:  
-  `$env:PYTHONPATH=".;nanochat"; nanochat\.venv312\Scripts\python -m experiments.run_validation`
+- **Enter the environment from Windows:**
 
-- **First-time setup** (if `.venv312` is missing):  
-  1. `cd nanochat` then `pyenv local 3.12.10` (so `python` is 3.12).  
-  2. Run `.\setup_training_env.ps1` from repo root (creates venv, installs torch + deps).
+  ```powershell
+  wsl -d Ubuntu-24.04
+  ```
 
-- **GPU training:** Right now the venv has **PyTorch CPU**. For GPU, install [CUDA 12.x](https://developer.nvidia.com/cuda-downloads), then in the same venv:  
-  `nanochat\.venv312\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu126`  
-  Then run training as below (or on an AWS/cloud GPU node with this env recreated there).
+  Then, inside Ubuntu:
 
-- **One-time before first training:** Prepare data and tokenizer (from `nanochat` with `.venv312` active):  
-  `python -m nanochat.dataset -n 8`  
+  ```bash
+  source ~/.venvs/stochastic-rocm/bin/activate
+  cd /mnt/c/Users/James/Documents/git/stochastic
+  export PYTHONPATH="$PWD:$PWD/nanochat"
+  ```
+
+- **Validate the GPU and all four variants:**
+
+  ```bash
+  python -m experiments.run_smoke_test
+  python -m experiments.run_validation
+  ```
+
+- **Recreate the environment on this machine:**
+
+  ```powershell
+  wsl -d Ubuntu-24.04 -u root -- bash /mnt/c/Users/James/Documents/git/stochastic/setup_rocm_wsl.sh system
+  wsl -d Ubuntu-24.04 -- bash /mnt/c/Users/James/Documents/git/stochastic/setup_rocm_wsl.sh venv
+  ```
+
+  The first command installs the ROCm system stack and must run as root. The
+  second creates the project venv as the normal WSL user.
+
+- **One-time before first training:** Prepare data and tokenizer with the ROCm venv active:
+
+  `python -m nanochat.dataset -n 8`
+
   then  
-  `python -m scripts.tok_train --max-chars=2000000000`.  
+  `python -m scripts.tok_train --max-chars=2000000000`.
+
   See nanochat README for details.
-- **Run training:**  
-  `$env:PYTHONPATH=".;nanochat"; nanochat\.venv312\Scripts\python -m experiments.train --variant=baseline --depth=12 ...`  
-  Same for `--variant=spiking`, `--variant=stochastic`, `--variant=both`. See `experiments/README.md`.
 
-### Single script (Linux / WSL / AWS GPU)
+- **Run training:**
 
-On a Linux box (WSL or an AWS GPU instance), from the **stochastic** repo root you can do minimal setup and training in one go:
+  `python -m experiments.train --variant=baseline --depth=12 ...`
+
+  Same for `--variant=spiking`, `--variant=stochastic`, `--variant=both`,
+  `--variant=adaptive`, `--variant=matrix_ss`, and `--variant=matrix_ss_v5`.
+  See `experiments/README.md`.
+
+- **Reproduce the depth-6 comparison locally:**
+
+  ```bash
+  bash run_rx9070_d6.sh baseline
+  bash run_rx9070_d6.sh spiking
+  bash run_rx9070_d6.sh adaptive
+  bash run_rx9070_d6.sh matrix_ss
+  bash run_rx9070_d6.sh matrix_ss_v5
+  ```
+
+  Each command trains for exactly 929 steps / 243,531,776 tokens and then
+  evaluates BPB and CORE. The RX 9070 path uses `--window-pattern=L`, because
+  PyTorch SDPA under ROCm does not implement Nanochat's sliding-window path.
+
+  The winning local adaptive checkpoint uses parameter-free logit calibration
+  selected on training BPB. Reproduce its final evaluation with:
+
+  ```bash
+  python -m experiments.eval --variant=adaptive \
+    --adaptive-logit-scale=1.02 --model-tag=rx9070-d6-adaptive \
+    --device-batch-size=16 --eval=core,bpb --max-per-task=500 \
+    --split-tokens=20971520
+  ```
+
+### Radeon VII (gfx906) on native Debian
+
+The second local box is a Radeon VII (gfx906, 16 GB HBM2) running Debian with
+ROCm from TheRock nightly Python wheels. gfx906 has **no working Triton/Inductor
+backend** (`PassManager::run failed`) and **emulated bf16** (measured ~400x
+slower than fp32), so training runs in **fp32 with torch.compile disabled**.
+
+The environment lives at `~/.venvs/stochastic` (Python 3.12) and was built with:
+
+```bash
+uv venv --python 3.12 ~/.venvs/stochastic
+uv pip install --python ~/.venvs/stochastic/bin/python \
+  --index-url https://rocm.nightlies.amd.com/whl-multi-arch/ \
+  --index-strategy unsafe-best-match \
+  "torch==2.9.1" torchvision torchaudio amd-torch-device-gfx906
+# then the nanochat deps listed in setup_rocm_wsl.sh
+```
+
+`run_gfx906_d6.sh` sets `NANOCHAT_DTYPE=float32`, `TORCHDYNAMO_DISABLE=1`, and
+`STOCHASTIC_NO_COMPILE=1`, and uses `--device-batch-size=4` (fp32 logits for
+vocab 32768 need the memory). One d6/929 run takes ~2.6 h.
+
+```bash
+./run_gfx906_d6.sh baseline          # reference
+./run_gfx906_d6.sh adaptive          # gated every 3rd MLP
+ADAPTIVE_ALL_BLOCKS=1 ./run_gfx906_d6.sh adaptive   # gated every MLP
+./run_gfx906_d6.sh matrix_ss_v5
+```
+
+Post-hoc logit temperature can be calibrated for any variant (including the
+baseline control) without allocating a second logits tensor:
+
+```bash
+python -m experiments.calibrate_logits --variant=baseline \
+  --model-tag=gfx906-d6-baseline --step=929 --split=train
+python -m experiments.eval --variant=baseline --logit-scale=1.02 \
+  --model-tag=gfx906-d6-baseline --eval=core,bpb --max-per-task=500
+```
+
+### Existing NVIDIA/cloud helper
+
+`setup_and_train.sh` remains available for NVIDIA Linux/cloud machines. For
+the local AMD GPU under WSL, use `setup_rocm_wsl.sh` above so it does not fall
+back to a CPU-only PyTorch build.
+
+On a Linux cloud GPU instance, from the **stochastic** repo root:
 
 ```bash
 chmod +x setup_and_train.sh
 ./setup_and_train.sh --variant=baseline
 ```
-
-If your WSL default distro is **Docker** (not Ubuntu), run the script inside Ubuntu:
-
-```bash
-wsl -d Ubuntu -- bash -c "cd /mnt/c/path/to/stochastic && ./setup_and_train.sh --variant=baseline"
-```
-(Replace the path with your repo location; Windows `C:\` is `/mnt/c/` in WSL.)
 
 The script will: create a venv (if needed), install PyTorch (CUDA if `nvidia-smi` works) and deps, download data and train the tokenizer (if not already present), then run training. Options:
 
@@ -144,8 +231,17 @@ nanochat can log metrics (loss, etc.) to **Weights & Biases** (wandb). If you us
 - **No wandb:** use `--run=dummy`. No login, no upload; metrics are only printed locally.
 - **With wandb:** create an account at [wandb.com](https://wandb.com), then once on the machine run `wandb login` and paste your API key. After that, use any `--run=...` name and runs will appear in your wandb project.
 
+## Latest Breakthrough Paper (`experiments/sc_snn/`)
+
+See **[experiments/sc_snn/PAPER.md](experiments/sc_snn/PAPER.md)** for the full hardware-honest study: *Breaking the $O(1/\sqrt{K})$ Wall in Stochastic Spiking LLMs: Hadamard-Rotated Sobol Bitstreams and Magnitude Bi-Spiking*.
+
+- **`HS-Sobol-SC` (0% FP outlier lane, 0 multipliers, literal 1-bit `AND`+popcount):** Beats Hadamard W4A4 INT4 zero-shot across 4 models (`GPT-2 124M`, `SmolLM2-360M`, `Qwen2.5-0.5B`, `Qwen2.5-1.5B`) at $K=32$, beats W5A5 at $K=64$ (`+1.6%` PPL above FP32 across all 196 layers of `Qwen2.5-1.5B`), beats W4A4 on official `PIQA`/`ARC`/`HellaSwag` (`0.5051` vs. `0.4954`), and reverses SC's scaling law.
+- **Two-Sided Magnitude Bi-Spiking SwiGLU:** Cuts the 70–80% sparsity spiking PPL tax by **14.5× on `SmolLM2-360M`** and **3.6× on `Qwen2.5-0.5B`** (`+3.8` downstream accuracy pts over one-sided spiking).
+- **Real Wall-Clock Kernels:** Bit-exact AVX-512 in-register ZMM-LUT `HS-Sobol-SC` ($K=32$) runs **1.52× faster than AVX-512 FP32** on `Qwen2.5-1.5B` with zero multipliers; column-skipping Bi-Spiking `down_proj` delivers **4.25–11.53×** FP32 / **11.77–23.69×** Sparse-INT4 speedup on CPU and **3.08–4.65×** full dynamic speedup on Radeon VII GPU.
+
 ## Project Plan
 
 - **Phase 1 (done):** Clone SpikeLM and SC-PyTorch; study implementations. Notes: **STUDY_SpikeLM_and_SC-PyTorch.md**.
-- **Phase 2 (done):** Build three model variants + baseline in `experiments/`, validation script, env setup.
-- **Phase 3 (needs GPU):** Train and compare; use an AWS/cloud GPU node for real training.
+- **Phase 2 (done):** Build model variants + baseline in `experiments/`, validation script, env setup.
+- **Phase 3 (done):** From-scratch depth-6 runs (`experiments/RESULTS.md`) and pretrained MLP-swap surrogate study (`experiments/qwen_swap/PAPER.md`).
+- **Phase 4 (done):** Hardware-honest audit, `HS-Sobol-SC` literal bitstream conversion, Two-Sided Magnitude Bi-Spiking, real AVX-512 & ROCm GPU kernels, and publication-ready paper (`experiments/sc_snn/PAPER.md`).

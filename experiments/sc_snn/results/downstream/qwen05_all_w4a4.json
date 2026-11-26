@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "ckpt": null,
+  "spike_mode": "none",
+  "target_sparsity": 0.8,
+  "sc_mode": "h_int4",
+  "sc_K": 32,
+  "sc_scope": "all",
+  "down_no_rotate": false,
+  "limit": 500,
+  "results": {
+    "piqa": 0.692,
+    "arc_easy": 0.592,
+    "arc_challenge": 0.2876,
+    "hellaswag": 0.41,
+    "mean": 0.4954
+  }
+}

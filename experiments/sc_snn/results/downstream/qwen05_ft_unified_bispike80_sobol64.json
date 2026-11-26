@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen2.5-0.5B",
+  "ckpt": "/home/james/.cache/sc_snn_ckpts/qwen05_bispike_topk80_s0.pt",
+  "spike_mode": "topk_prod",
+  "target_sparsity": 0.8,
+  "sc_mode": "h_sobol_sm",
+  "sc_K": 64,
+  "sc_scope": "all",
+  "down_no_rotate": true,
+  "limit": 500,
+  "results": {
+    "piqa": 0.656,
+    "arc_easy": 0.538,
+    "arc_challenge": 0.3077,
+    "hellaswag": 0.406,
+    "mean": 0.4769
+  }
+}

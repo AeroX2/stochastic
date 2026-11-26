@@ -1,0 +1,62 @@
+{
+  "model": "HuggingFaceTB/SmolLM2-360M",
+  "spike_mode": "topk_prod",
+  "target_sparsity": 0.7,
+  "tau": 0.15,
+  "sc_mode": "none",
+  "sc_K": 16,
+  "sc_scope": "mlp",
+  "down_no_rotate": false,
+  "steps": 768,
+  "seed": 0,
+  "tokens_seen": 3145728,
+  "zero_shot_ppl": 14.132053733202165,
+  "zero_shot_sparsity": 0.6999999845400453,
+  "final_val_ppl": 13.097402606790551,
+  "final_sparsity": 0.6999999847263098,
+  "elapsed_min": 25.11,
+  "history": [
+    {
+      "step": 0,
+      "val_loss": 2.6484455317258835,
+      "val_ppl": 14.132053733202165,
+      "sparsity": 0.6999999845400453
+    },
+    {
+      "step": 128,
+      "val_loss": 2.589915454387665,
+      "val_ppl": 13.328644677132292,
+      "sparsity": 0.6999999837949872
+    },
+    {
+      "step": 256,
+      "val_loss": 2.5810768753290176,
+      "val_ppl": 13.211357487003404,
+      "sparsity": 0.6999999864026905
+    },
+    {
+      "step": 384,
+      "val_loss": 2.578067123889923,
+      "val_ppl": 13.17165436303299,
+      "sparsity": 0.6999999867752195
+    },
+    {
+      "step": 512,
+      "val_loss": 2.575276270508766,
+      "val_ppl": 13.13494545533479,
+      "sparsity": 0.6999999856576323
+    },
+    {
+      "step": 640,
+      "val_loss": 2.572828710079193,
+      "val_ppl": 13.102836193302648,
+      "sparsity": 0.699999987706542
+    },
+    {
+      "step": 768,
+      "val_loss": 2.5724139362573624,
+      "val_ppl": 13.097402606790551,
+      "sparsity": 0.6999999847263098
+    }
+  ]
+}
