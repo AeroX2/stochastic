@@ -1,0 +1,34 @@
+{
+  "mode": "stochastic",
+  "seed": 0,
+  "steps": 1024,
+  "tokens_seen": 2097152,
+  "lr": 2e-05,
+  "noise_anneal_steps": 256,
+  "variance_schedule": "linear",
+  "initial_threshold": 0.0,
+  "batch_size": 4,
+  "seq_len": 512,
+  "bitstream_length": 64,
+  "outlier_fraction": 0.2,
+  "stochastic_stride": 1,
+  "final_val_loss": 2.8147564977407455,
+  "final_val_ppl": 16.689111449171662,
+  "final_sparsity": null,
+  "learned_thresholds": [],
+  "threshold_sweep": [],
+  "history": [
+    {
+      "step": 0,
+      "val_loss": 2.7741445899009705,
+      "val_ppl": 16.024913258419907,
+      "sparsity": null
+    },
+    {
+      "step": 1023,
+      "val_loss": 2.8147564977407455,
+      "val_ppl": 16.689111449171662,
+      "sparsity": null
+    }
+  ]
+}

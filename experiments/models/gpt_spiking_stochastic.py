@@ -93,3 +93,5 @@ class GPTSpikingStochastic(GPT):
             if hasattr(block.mlp, "spike_act") and hasattr(block.mlp.spike_act, "scale"):
                 if isinstance(block.mlp.spike_act.scale, nn.Parameter):
                     block.mlp.spike_act.scale.fill_(1.0)
+            if isinstance(block.mlp.c_fc, StochasticLinear):
+                block.mlp.c_fc.temperature.fill_(1.0)

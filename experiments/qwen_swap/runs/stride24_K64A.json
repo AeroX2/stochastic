@@ -1,0 +1,76 @@
+{
+  "mode": "stochastic",
+  "seed": 0,
+  "steps": 1024,
+  "tokens_seen": 2097152,
+  "lr": 2e-05,
+  "noise_anneal_steps": 256,
+  "variance_schedule": "linear",
+  "initial_threshold": 0.0,
+  "batch_size": 4,
+  "seq_len": 512,
+  "bitstream_length": 64,
+  "outlier_fraction": 0.5,
+  "stochastic_stride": 24,
+  "final_val_loss": 2.798671379685402,
+  "final_val_ppl": 16.42281258721258,
+  "final_sparsity": null,
+  "learned_thresholds": [],
+  "threshold_sweep": [],
+  "history": [
+    {
+      "step": 0,
+      "val_loss": 2.774000823497772,
+      "val_ppl": 16.022609579878935,
+      "sparsity": null
+    },
+    {
+      "step": 128,
+      "val_loss": 2.801906317472458,
+      "val_ppl": 16.47602538786528,
+      "sparsity": null
+    },
+    {
+      "step": 256,
+      "val_loss": 2.81473445892334,
+      "val_ppl": 16.688743644944772,
+      "sparsity": null
+    },
+    {
+      "step": 384,
+      "val_loss": 2.8218674659729004,
+      "val_ppl": 16.808210142160462,
+      "sparsity": null
+    },
+    {
+      "step": 512,
+      "val_loss": 2.8235170245170593,
+      "val_ppl": 16.835959149326225,
+      "sparsity": null
+    },
+    {
+      "step": 640,
+      "val_loss": 2.8156042993068695,
+      "val_ppl": 16.703266503486248,
+      "sparsity": null
+    },
+    {
+      "step": 768,
+      "val_loss": 2.8080956041812897,
+      "val_ppl": 16.578316460660645,
+      "sparsity": null
+    },
+    {
+      "step": 896,
+      "val_loss": 2.803201526403427,
+      "val_ppl": 16.497379108874412,
+      "sparsity": null
+    },
+    {
+      "step": 1023,
+      "val_loss": 2.798671379685402,
+      "val_ppl": 16.42281258721258,
+      "sparsity": null
+    }
+  ]
+}

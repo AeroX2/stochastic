@@ -84,3 +84,10 @@ class GPTStochastic(GPT):
         cos, sin = self._precompute_rotary_embeddings(self.rotary_seq_len, head_dim)
         self.register_buffer("cos", cos, persistent=False)
         self.register_buffer("sin", sin, persistent=False)
+
+    @torch.no_grad()
+    def init_weights(self):
+        super().init_weights()
+        for block in self.transformer.h:
+            if isinstance(block.mlp.c_fc, StochasticLinear):
+                block.mlp.c_fc.temperature.fill_(1.0)

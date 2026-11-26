@@ -36,3 +36,5 @@ Thumbs.db
 
 vast_logs/
 vast_vastai_key*
+.tmp_*
+experiments/sc_snn/kernels/sc_bench

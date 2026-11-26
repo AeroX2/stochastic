@@ -1,0 +1,124 @@
+{
+  "mode": "stochastic",
+  "seed": 0,
+  "steps": 1024,
+  "tokens_seen": 2097152,
+  "lr": 2e-05,
+  "noise_anneal_steps": 512,
+  "variance_schedule": "linear",
+  "initial_threshold": 0.0,
+  "batch_size": 4,
+  "seq_len": 512,
+  "bitstream_length": 64,
+  "outlier_fraction": 0.5,
+  "stochastic_stride": 1,
+  "final_val_loss": 3.045312285423279,
+  "final_val_ppl": 21.016593353945535,
+  "final_sparsity": null,
+  "learned_thresholds": [],
+  "threshold_sweep": [],
+  "history": [
+    {
+      "step": 0,
+      "val_loss": 2.77412012219429,
+      "val_ppl": 16.02452117033949,
+      "sparsity": null
+    },
+    {
+      "step": 64,
+      "val_loss": 4.75843670964241,
+      "val_ppl": 116.56356070076195,
+      "sparsity": null
+    },
+    {
+      "step": 128,
+      "val_loss": 13.04380077123642,
+      "val_ppl": 462222.0911060634,
+      "sparsity": null
+    },
+    {
+      "step": 192,
+      "val_loss": 9.759890079498291,
+      "val_ppl": 17324.727227648586,
+      "sparsity": null
+    },
+    {
+      "step": 256,
+      "val_loss": 8.876760959625244,
+      "val_ppl": 7163.5500894575525,
+      "sparsity": null
+    },
+    {
+      "step": 320,
+      "val_loss": 8.342766463756561,
+      "val_ppl": 4199.691981132696,
+      "sparsity": null
+    },
+    {
+      "step": 384,
+      "val_loss": 7.93761882185936,
+      "val_ppl": 2800.683635392068,
+      "sparsity": null
+    },
+    {
+      "step": 448,
+      "val_loss": 7.4908260107040405,
+      "val_ppl": 1791.531304871115,
+      "sparsity": null
+    },
+    {
+      "step": 512,
+      "val_loss": 7.141061514616013,
+      "val_ppl": 1262.7681247190526,
+      "sparsity": null
+    },
+    {
+      "step": 576,
+      "val_loss": 6.43742111325264,
+      "val_ppl": 624.7934488358773,
+      "sparsity": null
+    },
+    {
+      "step": 640,
+      "val_loss": 3.638211712241173,
+      "val_ppl": 38.023778432115506,
+      "sparsity": null
+    },
+    {
+      "step": 704,
+      "val_loss": 3.3014824837446213,
+      "val_ppl": 27.152862775370068,
+      "sparsity": null
+    },
+    {
+      "step": 768,
+      "val_loss": 3.2579884976148605,
+      "val_ppl": 25.99719110116786,
+      "sparsity": null
+    },
+    {
+      "step": 832,
+      "val_loss": 3.137050822377205,
+      "val_ppl": 23.03582982754085,
+      "sparsity": null
+    },
+    {
+      "step": 896,
+      "val_loss": 3.104549914598465,
+      "val_ppl": 22.299180180822294,
+      "sparsity": null
+    },
+    {
+      "step": 960,
+      "val_loss": 3.0668134689331055,
+      "val_ppl": 21.473367984839832,
+      "sparsity": null
+    },
+    {
+      "step": 1023,
+      "val_loss": 3.045312285423279,
+      "val_ppl": 21.016593353945535,
+      "sparsity": null
+    }
+  ]
+}

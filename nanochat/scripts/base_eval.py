@@ -20,6 +20,7 @@ Examples:
     python -m scripts.base_eval --model-tag d24 --device-batch-size=16 --max-per-task=100 --split-tokens=524288
 """
 import os
+import re
 import csv
 import time
 import json
@@ -210,7 +211,9 @@ def main():
         sequence_len = meta["model_config"]["sequence_len"]
         token_bytes = get_token_bytes(device=device)
         model_name = f"base_model (step {meta['step']})"
-        model_slug = f"base_model_{meta['step']:06d}"
+        model_id = args.model_tag or "base_model"
+        safe_model_id = re.sub(r"[^A-Za-z0-9._-]+", "-", model_id)
+        model_slug = f"{safe_model_id}_{meta['step']:06d}"
 
     print0(f"Evaluating model: {model_name}")
     print0(f"Eval modes: {', '.join(sorted(eval_modes))}")

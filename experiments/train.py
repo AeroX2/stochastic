@@ -32,7 +32,21 @@ if str(NANOCHAT_DIR) not in sys.path:
 def main():
     # Parse our args and strip them so base_train doesn't see them
     parser = argparse.ArgumentParser()
-    parser.add_argument("--variant", type=str, default="baseline", choices=["baseline", "spiking", "stochastic", "both"])
+    parser.add_argument(
+        "--variant",
+        type=str,
+        default="baseline",
+        choices=[
+            "baseline",
+            "spiking",
+            "stochastic",
+            "both",
+            "adaptive",
+            "matrix_ss",
+            "matrix_ss_v5",
+            "matrix_ss_v5_rms",
+        ],
+    )
     parser.add_argument("--no-compile", action="store_true", help="Disable torch.compile (e.g. when MSVC not installed on Windows)")
     args, rest = parser.parse_known_args()
     variant = args.variant
@@ -63,10 +77,31 @@ def main():
             from experiments.models.gpt_stochastic import GPTStochastic
             ModelClass = GPTStochastic
             print("Using model: GPTStochastic (stochastic-only)")
+        elif variant == "adaptive":
+            from experiments.models.gpt_adaptive import GPTAdaptiveSpiking
+            ModelClass = GPTAdaptiveSpiking
+            print("Using model: GPTAdaptiveSpiking (parameter-matched adaptive spikes)")
         elif variant == "both":
             from experiments.models.gpt_spiking_stochastic import GPTSpikingStochastic
             ModelClass = GPTSpikingStochastic
             print("Using model: GPTSpikingStochastic (spiking + stochastic)")
+        elif variant == "matrix_ss":
+            from experiments.models.gpt_matrix_ss import GPTMatrixStochasticSpiking
+            ModelClass = GPTMatrixStochasticSpiking
+            print("Using model: GPTMatrixStochasticSpiking (matrix-native stochastic bitstreams + LIF)")
+        elif variant == "matrix_ss_v5":
+            os.environ.setdefault("MATRIX_SS_OUTLIER_FRACTION", "0.2")
+            os.environ.setdefault("MATRIX_SS_OUTLIER_MODE", "topk")
+            from experiments.models.gpt_matrix_ss import GPTMatrixStochasticSpiking
+            ModelClass = GPTMatrixStochasticSpiking
+            print("Using model: GPTMatrixStochasticSpiking V5 (20% sparse excess + stochastic bulk + LIF)")
+        elif variant == "matrix_ss_v5_rms":
+            os.environ.setdefault("MATRIX_SS_OUTLIER_FRACTION", "0.2")
+            os.environ.setdefault("MATRIX_SS_OUTLIER_MODE", "rms")
+            os.environ.setdefault("MATRIX_SS_OUTLIER_RMS_MULTIPLIER", "1.2")
+            from experiments.models.gpt_matrix_ss import GPTMatrixStochasticSpiking
+            ModelClass = GPTMatrixStochasticSpiking
+            print("Using model: GPTMatrixStochasticSpiking V5 RMS ablation")
         import nanochat.gpt as nanochat_gpt
         nanochat_gpt.GPT = ModelClass
 
