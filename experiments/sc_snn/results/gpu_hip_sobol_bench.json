@@ -1,0 +1,119 @@
+{
+  "gpu": "AMD Radeon VII",
+  "shapes": {
+    "Qwen2.5-3B gate_proj (11008x2048)": [
+      {
+        "N": 1,
+        "us_fp32": 237.68,
+        "us_fp16": 127.45,
+        "us_hip_sobol32": 114.26,
+        "us_hip_sobol64": 153.15,
+        "speedup_k32_vs_fp32": 2.08,
+        "speedup_k32_vs_fp16": 1.12,
+        "speedup_k64_vs_fp32": 1.55,
+        "speedup_k64_vs_fp16": 0.83,
+        "bw_k32_gbs": 197.3
+      },
+      {
+        "N": 16,
+        "us_fp32": 354.91,
+        "us_fp16": 147.48,
+        "us_hip_sobol32": 1408.11,
+        "us_hip_sobol64": 2701.47,
+        "speedup_k32_vs_fp32": 0.25,
+        "speedup_k32_vs_fp16": 0.1,
+        "speedup_k64_vs_fp32": 0.13,
+        "speedup_k64_vs_fp16": 0.05,
+        "bw_k32_gbs": 16.0
+      },
+      {
+        "N": 32,
+        "us_fp32": 313.0,
+        "us_fp16": 215.76,
+        "us_hip_sobol32": 2699.44,
+        "us_hip_sobol64": 5424.29,
+        "speedup_k32_vs_fp32": 0.12,
+        "speedup_k32_vs_fp16": 0.08,
+        "speedup_k64_vs_fp32": 0.06,
+        "speedup_k64_vs_fp16": 0.04,
+        "bw_k32_gbs": 8.4
+      }
+    ],
+    "Qwen3-8B   gate_proj (12288x4096)": [
+      {
+        "N": 1,
+        "us_fp32": 773.23,
+        "us_fp16": 323.51,
+        "us_hip_sobol32": 259.15,
+        "us_hip_sobol64": 326.22,
+        "speedup_k32_vs_fp32": 2.98,
+        "speedup_k32_vs_fp16": 1.25,
+        "speedup_k64_vs_fp32": 2.37,
+        "speedup_k64_vs_fp16": 0.99,
+        "bw_k32_gbs": 194.2
+      },
+      {
+        "N": 16,
+        "us_fp32": 791.24,
+        "us_fp16": 360.05,
+        "us_hip_sobol32": 3228.05,
+        "us_hip_sobol64": 6680.26,
+        "speedup_k32_vs_fp32": 0.25,
+        "speedup_k32_vs_fp16": 0.11,
+        "speedup_k64_vs_fp32": 0.12,
+        "speedup_k64_vs_fp16": 0.05,
+        "bw_k32_gbs": 15.6
+      },
+      {
+        "N": 32,
+        "us_fp32": 817.38,
+        "us_fp16": 494.04,
+        "us_hip_sobol32": 6723.09,
+        "us_hip_sobol64": 13356.03,
+        "speedup_k32_vs_fp32": 0.12,
+        "speedup_k32_vs_fp16": 0.07,
+        "speedup_k64_vs_fp32": 0.06,
+        "speedup_k64_vs_fp16": 0.04,
+        "bw_k32_gbs": 7.5
+      }
+    ],
+    "Qwen3-14B  gate_proj (17408x5120)": [
+      {
+        "N": 1,
+        "us_fp32": 1523.74,
+        "us_fp16": 1684.13,
+        "us_hip_sobol32": 464.31,
+        "us_hip_sobol64": 559.19,
+        "speedup_k32_vs_fp32": 3.28,
+        "speedup_k32_vs_fp16": 3.63,
+        "speedup_k64_vs_fp32": 2.72,
+        "speedup_k64_vs_fp16": 3.01,
+        "bw_k32_gbs": 192.0
+      },
+      {
+        "N": 16,
+        "us_fp32": 1555.22,
+        "us_fp16": 1714.23,
+        "us_hip_sobol32": 6099.15,
+        "us_hip_sobol64": 12181.63,
+        "speedup_k32_vs_fp32": 0.25,
+        "speedup_k32_vs_fp16": 0.28,
+        "speedup_k64_vs_fp32": 0.13,
+        "speedup_k64_vs_fp16": 0.14,
+        "bw_k32_gbs": 14.6
+      },
+      {
+        "N": 32,
+        "us_fp32": 1602.56,
+        "us_fp16": 1728.52,
+        "us_hip_sobol32": 12214.0,
+        "us_hip_sobol64": 24347.49,
+        "speedup_k32_vs_fp32": 0.13,
+        "speedup_k32_vs_fp16": 0.14,
+        "speedup_k64_vs_fp32": 0.07,
+        "speedup_k64_vs_fp16": 0.07,
+        "bw_k32_gbs": 7.3
+      }
+    ]
+  }
+}

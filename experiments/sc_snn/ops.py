@@ -180,8 +180,10 @@ class LiteralSCLinear(nn.Module):
 
     @torch.no_grad()
     def _encode_weight(self, W: torch.Tensor):
-        O, D = W.shape
-        W_rot = block_fwht(W * self.sign, self.block_size) if self.rotate else W
+        orig_dt = W.dtype
+        Wf = W.float()
+        O, D = Wf.shape
+        W_rot = block_fwht(Wf * self.sign.float(), self.block_size) if self.rotate else Wf
 
         # Explicit sparse FP outlier lane (only when outlier_frac > 0)
         W_excess = None
@@ -190,18 +192,18 @@ class LiteralSCLinear(nn.Module):
             n_out = max(1, round(D * self.outlier_frac))
             thr = W_rot.abs().topk(n_out, dim=-1, sorted=False).values.amin(dim=-1, keepdim=True)
             W_bulk = W_rot.clamp(-thr, thr)
-            W_excess = W_rot - W_bulk  # exact sparse excess (zero for 1-p weights)
+            W_excess = (W_rot - W_bulk).to(orig_dt)
 
         if self.group_scale:
             G = D // self.block_size
             Wg = W_bulk.view(O, G, self.block_size)
             ws = self._scale(Wg)  # (O, G, 1)
             wu = (Wg / ws).clamp(-1.0, 1.0).view(O, D)
-            return wu, ws.squeeze(-1), W_excess  # compact (O, G) scales!
+            return wu.to(orig_dt), ws.squeeze(-1).to(orig_dt), W_excess
         else:
             ws = self._scale(W_bulk)  # (O, 1)
             wu = (W_bulk / ws).clamp(-1.0, 1.0)
-            return wu, ws.squeeze(-1), W_excess
+            return wu.to(orig_dt), ws.squeeze(-1).to(orig_dt), W_excess
 
     @torch.no_grad()
     def _build_weight_cache(self):
@@ -209,9 +211,11 @@ class LiteralSCLinear(nn.Module):
 
     @torch.no_grad()
     def _literal_forward(self, X: torch.Tensor, W: torch.Tensor | None) -> torch.Tensor:
+        orig_dt = X.dtype
         N, D = X.shape
         O = self.out_features
-        Xr = block_fwht(X * self.sign, self.block_size) if self.rotate else X
+        Xf = X.float()
+        Xr = block_fwht(Xf * self.sign.float(), self.block_size) if self.rotate else Xf
 
         if self._cached_w is not None and not self.trainable:
             wu, ws, W_excess = self._cached_w
@@ -223,42 +227,45 @@ class LiteralSCLinear(nn.Module):
             Xg = Xr.view(N, G, self.block_size)
             xs = self._scale(Xg)
             xu = (Xg / xs).clamp(-1.0, 1.0).view(N, D)
-            xs_e = xs.expand(N, G, self.block_size).reshape(N, D)
-            ws_e = ws.unsqueeze(-1).expand(O, G, self.block_size).reshape(O, D)
+            xs_e = xs.expand(N, G, self.block_size).reshape(N, D).to(orig_dt)
+            ws_e = ws.unsqueeze(-1).expand(O, G, self.block_size).reshape(O, D).to(orig_dt)
         else:
             xs = self._scale(Xr)
             xu = (Xr / xs).clamp(-1.0, 1.0)
-            xs_e = xs  # (N, 1)
-            ws_e = ws  # (O,)
+            xs_e = xs.to(orig_dt)  # (N, 1)
+            ws_e = ws.to(orig_dt)  # (O,)
+
+        xu_d = xu.to(orig_dt)
+        wu_d = wu.to(orig_dt)
 
         # Quantization baselines (WbAb symmetric)
         if "int" in self.mode:
             bits = int(self.mode.split("int")[-1])
             qmax = float((1 << (bits - 1)) - 1)
-            xq = torch.round(xu * qmax).clamp(-qmax, qmax) / qmax
-            wq = torch.round(wu * qmax).clamp(-qmax, qmax) / qmax
+            xq = (torch.round(xu_d * qmax).clamp(-qmax, qmax) / qmax).to(orig_dt)
+            wq = (torch.round(wu_d * qmax).clamp(-qmax, qmax) / qmax).to(orig_dt)
             if self.group_scale:
                 out = F.linear(xq * xs_e, wq * ws_e, None)
             else:
                 out = F.linear(xq, wq) * (xs_e * ws_e.unsqueeze(0))
             if W_excess is not None:
-                out = out + F.linear(Xr, W_excess)
+                out = out + F.linear(Xr.to(orig_dt), W_excess.to(orig_dt))
             if self.bias is not None:
-                out = out + self.bias
+                out = out + self.bias.to(orig_dt)
             return out
 
         # Literal K-bit stochastic / low-discrepancy AND/XNOR + popcount
-        acc = torch.zeros((N, O), device=X.device, dtype=X.dtype)
+        acc = torch.zeros((N, O), device=X.device, dtype=torch.float32)
         is_sm = self.mode.endswith("_sm")
         is_det = self.t1 is not None
         K = self.K
 
         if is_sm:
-            xu_abs, xu_sgn = xu.abs(), xu.sign()
-            wu_abs, wu_sgn = wu.abs(), wu.sign()
+            xu_abs, xu_sgn = xu.abs(), xu.sign().to(orig_dt)
+            wu_abs, wu_sgn = wu_d.float().abs(), wu_d.sign().to(orig_dt)
         else:
             px = (1.0 + xu) * 0.5
-            pw = (1.0 + wu) * 0.5
+            pw = (1.0 + wu_d.float()) * 0.5
 
         for k in range(K):
             if is_sm:
@@ -272,8 +279,8 @@ class LiteralSCLinear(nn.Module):
                     self.bit_ones_x += float(bx_bit.float().mean().item())
                     self.bit_ones_w += float(bw_bit.float().mean().item())
                     self.bit_total += 1.0
-                bx = bx_bit.to(X.dtype) * xu_sgn
-                bw = bw_bit.to(X.dtype) * wu_sgn
+                bx = bx_bit.to(orig_dt) * xu_sgn
+                bw = bw_bit.to(orig_dt) * wu_sgn
             else:
                 if is_det:
                     bx_bit = (self.t1[k] < px)
@@ -285,27 +292,28 @@ class LiteralSCLinear(nn.Module):
                     self.bit_ones_x += float(bx_bit.float().mean().item())
                     self.bit_ones_w += float(bw_bit.float().mean().item())
                     self.bit_total += 1.0
-                bx = bx_bit.to(X.dtype) * 2.0 - 1.0
-                bw = bw_bit.to(X.dtype) * 2.0 - 1.0
+                bx = bx_bit.to(orig_dt) * 2.0 - 1.0
+                bw = bw_bit.to(orig_dt) * 2.0 - 1.0
 
             if self.group_scale:
-                acc.addmm_(bx * xs_e, (bw * ws_e).t())
+                acc.add_(torch.mm(bx * xs_e, (bw * ws_e).t()).float())
             else:
-                acc.addmm_(bx, bw.t())
+                acc.add_(torch.mm(bx, bw.t()).float())
 
         acc.div_(K)
         if not self.group_scale:
-            acc.mul_(xs_e * ws_e.unsqueeze(0))
+            acc.mul_(xs_e.float() * ws_e.float().unsqueeze(0))
 
         # Explicit sparse FP outlier excess (ONLY for weight outliers; activation
         # clipping bias is NOT hidden!)
         if W_excess is not None:
-            x_for_excess = (xu * xs_e) if (self.rms_c > 0 and self.mode == "honest_rms_bipolar") else Xr
-            acc = acc + F.linear(x_for_excess, W_excess)
+            x_for_excess = (xu_d * xs_e) if (self.rms_c > 0 and self.mode == "honest_rms_bipolar") else Xr.to(orig_dt)
+            acc = acc + F.linear(x_for_excess, W_excess.to(orig_dt)).float()
 
+        out = acc.to(orig_dt)
         if self.bias is not None:
-            acc = acc + self.bias
-        return acc
+            out = out + self.bias.to(orig_dt)
+        return out
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         orig_shape = x.shape

@@ -1,0 +1,507 @@
+{
+  "SmolLM2-1.7B": {
+    "model_id": "HuggingFaceTB/SmolLM2-1.7B",
+    "num_layers": 24,
+    "hidden_size": 2048,
+    "intermediate_size": 8192,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 8.0173,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 15.668,
+        "ratio": 1.9543
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 8.7842,
+        "ratio": 1.0957
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 8.2312,
+        "ratio": 1.0267
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 17.4309,
+        "ratio": 2.1742
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 9.6507,
+        "ratio": 1.2037
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 8.4542,
+        "ratio": 1.0545
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 8.1367,
+        "ratio": 1.0149
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 9.0858,
+        "ratio": 1.1333
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 10.715,
+        "ratio": 1.3365
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 286720.296,
+        "ratio": 35762.6607
+      }
+    ],
+    "dense_ppl": 8.017308840187148,
+    "elapsed_min": 4.73
+  },
+  "Qwen2.5-3B": {
+    "model_id": "Qwen/Qwen2.5-3B",
+    "num_layers": 36,
+    "hidden_size": 2048,
+    "intermediate_size": 11008,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 11.8656,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 15.0467,
+        "ratio": 1.2681
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 12.2145,
+        "ratio": 1.0294
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 11.9519,
+        "ratio": 1.0073
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 18.4319,
+        "ratio": 1.5534
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 12.4787,
+        "ratio": 1.0517
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 12.0894,
+        "ratio": 1.0189
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 11.9253,
+        "ratio": 1.005
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 12.3887,
+        "ratio": 1.0441
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 13.4385,
+        "ratio": 1.1326
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 1539114.7276,
+        "ratio": 129712.8752
+      }
+    ],
+    "dense_ppl": 11.865550931230846,
+    "elapsed_min": 9.39
+  },
+  "Qwen2.5-7B": {
+    "model_id": "Qwen/Qwen2.5-7B",
+    "num_layers": 28,
+    "hidden_size": 3584,
+    "intermediate_size": 18944,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 10.9053,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 11.7049,
+        "ratio": 1.0733
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 11.0547,
+        "ratio": 1.0137
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 10.9358,
+        "ratio": 1.0028
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 12.4296,
+        "ratio": 1.1398
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 11.1572,
+        "ratio": 1.0231
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 10.9753,
+        "ratio": 1.0064
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 11.0231,
+        "ratio": 1.0108
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 11.5269,
+        "ratio": 1.057
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 12.6148,
+        "ratio": 1.1568
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 6801.623,
+        "ratio": 623.6965
+      }
+    ],
+    "dense_ppl": 10.905341274392843,
+    "elapsed_min": 19.15
+  },
+  "Qwen3-8B": {
+    "model_id": "Qwen/Qwen3-8B",
+    "num_layers": 36,
+    "hidden_size": 4096,
+    "intermediate_size": 12288,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 13.5102,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 14.7077,
+        "ratio": 1.0886
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 13.7159,
+        "ratio": 1.0152
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 13.5543,
+        "ratio": 1.0033
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 16.3097,
+        "ratio": 1.2072
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 13.8449,
+        "ratio": 1.0248
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 13.544,
+        "ratio": 1.0025
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 13.6063,
+        "ratio": 1.0071
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 13.9277,
+        "ratio": 1.0309
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 14.3625,
+        "ratio": 1.0631
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 782116.8875,
+        "ratio": 57890.636
+      }
+    ],
+    "dense_ppl": 13.510248667639802,
+    "elapsed_min": 22.0
+  },
+  "Qwen3-14B": {
+    "model_id": "Qwen/Qwen3-14B",
+    "num_layers": 40,
+    "hidden_size": 5120,
+    "intermediate_size": 17408,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 12.5823,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 13.4656,
+        "ratio": 1.0702
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 12.8804,
+        "ratio": 1.0237
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 12.5883,
+        "ratio": 1.0005
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 14.4791,
+        "ratio": 1.1508
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 12.9899,
+        "ratio": 1.0324
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 12.7646,
+        "ratio": 1.0145
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 12.6484,
+        "ratio": 1.0053
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 12.7668,
+        "ratio": 1.0147
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 13.2959,
+        "ratio": 1.0567
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 236643.7336,
+        "ratio": 18807.7039
+      }
+    ],
+    "dense_ppl": 12.58227666842826,
+    "elapsed_min": 39.31
+  }
+}

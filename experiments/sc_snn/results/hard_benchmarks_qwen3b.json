@@ -1,0 +1,126 @@
+{
+  "model": "Qwen/Qwen2.5-3B",
+  "dtype": "float16",
+  "variants": {
+    "Dense FP16": {
+      "mmlu_pro": {
+        "acc": 0.3167,
+        "correct": 95,
+        "total": 300,
+        "min": 0.77
+      },
+      "humaneval": {
+        "pass@1": 0.3598,
+        "passed": 59,
+        "total": 164,
+        "min": 2.83
+      },
+      "gsm8k": {
+        "acc": 0.75,
+        "correct": 75,
+        "total": 100,
+        "min": 2.7
+      }
+    },
+    "ALL H-W4A4 INT4": {
+      "mmlu_pro": {
+        "acc": 0.2167,
+        "correct": 65,
+        "total": 300,
+        "min": 1.09
+      },
+      "humaneval": {
+        "pass@1": 0.2012,
+        "passed": 33,
+        "total": 164,
+        "min": 5.63
+      },
+      "gsm8k": {
+        "acc": 0.54,
+        "correct": 54,
+        "total": 100,
+        "min": 4.94
+      }
+    },
+    "ALL HS-Sobol K=32": {
+      "mmlu_pro": {
+        "acc": 0.2833,
+        "correct": 85,
+        "total": 300,
+        "min": 12.23
+      },
+      "humaneval": {
+        "pass@1": 0.3354,
+        "passed": 55,
+        "total": 164,
+        "min": 13.29
+      },
+      "gsm8k": {
+        "acc": 0.7,
+        "correct": 70,
+        "total": 100,
+        "min": 13.59
+      }
+    },
+    "ALL HS-Sobol K=64": {
+      "mmlu_pro": {
+        "acc": 0.3167,
+        "correct": 95,
+        "total": 300,
+        "min": 24.42
+      },
+      "humaneval": {
+        "pass@1": 0.3598,
+        "passed": 59,
+        "total": 164,
+        "min": 24.16
+      },
+      "gsm8k": {
+        "acc": 0.75,
+        "correct": 75,
+        "total": 100,
+        "min": 25.16
+      }
+    },
+    "Bi-Spike 70% (0-shot)": {
+      "mmlu_pro": {
+        "acc": 0.3067,
+        "correct": 92,
+        "total": 300,
+        "min": 0.76
+      },
+      "humaneval": {
+        "pass@1": 0.378,
+        "passed": 62,
+        "total": 164,
+        "min": 3.82
+      },
+      "gsm8k": {
+        "acc": 0.64,
+        "correct": 64,
+        "total": 100,
+        "min": 3.29
+      }
+    },
+    "Bi-Spike 80% (0-shot)": {
+      "mmlu_pro": {
+        "acc": 0.3,
+        "correct": 90,
+        "total": 300,
+        "min": 0.74
+      },
+      "humaneval": {
+        "pass@1": 0.2988,
+        "passed": 49,
+        "total": 164,
+        "min": 3.86
+      },
+      "gsm8k": {
+        "acc": 0.5,
+        "correct": 50,
+        "total": 100,
+        "min": 3.38
+      }
+    }
+  }
+}
