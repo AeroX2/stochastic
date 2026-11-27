@@ -138,9 +138,14 @@ From [hard_benchmarks_qwen3b.json](file:///home/james/stochastic/experiments/sc_
 - On **multi-step GSM8K arithmetic (`-11%` at 70%, `-25%` at 80% zero-shot)**, dropping `70–80%` of MLP neurons *without fine-tuning* noticeably hurts fragile multi-step arithmetic precision — showing exactly why **70% is the zero-shot sweet spot on 3B**, while **80% benefits from lightweight fine-tuning** (or larger 8B–14B models where 80% zero-shot PPL overhead drops by more than half!).
 
 ### B. Contamination-Free LiveBench (`Qwen2.5-3B-Instruct`, Zero-Shot)
-*(Updating upon completion of `eval_livebench.py`!)*
+On **200 contamination-free LiveBench problems** across 4 deterministically graded categories ([eval_livebench.py](file:///home/james/stochastic/experiments/sc_snn/eval_livebench.py), [livebench_qwen3b_inst.json](file:///home/james/stochastic/experiments/sc_snn/results/livebench_qwen3b_inst.json)), zero-shot Bi-Spiking holds up remarkably well — even outperforming `ALL H-W4A4 INT4` quantization (`33.00%` / `47.27%`) without a single step of fine-tuning:
 
-<!-- LIVEBENCH_TABLE_BISPIKE -->
+| Variant (`Qwen2.5-3B-Instruct`) | Instr. Following (`n=60`) | Data Analysis / CTA (`n=50`) | Spatial Reasoning (`n=50`) | Language Typos (Exact / Sim, `n=40`) | **3-Cat Strict Avg** | **4-Cat Avg** | Item Agreement vs Dense |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Dense FP16** | `48.9%` | `40.0%` | `22.0%` | `5.0%` / `94.0%` | `36.95%` | `51.22%` | `100.0%` |
+| **Bi-Spike `70%` (0-shot)** | `48.3%` | `36.0%` | `16.0%` | **`10.0%` / `94.2%`** | `33.43%` | `48.61%` | **`73.5%`** |
+| **Bi-Spike `80%` (0-shot)** | `46.1%` | **`42.0%`** | `16.0%` | `5.0%` / `92.8%` | `34.69%` | `49.21%` | `61.0%` |
+| *Reference: ALL H-W4A4 INT4* | `49.0%` | `38.0%` | `12.0%` | `5.0%` / `90.1%` | `33.00%` | `47.27%` | `66.5%` |
 
 ### C. Post-FT Downstream Tasks on `Qwen2.5-0.5B` (`n=500` Official Validation Splits)
 From [results/downstream/](file:///home/james/stochastic/experiments/sc_snn/results/downstream):
