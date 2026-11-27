@@ -10,12 +10,51 @@ import time
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from experiments.qwen_swap.zeroshot_eval import get_examples, score_choice
 from experiments.sc_snn.ops import (
     BiSpikingMLPWrapper,
     get_transformer_blocks,
     replace_linears_with_sc,
 )
+
+
+def _load_dataset(name, config=None):
+    from datasets import load_dataset
+    try:
+        return load_dataset(name, config, split="validation") if config else load_dataset(name, split="validation")
+    except Exception as e:
+        print(f"  could not load {name} {config}: {str(e)[:100]}")
+        return None
+
+
+def get_examples(task, limit):
+    """Return list of (context, [choices], label_index) for a supported task."""
+    if task == "piqa":
+        ds = _load_dataset("lighteval/piqa")
+        if ds is None:
+            return []
+        return [(f"Question: {ex['goal']}\nAnswer:", [f" {ex['sol1']}", f" {ex['sol2']}"], int(ex["label"]))
+                for ex in ds.select(range(min(limit, len(ds))))]
+    if task in ("arc_easy", "arc_challenge"):
+        cfg = "ARC-Easy" if task == "arc_easy" else "ARC-Challenge"
+        ds = _load_dataset("allenai/ai2_arc", cfg)
+        if ds is None:
+            return []
+        out = []
+        for ex in ds.select(range(min(limit, len(ds)))):
+            labels, texts = ex["choices"]["label"], ex["choices"]["text"]
+            ans = labels.index(ex["answerKey"]) if ex["answerKey"] in labels else 0
+            out.append((f"Question: {ex['question']}\nAnswer:", [f" {t}" for t in texts], ans))
+        return out
+    if task == "hellaswag":
+        ds = _load_dataset("Rowan/hellaswag")
+        if ds is None:
+            return []
+        out = []
+        for ex in ds.select(range(min(limit, len(ds)))):
+            ctx = ex.get("ctx") or f"{ex['ctx_a']} {ex['ctx_b']}"
+            out.append((ctx.strip() + "\n", [f" {e}" for e in ex["endings"]], int(ex["label"])))
+        return out
+    raise ValueError(f"unknown task {task}")
 
 
 def main():

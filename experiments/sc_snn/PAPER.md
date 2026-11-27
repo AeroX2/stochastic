@@ -23,7 +23,7 @@ We first audit moment-matched RMS-clipped SC surrogates and show that pairing a 
 
 Large language model (LLM) inference is bottlenecked by two distinct regimes: off-chip DRAM weight traffic during memory-bound autoregressive decoding, and dense floating-point multiply-accumulate (MAC) energy during compute-bound prefill or edge deployment. Two unconventional compute paradigms — **Stochastic Computing (SC)** (replacing multi-bit multipliers with 1-bit logic gates over length-$K$ bitstreams) and **Spiking Neural Networks (SNNs)** (replacing dense continuous activations with sparse binary/ternary events) — have long been proposed to address both, yet have struggled to compete with standard low-bit quantization (`W4A4`/`W4A8`) and activation sparsity on modern pretrained LLMs.
 
-Prior companion work in this repository ([qwen_swap/PAPER.md](../qwen_swap/PAPER.md)) studied retrofitting pretrained LLMs with moment-matched bipolar SC surrogates and one-sided spiking thresholds. While insightful, two severe obstacles remained:
+Prior companion experiments in this repository (archived in commit `efed1a5`, `experiments/qwen_swap/`) studied retrofitting pretrained LLMs with moment-matched bipolar SC surrogates and one-sided spiking thresholds. While insightful, two severe obstacles remained:
 
 1. **The $O(1/\sqrt{K})$ and hidden-FP-lane wall in SC:** Random bipolar bitstreams exhibit variance $\approx 1/K$ per product regardless of signal magnitude. Although RMS-bounded scaling appeared to stabilize $K=8$ training in surrogate form, we show below that this relied on a silent floating-point fallback lane covering $\sim 70\%$ of all scalar MACs.
 2. **The negative-lobe wall in SwiGLU spiking:** One-sided thresholding (`gate >= theta`) behaves identically to ReLUfication, paying a massive $1.7\text{–}3.4\times$ perplexity penalty on modern SiLU/SwiGLU LLMs unless retrained for tens of billions of tokens.
@@ -34,7 +34,7 @@ In this work, we resolve both obstacles from first principles, validate every st
 
 ## 2. Auditing Hidden Floating-Point Lanes in SC Surrogates
 
-In moment-matched SC surrogates (such as `StochasticLinear` in [qwen_swap/layers.py](../qwen_swap/layers.py#L143-L167)), a linear layer computes the exact full dot product $\mu = W x$ via `F.linear` and injects Gaussian noise scaled by clipped bulk scales (`outlier_fraction = 0.5`, `scale_mode = "rms"`). Consider what hardware that exact mean implies:
+In moment-matched SC surrogates (such as `StochasticLinear` in the archived `qwen_swap/layers.py` at commit `efed1a5`), a linear layer computes the exact full dot product $\mu = W x$ via `F.linear` and injects Gaussian noise scaled by clipped bulk scales (`outlier_fraction = 0.5`, `scale_mode = "rms"`). Consider what hardware that exact mean implies:
 
 - `outlier_fraction = 0.50` routes **50% of weights** to an exact floating-point lane.
 - `scale_mode = "rms"` ($c = 1$) clips $\sim 30\%$ of the remaining bulk weights and $\sim 15\text{–}23\%$ of activations; keeping $\mu = Wx$ exact assumes an additional floating-point correction lane for **every** clipped weight and **every** clipped activation across all output rows.
@@ -124,7 +124,7 @@ We convert **100% of transformer linear layers** (every Attention `q,k,v,o` / `c
 
 ### 4.3 Closing the SwiGLU Spiking Tax with Two-Sided Magnitude Bi-Spiking
 
-We fine-tune `Qwen2.5-0.5B` (`1024` steps, `2.1M` tokens, `lr=2e-5`, matching [qwen_swap/PAPER.md](../qwen_swap/PAPER.md)) and `SmolLM2-360M` (`768` steps, `3.1M` tokens) with Two-Sided Magnitude Bi-Spiking across `70%–90%` sparsity.
+We fine-tune `Qwen2.5-0.5B` (`1024` steps, `2.1M` tokens, `lr=2e-5`, matching the archived `qwen_swap` protocol at commit `efed1a5`) and `SmolLM2-360M` (`768` steps, `3.1M` tokens) with Two-Sided Magnitude Bi-Spiking across `70%–90%` sparsity.
 
 ![Bi-Spiking Sparsity-Quality Frontier and Cross-Model Tax Reduction](figures/fig3_bispike_frontier.png)
 
