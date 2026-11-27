@@ -357,12 +357,12 @@ class BiSpikingMLPWrapper(nn.Module):
 
         if self.is_swiglu:
             inter_dim = mlp.gate_proj.out_features
-            dev = mlp.gate_proj.weight.device
-            dt = mlp.gate_proj.weight.dtype
+            ref_t = mlp.gate_proj.weight if getattr(mlp.gate_proj, "weight", None) is not None else next(mlp.gate_proj.buffers())
+            dev, dt = ref_t.device, (ref_t.dtype if ref_t.is_floating_point() else torch.float32)
         else:
             inter_dim = mlp.c_fc.weight.shape[1] if hasattr(mlp.c_fc, "nf") else mlp.c_fc.out_features
-            dev = mlp.c_fc.weight.device
-            dt = mlp.c_fc.weight.dtype
+            ref_t = mlp.c_fc.weight if getattr(mlp.c_fc, "weight", None) is not None else next(mlp.c_fc.buffers())
+            dev, dt = ref_t.device, (ref_t.dtype if ref_t.is_floating_point() else torch.float32)
 
         if per_channel:
             self.tau_param = nn.Parameter(torch.full((inter_dim,), float(tau), device=dev, dtype=dt))

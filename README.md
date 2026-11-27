@@ -1,65 +1,54 @@
-# Stochastic Spiking LLMs (`HS-Sobol-SC` & Magnitude Bi-Spiking)
+# Zero-Data Hadamard 2D-Gaussian Vector Quantization (`SF-2D-64`) & Stochastic/Spiking LLM Studies
 
-**Two Companion Guides (Broad & Accessible):**
-1. **Paper 1 — Multiplier-Free Stochastic Computing:** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — *Multiplier-Free LLMs with Hadamard Sign-Magnitude Sobol Stochastic Computing (`HS-Sobol-SC`)* (10-model `124M → 27B` scaling including 64-layer hybrid `Qwen3.8-27B`, native AMD `gfx906` HIP & AVX-512 kernels, `1.81–1.83×` end-to-end GPU decode speedup, MMLU-Pro / HumanEval / GSM8K / LiveBench).
-2. **Paper 2 — Spiking SwiGLU Sparsity:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — *Fixing Spiking SwiGLU LLMs: Two-Sided Magnitude Bi-Spiking (`Bi-Spike`)* (negative-lobe diagnosis, `14.5×` smaller spiking PPL tax, `0.5B → 27B` zero-shot scaling, real CPU/GPU column-skipping speedups & honest Amdahl's Law analysis, and `13.7×` bit-switching synergy with `HS-Sobol-SC`).
+> **🏆 Verified Real-World Inference Breakthrough:** [**`PAPER_SF2D_VQ.md`**](PAPER_SF2D_VQ.md) — *Zero-Data Hadamard Sign-Factored 2D-Gaussian Vector Quantization (`SF-2D-64`) Beats Scalar 4-Bit & `llama.cpp` End-to-End on AMD Radeon VII (`gfx906`)*.
 
-*(The earlier combined draft is retained at [experiments/sc_snn/PAPER.md](experiments/sc_snn/PAPER.md); exploratory phases are preserved at commit `efed1a5`.)*
+![Zero-Data Hadamard SF-2D-64 Speed-Quality Pareto Frontier on AMD Radeon VII](figures/fig10_sfvq_pareto.png)
 
-## Key Results
+## Headline Verified Results (AMD Radeon VII `gfx906`, 16 GB HBM2)
 
-1. **`HS-Sobol-SC` (0% FP outlier lane, 0 multipliers, literal 1-bit `AND` + popcount):**
-   - Breaks the $O(1/\sqrt{K})$ Bernoulli barrier down to $O(K^{-0.87})$ by combining dual-rail sign-magnitude unipolar bitstreams, block-diagonal Walsh-Hadamard rotation ($H_{128}$), and a single shared extensible 2D Sobol $(0,m,2)$-net.
-   - Across **all Attention + MLP linear layers** with **zero fine-tuning**:
-     - **$K=32$ (`uint32`)** beats Hadamard **W4A4 INT4** on all 4 tested models (`GPT-2 124M`, `SmolLM2-360M`, `Qwen2.5-0.5B`, `Qwen2.5-1.5B`).
-     - **$K=64$ (`uint64`)** beats **W5A5 INT5** on all 4 models, ties **W6A6 INT6** on `Qwen2.5-1.5B` (`13.29` vs. `13.28`, just **`+1.6%`** above FP32 dense `13.07`), and beats W4A4 on official zero-shot downstream benchmarks (`PIQA`/`ARC-E`/`ARC-C`/`HellaSwag` mean **`0.5051`** vs. `0.4954`).
-     - **Scaling-law reversal:** Unlike Bernoulli SC (which degrades worse with scale), `HS-Sobol-SC` overhead shrinks as models grow.
+All external baselines (`llama.cpp Q4_0`, `Q4_K_M`, `Q8_0`) were converted from the **exact same HuggingFace checkpoints** and benchmarked with `llama-bench -ngl 99 -fa 1 -p 512 -n 128 -r 5` on the same GPU. All PPL evaluations use **102,300 held-out tokens** (`100 × 1024` windows) with **95% paired bootstrap CIs**; all `HumanEval(164)` & `GSM8K(150)` scores execute **live through our zero-overhead single-HIP-Graph decoder** (verified **32/32 exact FP16 token match** vs HuggingFace).
 
-2. **Two-Sided Magnitude Bi-Spiking SwiGLU:**
-   - Gating on $|{\rm SiLU}(g)\odot u| \ge \tau$ preserves negative-lobe signal while delivering 70–90% true activation sparsity.
-   - Cuts the spiking perplexity tax by **$14.5\times$ on `SmolLM2-360M`** (`13.10` vs. `26.26`) and **$3.6\times$ on `Qwen2.5-0.5B`** (`19.48` vs. `27.55`, `+3.8` downstream accuracy pts).
-   - Combining 80% Bi-Spiking with `HS-Sobol-SC` cuts `down_proj` 1-bit `AND` switching activity by **$13.7\times$** (to `1.83%`) at `0.4769` downstream accuracy.
+### `Qwen2.5-7B-Instruct` (7.62B, 28 Layers)
 
-3. **Real Wall-Clock Kernels (No Surrogate-Only Speed Claims):**
-   - **AVX-512 In-Register ZMM-LUT `HS-Sobol-SC K=32`** ([sc_bench.cpp](experiments/sc_snn/kernels/sc_bench.cpp)): bit-exact (`max_diff = 0.00e+00`), runs **$1.52\times$ faster than AVX-512 FP32** on `Qwen2.5-1.5B` with zero multipliers and $3.9\times$ smaller DRAM footprint.
-   - **Column-Skipping Bi-Spiking `down_proj` decode:** **$4.25\text{–}11.53\times$** (Sparse-FP32) / **$11.77\text{–}23.69\times$** (Sparse-INT4) on CPU, and **$3.08\text{–}4.65\times$** full dynamic (**$9.37\text{–}13.09\times$** gather+mm) on AMD Radeon VII GPU ([bench_gpu_sparse.py](experiments/sc_snn/bench_gpu_sparse.py)).
+| Engine & Quantizer | Block Bits | Inf VRAM | **`tg128` (`tok/s`)** | **`ctx512` (`tok/s`)** | **102,300-tok PPL** (`95% CI`) | **MMLU-Pro (300)** | **HumanEval (164)** | **GSM8K (150)** |
+|---|---:|---:|---:|---:|---|---:|---:|---:|
+| Dense FP16 / `W8A16` Ref | `16.0 / 8.1` | `15.5 / 8.1 GB` | `79.86*` | — | `9.7911` (`×1.0000`) | `35.33%` | `64.02%` | `78.67%` |
+| `llama.cpp Q4_K_M` (`-ngl 99 -fa 1`) | `~4.85` (mix) | `~4.8 GB` | `87.12` | — | `9.8910` (`×1.0102`, `[1.0077, 1.0127]`) | `34.67%` | — | — |
+| `llama.cpp Q4_0` (`-ngl 99 -fa 1`) | `4.500` | `~4.5 GB` | `99.23` | — | `10.0727` (`×1.0288`, `[1.0251, 1.0323]`) | `33.33%` | `56.10%` | `71.33%` |
+| `HIP-Graph H-W4A16-ASYM` (tuned) | `4.250` | `5.23 GB` | `105.82` | `82.77` | `10.1439` (`×1.0360`, `[1.0321, 1.0401]`) | `28.00%` | `54.88%` | `72.67%` |
+| `HIP-Graph H-W4A16-SYM` (same kernel) | `4.125` | `5.12 GB` | `119.19` | `90.39` | `10.2453` (`×1.0464`, `[1.0416, 1.0513]`) | `30.00%` | `60.98%` | `78.00%` |
+| **`HIP-Graph SF-2D-64 g=128` (Ours)** | **`4.125`** | **`5.13 GB`** | **`120.80`** | **`91.19`** | **`10.0491` (`×1.0263`, `[1.0228, 1.0300]`)** | **`36.00%`** | **`60.37%`** | **`74.67%`** |
+| **`HIP-Graph SF-2D-64 g=32` (Ours)** | **`4.500`** | `5.42 GB` | **`118.22`** | **`89.17`** | **`10.0210` (`×1.0235`, `[1.0204, 1.0266]`)** | **`37.00%`** | **`65.24%`** | **`77.33%`** |
+| **`HIP-Graph SF-2D-64-M` (mixed, Ours)** | **`~4.55`** | `5.40 GB` | **`115.43`** | **`87.96`** | **`9.9562` (`×1.0169`, `[1.0140, 1.0199]`)** | **`37.67%`** | `59.15%` | `70.67%` |
 
-## Repository Layout
+- **`SF-2D-64 g=128` (`4.125 bpw`):** **`+21.7%` faster than `llama.cpp Q4_0`**, **`+38.7%` faster than `llama.cpp Q4_K_M`**, **`+14.2%` faster than our own identically-tuned `H-W4A16-ASYM`** — while cutting 102k-token PPL tax by **43.3%** vs bit- & kernel-matched `H-W4A16-SYM` (`p < 0.0001`) and **26.9%** vs `H-W4A16-ASYM` (`p < 0.0001`).
+- **`SF-2D-64 g=32` (`4.500 bpw`, exact `Q4_0` bit-match):** **`+19.1%` faster than `llama.cpp Q4_0`** while beating `Q4_0` on 102k PPL (`p = 0.0013`) and across **614 pooled hard benchmark items** (`+35` net correct, exact McNemar `p = 0.0008`; `59.86%` 3-bench average matching `W8A16` reference `59.34%`).
+- **`Qwen2.5-1.5B`:** **`319.25 tok/s`** (`SF-2D-64 g=128`, `+21.2%` vs `llama.cpp Q4_0` `263.44 tok/s`, `+37.9%` vs `Q4_K_M` `231.45 tok/s`), beating `llama.cpp Q4_0` on 102k PPL (`11.308` vs `11.358`, `p = 0.0123`).
 
-```
-experiments/sc_snn/
-├── PAPER.md                  # Full publication-ready manuscript
-├── ops.py                    # Block-FWHT, literal HS-Sobol-SC, and Bi-Spiking modules
-├── run_zeroshot_suite.py     # Hidden-FP audit, ablation ladder, and 4-model suite
-├── eval_large_streaming.py   # Streaming 1-layer-at-a-time FP32 evaluator (1.7B–14B+)
-├── train_bispike.py          # Bi-Spiking & literal HS-Sobol-SC STE fine-tuning
-├── eval_downstream_sc.py     # Batched PIQA / ARC-Easy / ARC-Challenge / HellaSwag eval
-├── bench_gpu_sparse.py       # Real ROCm GPU sparse-decode latency benchmark
-├── hardware_model.py         # First-principles 45nm CMOS energy & DRAM traffic model
-├── make_figures.py           # Reproduces all 7 camera-ready figures (300 DPI)
-├── kernels/sc_bench.cpp      # AVX-512 ZMM-LUT Sobol-SC & sparse-decode C++ benchmark
-├── figures/                  # 7 publication figures (fig1..fig7)
-└── results/                  # Raw JSON & benchmark logs backing every table & figure
-```
+---
+
+## Earlier Investigations & Honest Post-Mortem
+
+1. **Main Breakthrough Paper:** [PAPER_SF2D_VQ.md](PAPER_SF2D_VQ.md) — `SF-2D-64` universal 2D-Gaussian VQ, `689 GB/s` `gfx906` HIP kernels, single-HIP-Graph Qwen2 decoder, full `llama.cpp` comparison, and honest `HS-Sobol-SC` post-mortem.
+2. **Archived Investigation 1 (Retracted GPU/Energy Claims):** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — includes an erratum banner pointing to `bench_gpu_control.py` (`results/gpu_same_code_control.json`), which proved exact integer multiply beats Sobol bit-counting on the exact same 1-byte GPU codes on both speed (`1.3–1.75×`) and 65k-token PPL (`5–6×` less degradation).
+3. **Archived Investigation 2:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — Two-Sided Magnitude Bi-Spiking SwiGLU (`0.5B → 27B` including 64-layer hybrid `Qwen3.8-27B`).
 
 ## Quick Reproduction
 
 ```bash
-# 1. Zero-shot audit, ablation ladder, and 4-model full-network suite
-PYTHONPATH=$PWD python -m experiments.sc_snn.run_zeroshot_suite
+# 1. Compile gfx906 SF-2D-64 + HIP-Graph decode kernels
+hipcc --offload-arch=gfx906 -O3 -shared -fPIC \
+  experiments/sc_snn/kernels/sfvq_hip.hip -o experiments/sc_snn/kernels/libsfvq_hip.so
 
-# 2. Streaming large-model evaluation (SmolLM2-1.7B, Qwen2.5-3B/7B, Qwen3-8B/14B)
-PYTHONPATH=$PWD python -m experiments.sc_snn.eval_large_streaming --models Qwen2.5-7B Qwen3-8B
+# 2. Full-model HIP-Graph E2E decode benchmark (Qwen2.5-1.5B & Qwen2.5-7B-Instruct)
+PYTHONPATH=. python experiments/sc_snn/bench_hip_graph_e2e.py
 
-# 3. Bi-Spiking fine-tuning & official downstream benchmarks
-PYTHONPATH=$PWD python -m experiments.sc_snn.train_bispike --spike-mode topk_prod --target-sparsity 0.80 --steps 1024 --lr 2e-5
-PYTHONPATH=$PWD python -m experiments.sc_snn.eval_downstream_sc --sc-mode h_sobol_sm --sc-K 64 --sc-scope all --limit 500
+# 3. 102,300-token PPL (with 95% paired bootstrap CIs) & MMLU-Pro(300) vs exact llama.cpp GGUFs
+PYTHONPATH=. python experiments/sc_snn/eval_qwen7b_ppl_mmlu.py
 
-# 4. Real AVX-512 C++ kernel & GPU sparse-decode benchmarks
-g++ -O3 -march=native -fopenmp -std=c++17 experiments/sc_snn/kernels/sc_bench.cpp -o experiments/sc_snn/kernels/sc_bench
-OMP_NUM_THREADS=4 ./experiments/sc_snn/kernels/sc_bench
-PYTHONPATH=$PWD python -m experiments.sc_snn.bench_gpu_sparse
+# 4. Live 120 tok/s HIP-Graph HumanEval(164) & GSM8K(150) with per-item outputs saved
+PYTHONPATH=. python experiments/sc_snn/eval_qwen7b_hipgraph_gen.py
 
-# 5. Regenerate all 7 figures
-python experiments/sc_snn/make_figures.py
+# 5. Regenerate all 300 DPI publication figures (fig10..fig13)
+python experiments/sc_snn/make_sfvq_figures.py
 ```

@@ -1,0 +1,16 @@
+{
+  "gpu": "AMD Radeon VII (gfx906:sramecc+:xnack-, 16368 MiB HBM2)",
+  "binary": "/home/james/vega-llm-research/builds/rocm-gfx906-latest/llama-bench",
+  "flags": "-ngl 99 -fa 1 -p 512 -n 128 -r 5",
+  "Qwen2.5-1.5B": {
+    "llama.cpp F16":    {"size_gib": 2.88, "pp512_tok_s": 4241.88, "pp512_std": 295.32, "tg128_tok_s": 148.42, "tg128_std": 0.31},
+    "llama.cpp Q8_0":   {"size_gib": 1.53, "pp512_tok_s": 4490.87, "pp512_std": 318.13, "tg128_tok_s": 224.14, "tg128_std": 0.86},
+    "llama.cpp Q4_K_M": {"size_gib": 0.913,"pp512_tok_s": 4028.24, "pp512_std": 251.01, "tg128_tok_s": 231.45, "tg128_std": 1.59},
+    "llama.cpp Q4_0":   {"size_gib": 0.865,"pp512_tok_s": 4662.34, "pp512_std": 309.34, "tg128_tok_s": 263.44, "tg128_std": 2.18}
+  },
+  "Qwen2.5-7B-Instruct": {
+    "llama.cpp Q8_0":   {"size_gib": 7.54, "pp512_tok_s": 1036.35, "pp512_std": 19.85,  "tg128_tok_s": 79.86,  "tg128_std": 0.11},
+    "llama.cpp Q4_K_M": {"size_gib": 4.36, "pp512_tok_s": 966.57,  "pp512_std": 16.68,  "tg128_tok_s": 87.12,  "tg128_std": 0.09},
+    "llama.cpp Q4_0":   {"size_gib": 4.12, "pp512_tok_s": 1148.25, "pp512_std": 57.57,  "tg128_tok_s": 99.23,  "tg128_std": 1.29}
+  }
+}

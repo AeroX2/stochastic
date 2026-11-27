@@ -1,6 +1,13 @@
 # Multiplier-Free LLMs with Hadamard Sign-Magnitude Sobol Stochastic Computing (`HS-Sobol-SC`)
 
-*A broad, intuition-first technical guide to replacing every floating-point matrix multiplier in modern 124M–27B LLMs with 1-bit `AND` gates and popcounts — and getting real wall-clock GPU/CPU speedups.*
+> **⚠️ Important Scientific Update & Retraction Notice (Post-Review Control):**
+> Follow-up GPU controls (`experiments/sc_snn/bench_gpu_control.py` → `results/gpu_same_code_control.json`) revealed two critical confounds in the GPU speed and ASIC energy claims below:
+> 1. **Same-Code Integer Control:** On the exact same 1-byte Hadamard rank codes on AMD Radeon VII (`gfx906`), exact integer multiply (`HIP-SameCode-Int`) beats `HS-Sobol-SC` on **both speed (`1.3–1.75×` faster) and 65k-token PPL (`5–6×` less degradation: `+0.42%` vs `+2.46%` at `K=64`, `+2.05%` vs `+9.92%` at `K=32`)**, while `HIP-W8A8` runs `1.8–2.3×` faster at `+0.06%` PPL. The earlier `1.83×` speedup over PyTorch FP16 was driven by broken rocBLAS `N=1` FP16 GEMV on `gfx906` (`84 GB/s`) and 1-byte vs 2-byte memory traffic—not stochastic bit-counting.
+> 2. **ASIC Energy Model Retracted:** The `34×` CMOS energy estimate in `hardware_model.py` omitted accumulator, control, and SRAM/DRAM costs and is formally retracted.
+>
+> **See our verified real-world inference breakthrough instead:** [**`PAPER_SF2D_VQ.md`**](../../PAPER_SF2D_VQ.md) — **Zero-Data Hadamard Sign-Factored 2D-Gaussian Vector Quantization (`SF-2D-64`)** + single-HIP-Graph decoder, which genuinely beats `llama.cpp Q4_0` (`+21.7%` faster, `120.8` vs `99.2 tok/s` on `Qwen2.5-7B-Instruct`), `llama.cpp Q4_K_M` (`+38.7%` faster), and identically-tuned `H-W4A16-ASYM` (`+14.2%` faster, `-26.9%` PPL tax, `p < 0.0001`).
+
+*A broad, intuition-first technical guide to replacing every floating-point matrix multiplier in modern 124M–27B LLMs with 1-bit `AND` gates and popcounts.*
 
 ---
 

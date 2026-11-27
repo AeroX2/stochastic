@@ -1,0 +1,263 @@
+{
+  "gpu": "AMD Radeon VII",
+  "part1_layers": {
+    "Qwen2.5-1.5B L12 gate_proj (real, 8960x1536)": {
+      "Dense FP32 (2D)": {
+        "us": 283.57,
+        "snr": Infinity
+      },
+      "Dense FP16 (2D)": {
+        "us": 333.02,
+        "snr": 4034.49
+      },
+      "Dense FP16 (3D 1x1xD)": {
+        "us": 326.04,
+        "snr": 4034.49
+      },
+      "HIP-Sobol K=32": {
+        "us": 72.9,
+        "snr": 14.24
+      },
+      "HIP-SameCode-Int K=32": {
+        "us": 55.59,
+        "snr": 31.9
+      },
+      "HIP-Sobol K=64": {
+        "us": 96.69,
+        "snr": 24.8
+      },
+      "HIP-SameCode-Int K=64": {
+        "us": 55.3,
+        "snr": 67.31
+      },
+      "HIP-W8A8 (1B int8)": {
+        "us": 41.19,
+        "snr": 190.3
+      }
+    },
+    "Qwen2.5-1.5B L12 down_proj (real, 1536x8960)": {
+      "Dense FP32 (2D)": {
+        "us": 531.84,
+        "snr": Infinity
+      },
+      "Dense FP16 (2D)": {
+        "us": 436.25,
+        "snr": 3493.94
+      },
+      "Dense FP16 (3D 1x1xD)": {
+        "us": 435.02,
+        "snr": 3493.94
+      },
+      "HIP-Sobol K=32": {
+        "us": 78.62,
+        "snr": 8.79
+      },
+      "HIP-SameCode-Int K=32": {
+        "us": 48.67,
+        "snr": 21.59
+      },
+      "HIP-Sobol K=64": {
+        "us": 107.62,
+        "snr": 15.37
+      },
+      "HIP-SameCode-Int K=64": {
+        "us": 50.24,
+        "snr": 41.86
+      },
+      "HIP-W8A8 (1B int8)": {
+        "us": 41.41,
+        "snr": 118.46
+      }
+    },
+    "Qwen2.5-3B gate_proj shape (11008x2048)": {
+      "Dense FP32 (2D)": {
+        "us": 224.37,
+        "snr": Infinity
+      },
+      "Dense FP16 (2D)": {
+        "us": 129.92,
+        "snr": 2743.07
+      },
+      "Dense FP16 (3D 1x1xD)": {
+        "us": 133.31,
+        "snr": 2743.07
+      },
+      "HIP-Sobol K=32": {
+        "us": 115.73,
+        "snr": 8.04
+      },
+      "HIP-SameCode-Int K=32": {
+        "us": 84.23,
+        "snr": 20.09
+      },
+      "HIP-Sobol K=64": {
+        "us": 152.16,
+        "snr": 13.85
+      },
+      "HIP-SameCode-Int K=64": {
+        "us": 86.29,
+        "snr": 38.87
+      },
+      "HIP-W8A8 (1B int8)": {
+        "us": 75.65,
+        "snr": 109.39
+      }
+    }
+  },
+  "part2_e2e_and_profile": {
+    "profile": {
+      "Dense FP32": {
+        "wall_ms_per_tok": 53.19,
+        "mlp_linears_gpu_ms": 31.19,
+        "attn_linears_gpu_ms": 12.74,
+        "lm_head_gpu_ms": 2.59,
+        "other_attn_norm_dispatch_ms": 6.67
+      },
+      "Dense FP16": {
+        "wall_ms_per_tok": 63.93,
+        "mlp_linears_gpu_ms": 31.39,
+        "attn_linears_gpu_ms": 22.93,
+        "lm_head_gpu_ms": 0.99,
+        "other_attn_norm_dispatch_ms": 8.61
+      },
+      "HIP-W8A8": {
+        "wall_ms_per_tok": 36.03,
+        "mlp_linears_gpu_ms": 6.34,
+        "attn_linears_gpu_ms": 5.89,
+        "lm_head_gpu_ms": 1.06,
+        "other_attn_norm_dispatch_ms": 22.74
+      },
+      "HIP-Sobol32": {
+        "wall_ms_per_tok": 36.82,
+        "mlp_linears_gpu_ms": 7.78,
+        "attn_linears_gpu_ms": 6.53,
+        "lm_head_gpu_ms": 1.05,
+        "other_attn_norm_dispatch_ms": 21.45
+      }
+    },
+    "e2e_1.5b": {
+      "Dense FP32": {
+        "tok_per_s": 19.21,
+        "ms_per_tok": 52.06,
+        "prefill_ms": 55.85,
+        "peak_vram_gb": 6.28,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          19.16,
+          19.23,
+          19.21
+        ]
+      },
+      "Dense FP16": {
+        "tok_per_s": 16.01,
+        "ms_per_tok": 62.46,
+        "prefill_ms": 63.98,
+        "peak_vram_gb": 3.18,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          16.0,
+          16.01,
+          16.01
+        ]
+      },
+      "HIP-Sobol K=32": {
+        "tok_per_s": 34.18,
+        "ms_per_tok": 29.26,
+        "prefill_ms": 97.8,
+        "peak_vram_gb": 1.92,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          34.93,
+          34.18,
+          33.32
+        ]
+      },
+      "HIP-SameCode-Int K=32": {
+        "tok_per_s": 34.88,
+        "ms_per_tok": 28.67,
+        "prefill_ms": 77.75,
+        "peak_vram_gb": 1.92,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          25.33,
+          34.88,
+          35.41
+        ]
+      },
+      "HIP-Sobol K=64": {
+        "tok_per_s": 34.43,
+        "ms_per_tok": 29.04,
+        "prefill_ms": 145.46,
+        "peak_vram_gb": 1.92,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          34.43,
+          34.17,
+          34.44
+        ]
+      },
+      "HIP-SameCode-Int K=64": {
+        "tok_per_s": 34.46,
+        "ms_per_tok": 29.02,
+        "prefill_ms": 77.28,
+        "peak_vram_gb": 1.92,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          35.11,
+          34.46,
+          33.82
+        ]
+      },
+      "HIP-W8A8 (1B int8)": {
+        "tok_per_s": 34.83,
+        "ms_per_tok": 28.71,
+        "prefill_ms": 75.08,
+        "peak_vram_gb": 1.92,
+        "sample_text": " Stochastic computing uses 1-bit AND gates instead of floating",
+        "all_reps_tps": [
+          26.17,
+          34.83,
+          36.1
+        ]
+      }
+    }
+  },
+  "part3_ppl_65k": {
+    "Dense FP16": {
+      "ppl": 11.329,
+      "ratio": 1.0,
+      "tokens": 65472,
+      "sec": 25.6
+    },
+    "HIP-W8A8 (1B int8)": {
+      "ppl": 11.3353,
+      "ratio": 1.0006,
+      "tokens": 65472,
+      "sec": 223.0
+    },
+    "HIP-SameCode-Int K=64": {
+      "ppl": 11.3761,
+      "ratio": 1.0042,
+      "tokens": 65472,
+      "sec": 227.6
+    },
+    "HIP-Sobol K=64": {
+      "ppl": 11.6078,
+      "ratio": 1.0246,
+      "tokens": 65472,
+      "sec": 442.5
+    },
+    "HIP-SameCode-Int K=32": {
+      "ppl": 11.5612,
+      "ratio": 1.0205,
+      "tokens": 65472,
+      "sec": 227.6
+    },
+    "HIP-Sobol K=32": {
+      "ppl": 12.4524,
+      "ratio": 1.0992,
+      "tokens": 65472,
+      "sec": 289.1
+    }
+  }
+}

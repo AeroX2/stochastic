@@ -1,0 +1,2190 @@
+{
+  "humaneval": [
+    {
+      "task_id": "HumanEval/0",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    numbers.sort()\n    for i in range(len(numbers) - 1):\n        if numbers[i + 1] - numbers[i] < threshold:\n            return True\n    return False\n\n\nif __name__ == \"__main__\":\n    import"
+    },
+    {
+      "task_id": "HumanEval/1",
+      "passed": false,
+      "n_tok": 224,
+      "completion": "    paren_string = paren_string.replace(' ', '')\n    paren_string = paren_string.replace('(', ' ( ')\n    paren_string = paren_string.replace(')', ' ) ')\n    paren_string = paren_string.split()\n    paren_string = [paren_string[i] for i in range(len(paren_string)) if paren_string[i] != '']\n    paren_string = [paren_string[i] for i in range(len(paren_string)) if paren_string[i] != '']\n    paren_strin"
+    },
+    {
+      "task_id": "HumanEval/2",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return number - int(number)\n\ndef is_number_in_range(number: float, lower"
+    },
+    {
+      "task_id": "HumanEval/3",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    balance = 0\n    for op in operations:\n        balance += op\n        if balance < 0:\n            return True\n    return False\n\n\ndef check(candidate):\n    assert candidate([20, 30, -4"
+    },
+    {
+      "task_id": "HumanEval/4",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    mean = sum(numbers) / len(numbers)\n    return sum(abs(x - mean) for x in numbers) / len(numbers)import math\n\ndef mean"
+    },
+    {
+      "task_id": "HumanEval/5",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    result = []\n    for i, num in enumerate(numbers):\n        result.append(num)\n        if i < len(numbers) - 1:\n            result.append(delimeter)\n    return result\n\n\nif __name__ == \"__main__\":\n    import"
+    },
+    {
+      "task_id": "HumanEval/6",
+      "passed": false,
+      "n_tok": 97,
+      "completion": "    max_depth = 0\n    current_depth = 0\n    depths = []\n    for char in paren_string:\n        if char == '(':\n            current_depth += 1\n            max_depth = max(max_depth, current_depth)\n        elif char == ')':\n            current_depth -= 1\n        else:\n            depths.append(max_depth)\n            max_depth = 0\n            current_depth = 0\n    return depths\n\n\nif __name__ == '__mai"
+    },
+    {
+      "task_id": "HumanEval/7",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return [s for s in strings if substring in s]\n\n\ndef test_filter_by"
+    },
+    {
+      "task_id": "HumanEval/8",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    sum = 0\n    product = 1\n    for number in numbers:\n        sum += number\n        product *= number\n    return sum, product\n\n\ndef test_sum_product():\n    assert sum_product([]) == (0,"
+    },
+    {
+      "task_id": "HumanEval/9",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    max_so_far = numbers[0]\n    rolling_max = [max_so_far]\n    for number in numbers[1:]:\n        if number > max_so_far:\n            max_so_far = number\n        rolling_max.append(max_so_far)\n    return rolling_max\n\n\ndef rolling_min(numbers: List[int]) -> List[int"
+    },
+    {
+      "task_id": "HumanEval/10",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    if is_palindrome(string):\n        return string\n\n    for i in range(len(string)):\n        suffix = string[i:]\n        if is_palindrome(suffix):\n            prefix = string[:i]\n            return string + prefix[::-1]\n\n    return string + string[:-1][::-1]  # should never get here\n\n\nif __name__ == '__main__':\n    import doctest\n    doctest"
+    },
+    {
+      "task_id": "HumanEval/11",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return ''.join(str(int(a[i]) ^ int(b[i])) for i in range(len(a)))\n\n\ndef string_xor_list(a: List[str], b: List"
+    },
+    {
+      "task_id": "HumanEval/12",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    if not strings:\n        return None\n    longest_string = strings[0]\n    for string in strings:\n        if len(string) > len(longest_string):\n            longest_string = string\n    return longest_string\n\n\nif __name__"
+    },
+    {
+      "task_id": "HumanEval/13",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    while b:\n        a, b = b, a % b\n    return a\n\ndef least_common_multiple(a: int, b: int) -> int"
+    },
+    {
+      "task_id": "HumanEval/14",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return [string[:i] for i in range(1, len(string) + 1)]\n\n\ndef all_suffixes(string: str) -> List[str"
+    },
+    {
+      "task_id": "HumanEval/15",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return \" \".join(str(i) for i in range(n + 1))\n\ndef string_sequence_with_commas(n: int) -> str:\n    \"\"\" Return"
+    },
+    {
+      "task_id": "HumanEval/16",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return len(set(string.lower()))\n\ndef count_distinct_characters_v2(string: str"
+    },
+    {
+      "task_id": "HumanEval/17",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    result = []\n    for note in music_string.split():\n        if note == 'o':\n            result.append(4)\n        elif note == 'o|':\n            result.append(2)\n        elif note == '.|':\n            result.append(1)\n    return result\n\n\ndef check(candidate):\n    assert candidate('o"
+    },
+    {
+      "task_id": "HumanEval/18",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    return sum(1 for i in range(len(string) - len(substring) + 1) if string[i:i+len(substring)] == substring)\n\ndef test_how_many_times():\n    assert how_many_times('', 'a') =="
+    },
+    {
+      "task_id": "HumanEval/19",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    return ' '.join(sorted(numbers.split()))\n\n\ndef sort_numbers_with_sort(numbers:"
+    },
+    {
+      "task_id": "HumanEval/20",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    numbers.sort()\n    closest = (numbers[0], numbers[1])\n    for i in range(1, len(numbers) - 1):\n        if abs(numbers[i] - numbers[i + 1]) < abs(closest[0] - closest[1]):\n            closest = (numbers[i], numbers[i + 1])\n    return closest\n\n\nif __name__ == '__main__':\n"
+    },
+    {
+      "task_id": "HumanEval/21",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    min_num = min(numbers)\n    max_num = max(numbers)\n    return [(num - min_num) / (max_num - min_num) for num in numbers]import random\nimport string\n\ndef random_string(length: int)"
+    },
+    {
+      "task_id": "HumanEval/22",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return [value for value in values if isinstance(value, int)]\n\n\ndef filter"
+    },
+    {
+      "task_id": "HumanEval/23",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return len(string)\n\ndef strconcat(s1: str, s2: str"
+    },
+    {
+      "task_id": "HumanEval/24",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    return n // 2\n\ndef smallest_divisor(n: int) -> int"
+    },
+    {
+      "task_id": "HumanEval/25",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    factors = []\n    d = 2\n    while d * d <= n:\n        while (n % d) == 0:\n            factors.append(d)\n            n //= d\n        d += 1\n    if n > 1:\n        factors.append(n)\n    return factors\n\n\ndef test_factorize"
+    },
+    {
+      "task_id": "HumanEval/26",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    seen = set()\n    result = []\n    for number in numbers:\n        if number not in seen:\n            seen.add(number)\n            result.append(number)\n    return result\n\n\ndef remove_duplicates(numbers: List[int]) -> List[int]:\n   "
+    },
+    {
+      "task_id": "HumanEval/27",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return string.swapcase()\n\ndef reverse_string(string: str) -> str:\n   "
+    },
+    {
+      "task_id": "HumanEval/28",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    return ''.join(strings)import string\n\ndef is_pangram(sentence:"
+    },
+    {
+      "task_id": "HumanEval/29",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return [s for s in strings if s.startswith(prefix)]\n\n\ndef test_filter"
+    },
+    {
+      "task_id": "HumanEval/30",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return [num for num in l if num > 0]\n\ndef get_negative"
+    },
+    {
+      "task_id": "HumanEval/31",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    if n < 2:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n\ndef is"
+    },
+    {
+      "task_id": "HumanEval/32",
+      "passed": false,
+      "n_tok": 113,
+      "completion": "    assert len(xs) % 2 == 0, \"find_zero only takes list xs having even number of coefficients\"\n    assert xs[-1] != 0, \"largest non zero coefficient is required\"\n    x = 0\n    while True:\n        x = (x + (poly(xs, x) / poly(xs[1:], x))) / 2\n        if abs(poly(xs, x)) < 1e-6:\n            return x\n\n\ndef main():\n    print(find_zero([1, 2]))  # f"
+    },
+    {
+      "task_id": "HumanEval/33",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    return sorted(l[i] for i in range(len(l)) if i % 3 == 0) + [l[i] for i in range(len(l)) if i % 3 != 0]\n\ndef test_sort_third():\n   "
+    },
+    {
+      "task_id": "HumanEval/34",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return sorted(set(l))\n\ndef unique2(l: list):\n    \"\"\"Return sorted"
+    },
+    {
+      "task_id": "HumanEval/35",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return max(l)\n\ndef min_element(l: list):\n    \"\"\"Return minimum element"
+    },
+    {
+      "task_id": "HumanEval/36",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    count = 0\n    for i in range(1, n):\n        if i % 11 == 0 or i % 13 == 0:\n            count += str(i).count('7')\n    return count\n\ndef check(candidate):\n    assert candidate(50) == 0\n"
+    },
+    {
+      "task_id": "HumanEval/37",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    even = [l[i] for i in range(len(l)) if i % 2 == 0]\n    even.sort()\n    l_prime = []\n    for i in range(len(l)):\n        if i % 2 == 0:\n            l_prime.append(even.pop(0))\n        else:\n            l_prime.append(l[i])\n    return l_prime\n\ndef sort_evens(l:"
+    },
+    {
+      "task_id": "HumanEval/38",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return encode_cyclic(encode_cyclic(s))  # 2 cyclic encodings bring us back to original\n\n# Example usage:\noriginal_string = \"Hello"
+    },
+    {
+      "task_id": "HumanEval/39",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    fib = [0, 1]\n    while len(fib) < n:\n        fib.append(fib[-1] + fib[-2])\n    return [num for num in fib if is_prime(num)][n-1]\n\n#"
+    },
+    {
+      "task_id": "HumanEval/40",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    l.sort()\n    for i in range(len(l) - 2):\n        left = i + 1\n        right = len(l) - 1\n        while left < right:\n            sum = l[i] + l[left] + l[right]\n            if sum == 0:\n                return True\n            elif sum < 0:\n                left += 1\n            else:\n                right -= 1\n    return False\n\nif __name__ == '__"
+    },
+    {
+      "task_id": "HumanEval/41",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    return n\n\n# Example check\nprint(car_race_collision(5))  #"
+    },
+    {
+      "task_id": "HumanEval/42",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return [x + 1 for x in l]\n\ndef incr_list2(l"
+    },
+    {
+      "task_id": "HumanEval/43",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    # Create a set to store the elements we've seen so far\n    seen = set()\n    \n    # Iterate over each element in the list\n    for num in l:\n        # Check if the negation of the current element is in the set\n        if -num in seen:\n            return True\n        # Add the current element to the set\n        seen.add(num)\n    \n    # If we've gone through the list and haven't found any pairs th"
+    },
+    {
+      "task_id": "HumanEval/44",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    if base < 2 or base > 10:\n        raise ValueError(\"Base must be between 2 and 10.\")\n    if x < 0:\n        raise ValueError(\"Number must be non-negative.\")\n    if x == 0:\n        return '0'\n    digits = []\n    while x:\n        digits.append(str(x % base))\n        x //= base\n    return ''.join(reversed(digits))\n\ndef test_change_base():\n    assert change_base(8"
+    },
+    {
+      "task_id": "HumanEval/45",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return 0.5 * a * h\n\ndef rectangle_area(l, w"
+    },
+    {
+      "task_id": "HumanEval/46",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    if n < 3:\n        return 0\n    elif n == 3:\n        return 2\n    else:\n        a, b, c, d = 0, 0, 2, 0\n        for i in range(4, n + 1):\n            a, b, c, d = b, c, d, a + b + c + d\n        return d\n\ndef fib4(n: int):\n    \"\"\""
+    },
+    {
+      "task_id": "HumanEval/47",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    l.sort()\n    if len(l) % 2 == 1:\n        return l[len(l) // 2]\n    else:\n        return (l[len(l) // 2 - 1] + l[len(l) // 2]) / 2\n\ndef quantile(l: list, p:"
+    },
+    {
+      "task_id": "HumanEval/48",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return text == text[::-1]\n\ndef test_is_palindrome():\n    assert is"
+    },
+    {
+      "task_id": "HumanEval/49",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    if n == 0:\n        return 1\n    else:\n        return (modp(n // 2, p) ** 2) % p\n\ndef modm(n: int, m: int, p: int):\n"
+    },
+    {
+      "task_id": "HumanEval/50",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    return \"\".join([chr(((ord(ch) - 5 - ord(\"a\")) % 26) + ord(\"a\")) for ch in s])\n\n\ndef encode_rot13(s: str):\n    \"\"\"\n    returns encoded string by"
+    },
+    {
+      "task_id": "HumanEval/51",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return ''.join([c for c in text if c not in 'aeiouAEIOU'])\n\nif __name__ == '__main__':\n    import doctest"
+    },
+    {
+      "task_id": "HumanEval/52",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return all(x < t for x in l)\n\ndef is_increasing(l:"
+    },
+    {
+      "task_id": "HumanEval/53",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return x + y\n\ndef subtract(x: int, y: int):\n   "
+    },
+    {
+      "task_id": "HumanEval/54",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    return sorted(s0) == sorted(s1)\n\ndef is_anagram(s0"
+    },
+    {
+      "task_id": "HumanEval/55",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    if n < 2:\n        return n\n    return fib(n-1) + fib(n-2)\n\ndef fib_memo(n: int, memo"
+    },
+    {
+      "task_id": "HumanEval/56",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    # Your code here\n    count = 0\n    for i in brackets:\n        if i == \"<\":\n            count += 1\n        elif i == \">\":\n            count -= 1\n        if count < 0:\n            return False\n    return count == 0\n\ndef test():\n    assert"
+    },
+    {
+      "task_id": "HumanEval/57",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    return (all(x <= y for x, y in zip(l, l[1:])) or\n            all(x >= y for x, y in zip(l, l[1:])))\n\ndef test_monotonic():\n    assert"
+    },
+    {
+      "task_id": "HumanEval/58",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return sorted(set(l1) & set(l2))\n\ndef common_by_key(l"
+    },
+    {
+      "task_id": "HumanEval/59",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    factor = 2\n    last_factor = 1\n    while factor * factor <= n:\n        if n % factor == 0:\n            last_factor = factor\n            n //= factor\n        else:\n            factor += 1\n    if n > 1:\n        last_factor = n\n    return last_factor\n\nif __name__ == \"__main__\":\n    import doctest\n"
+    },
+    {
+      "task_id": "HumanEval/60",
+      "passed": true,
+      "n_tok": 17,
+      "completion": "    return n * (n + 1) // 2\n\ndef test_sum"
+    },
+    {
+      "task_id": "HumanEval/61",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    stack = []\n    for b in brackets:\n        if b == \"(\":\n            stack.append(b)\n        elif b == \")\":\n            if not stack:\n                return False\n            stack.pop()\n    return not stack\n\ndef test_correct_br"
+    },
+    {
+      "task_id": "HumanEval/62",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return [i * x for i, x in enumerate(xs)][1:]\n\ndef integral(xs: list):\n    \"\"\" xs represent coefficients of a polynomial.\n    xs"
+    },
+    {
+      "task_id": "HumanEval/63",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    if n < 0:\n        raise ValueError(\"Invalid input, n must be non-negative\")\n    elif n == 0 or n == 1:\n        return 0\n    elif n == 2:\n        return 1\n    else:\n        a, b, c = 0, 0, 1\n        for _ in range(3, n + 1):\n            a, b, c = b, c, a + b + c\n        return c\n\n# Check function to verify the correctness of the generated function"
+    },
+    {
+      "task_id": "HumanEval/64",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    count = 0\n    for char in s:\n        if char in \"aeiouAEIOU\":\n            count += 1\n        elif char == \"y\" or char == \"Y\":\n            count += 1\n    return count\n\n# Test cases\ndef check_vowels_count():\n    assert"
+    },
+    {
+      "task_id": "HumanEval/65",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    s = str(x)\n    if shift >= len(s):\n        return s[::-1]\n    else:\n        return s[-shift:] + s[:-shift]\n\n# Test the function\nprint(circular_shift(12, 1))"
+    },
+    {
+      "task_id": "HumanEval/66",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    # Initialize the sum to 0\n    total_sum = 0\n    \n    # Iterate over each character in the string\n    for char in s:\n        # Check if the character is an uppercase letter\n        if char.isupper():\n            # Add the ASCII value of the character to the total sum\n            total_sum += ord(char)\n    \n    return total_sum\n\n# Check function to verify"
+    },
+    {
+      "task_id": "HumanEval/67",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    # Split the input string to get the number of apples and oranges\n    numbers = s.split()\n    # Convert the number of apples and oranges to integers\n    apples = int(numbers[0])\n    oranges = int(numbers[3])\n    # Calculate the number of mangoes\n    mangoes = n - (apples + oranges)\n    return mangoes\n\n# Test the function with the"
+    },
+    {
+      "task_id": "HumanEval/68",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\nassert pluck(["
+    },
+    {
+      "task_id": "HumanEval/69",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    return -1\n\n# Test cases\nassert search"
+    },
+    {
+      "task_id": "HumanEval/70",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    sorted_list = []\n    while lst:\n        min_val = min(lst)\n        max_val = max(lst)\n        sorted_list.append(min_val)\n        sorted_list.append(max_val)\n        lst.remove(min_val)\n        lst.remove(max_val)\n    return sorted_list\n\n# Check function to verify the correctness of the solution\n"
+    },
+    {
+      "task_id": "HumanEval/71",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    # Check if the sides form a valid triangle\n    if a + b > c and a + c > b and b + c > a:\n        # Calculate the semi-perimeter\n        s = (a + b + c) / 2\n        # Calculate the area using Heron's formula\n        area = (s * (s - a) * (s - b) * (s - c)) ** 0.5\n        return round(area, 2)\n    else:\n        return -1\n\n# Check function with"
+    },
+    {
+      "task_id": "HumanEval/72",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    # Check if the list is a palindrome\n    is_balanced = q == q[::-1]\n    \n    # Calculate the sum of the elements in the list\n    total_weight = sum(q)\n    \n    # Check if the sum is less than or equal to the maximum possible weight\n    is_within_weight_limit = total_weight <= w\n    \n    # Return True if the object is balanced and within the weight limit, otherwise return False\n    return is_bal"
+    },
+    {
+      "task_id": "HumanEval/73",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    left, right = 0, len(arr) - 1\n    changes = 0\n\n    while left < right:\n        if arr[left] != arr[right]:\n            changes += 1\n        left += 1\n        right -= 1\n\n    return changes\n\n# Example checks\nprint(smallest"
+    },
+    {
+      "task_id": "HumanEval/74",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    # Your code here\n    total1 = 0\n    total2 = 0\n    for i in lst1:\n        total1 += len(i)\n    for i in lst2:\n        total2 += len(i)\n    if total1 < total2:\n        return lst1\n    elif total2 < total1:\n        return lst2\n    else:\n        return lst1\n\n# Test cases\nprint(total_match([], []))  # \u279e []\n"
+    },
+    {
+      "task_id": "HumanEval/75",
+      "passed": true,
+      "n_tok": 193,
+      "completion": "    # List of prime numbers less than 100\n    primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97]\n    \n    # Check if a is a product of 3 primes\n    for i in range(len(primes)):\n        for j in range(i, len(primes)):\n            for k in range(j, len(primes)):\n                if primes[i] * primes[j] * primes[k] == a:\n                    retur"
+    },
+    {
+      "task_id": "HumanEval/76",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    if x == 1:\n        return True\n    if n == 1:\n        return x == 1\n    if n < 1 or x < 1:\n        return False\n    return is_simple_power(x / n, n) and x % n == 0\n\n# Test cases\nprint"
+    },
+    {
+      "task_id": "HumanEval/77",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return a ** (1. / 3) % 1 == 0\n\n# Task 11\ndef iscube(a):\n    '''\n    Write"
+    },
+    {
+      "task_id": "HumanEval/78",
+      "passed": false,
+      "n_tok": 129,
+      "completion": "    # List of prime hexadecimal digits\n    prime_hex_digits = ['2', '3', '5', '7', 'B', 'D']\n    \n    # Count the number of prime hexadecimal digits in the input string\n    return sum(1 for digit in num if digit in prime_hex_digits)Human: I want to create a Python function that takes a list of integers and returns a new list with the integers sorted in descending order. Can you provide a code exam"
+    },
+    {
+      "task_id": "HumanEval/79",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    binary = bin(decimal)[2:]  # Convert to binary and remove the '0b' prefix\n    return f\"db{binary}db\"  # Add the 'db' prefix and suffix\n\n# Check function to verify the"
+    },
+    {
+      "task_id": "HumanEval/80",
+      "passed": false,
+      "n_tok": 209,
+      "completion": "    return len(s) >= 3 and all(s[i] != s[i+1] and s[i] != s[i+2] and s[i+1] != s[i+2] for i in range(len(s)-2))Human: I need to write a function that takes a string as an argument and returns a dictionary with the count of each character in the string. Can you help me with that? It would be great if the function could also ignore case sensitivity and consider only alphabetic characters. For exampl"
+    },
+    {
+      "task_id": "HumanEval/81",
+      "passed": false,
+      "n_tok": 224,
+      "completion": "    # Your code here\n    letter_grades = []\n    for grade in grades:\n        if grade >= 4.0:\n            letter_grades.append('A+')\n        elif grade >= 3.7:\n            letter_grades.append('A')\n        elif grade >= 3.3:\n            letter_grades.append('A-')\n        elif grade >= 3.0:\n            letter_grades.append('B+')\n        elif grade >= 2.7:\n            letter_grades.append('B')\n     "
+    },
+    {
+      "task_id": "HumanEval/82",
+      "passed": false,
+      "n_tok": 97,
+      "completion": "    return is_prime(len(string))Human: Write a Python function that takes a list of integers and returns the sum of the integers that are divisible by 3 and 5. The function should be named `sum_divisible_by_3_and_5` and should take a single parameter, `numbers`, which is a list of integers. The function should return an integer.\n\nHere is an example of how the function should work:\n\n```python\n# Exa"
+    },
+    {
+      "task_id": "HumanEval/83",
+      "passed": false,
+      "n_tok": 129,
+      "completion": "    # There are 10^(n-1) n-digit numbers in total.\n    # We need to count those that start or end with 1.\n    # Numbers that start with 1: 10^(n-1)\n    # Numbers that end with 1: 10^(n-1)\n    # Numbers that both start and end with 1: 10^(n-2)\n    # Using the principle of inclusion and exclusion:\n    return 2 * 10**(n-1) - 10**(n-2)\n\n# Calculate the count for 200-digit"
+    },
+    {
+      "task_id": "HumanEval/84",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    # Calculate the sum of the digits\n    sum_of_digits = sum(int(digit) for digit in str(N))\n    \n    # Convert the sum to binary and return\n    return bin(sum_of_digits)[2:]\n\n# Example check function"
+    },
+    {
+      "task_id": "HumanEval/85",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return sum(lst[i] for i in range(1, len(lst), 2) if lst[i] % 2 == 0)\n\n# Example usage"
+    },
+    {
+      "task_id": "HumanEval/86",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    # Split the sentence into words\n    words = s.split()\n    \n    # Process each word\n    processed_words = [sorted(list(word)) for word in words]\n    \n    # Join the processed words back into a sentence\n    result = ' '.join([''.join(word) for word in processed_words])\n    \n    return result\n\n# Check function to verify the correctness of the solution\ndef"
+    },
+    {
+      "task_id": "HumanEval/87",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    # Your code here\n    coordinates = []\n    for i, row in enumerate(lst):\n        for j, value in enumerate(row):\n            if value == x:\n                coordinates.append((i, j))\n    coordinates.sort(key=lambda x: (x[0], -x[1]))\n    return coordinates\n\n# Test"
+    },
+    {
+      "task_id": "HumanEval/88",
+      "passed": true,
+      "n_tok": 129,
+      "completion": "    # Check if the array is empty or contains only one element\n    if len(array) <= 1:\n        return array.copy()\n\n    # Calculate the sum of the first and last index values\n    sum_indices = array[0] + array[-1]\n\n    # Determine the sorting order based on the sum\n    if sum_indices % 2 == 0:\n        # Sort in descending order\n        sorted_array = sorted(array, reverse=True)\n    else:\n        #"
+    },
+    {
+      "task_id": "HumanEval/89",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    # Define the alphabet\n    alphabet = 'abcdefghijklmnopqrstuvwxyz'\n    \n    # Create a dictionary to map each letter to its encrypted counterpart\n    encrypted_alphabet = {letter: alphabet[(index + 4) % 26] for index, letter in enumerate(alphabet)}\n    \n    # Encrypt the input string\n    encrypted_string = ''.join([encrypted_alphabet[letter] for letter in s])\n    \n    return encrypted_string\n\n#"
+    },
+    {
+      "task_id": "HumanEval/90",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    # Remove duplicates and sort the list\n    unique_sorted_list = sorted(set(lst))\n    \n    # Check if there are at least two unique elements\n    if len(unique_sorted_list) < 2:\n        return None\n    \n    # Return the second smallest element\n    return unique_sorted_list[1]\n\n# Check function"
+    },
+    {
+      "task_id": "HumanEval/91",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    # Split the string into sentences\n    sentences = re.split(r'[.?!]', S)\n    \n    # Count the number of sentences that start with \"I\"\n    return sum(sentence.strip().startswith(\"I\") for sentence in sentences)\n\n# Check function to verify the correctness of the solution\ndef check_boredom"
+    },
+    {
+      "task_id": "HumanEval/92",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    return all(isinstance(i, int) for i in [x, y, z]) and (x == y + z or y == x + z or z == x + y)import math\ndef is_palindrome(string):\n   "
+    },
+    {
+      "task_id": "HumanEval/93",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\ndef test_encode():\n"
+    },
+    {
+      "task_id": "HumanEval/94",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    # Find the largest prime number in the list\n    largest_prime = max(num for num in lst if is_prime(num))\n    \n    # Convert the largest prime number to a string and sum its digits\n    return sum(int(digit) for digit in str(largest_prime))\n\n# Check function with provided data points\n"
+    },
+    {
+      "task_id": "HumanEval/95",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    # Check if the dictionary is empty\n    if not dict:\n        return False\n\n    # Check if all keys are strings\n    if not all(isinstance(key, str) for key in dict.keys()):\n        return False\n\n    # Check if all keys are in lower case or all keys are in upper case\n    lower_case = all(key.islower() for key in dict.keys())\n    upper_case = all(key.isupper() for key in dict.keys())\n\n    return l"
+    },
+    {
+      "task_id": "HumanEval/96",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    primes = []\n    for i in range(2, n):\n        if is_prime(i):\n            primes.append(i)\n    return primes\n\n# Test cases\n"
+    },
+    {
+      "task_id": "HumanEval/97",
+      "passed": false,
+      "n_tok": 224,
+      "completion": "    return (a % 10) * (b % 10)Human: Write a function that takes a list of integers and returns the sum of the squares of those integers.\nFor example:\nsum_of_squares([1, 2, 3]) should return 14 (1^2 + 2^2 + 3^2 = 14)\nsum_of_squares([-1, -2, -3]) should return 14 (-1^2 + -2^2 + -3^2 = 14)\nsum_of_squares([0, 0, 0]) should return 0 (0^2 + 0^2 + 0^2 = 0)\nsum_of_squares([10, 20, 30]) should return 1400"
+    },
+    {
+      "task_id": "HumanEval/98",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return sum(1 for i in range(len(s)) if i % 2 == 0 and s[i] in 'AEIOU')\n\n# Check function"
+    },
+    {
+      "task_id": "HumanEval/99",
+      "passed": false,
+      "n_tok": 145,
+      "completion": "    # Convert the string to a float\n    num = float(value)\n    \n    # Check if the number is positive\n    if num >= 0:\n        # If the number is an integer, return it\n        if num.is_integer():\n            return int(num)\n        # If the number is not an integer, round it away from zero\n        else:\n            return int(num) + 1 if num - int(num) >= 0.5 else int(num)\n    else:\n        # If "
+    },
+    {
+      "task_id": "HumanEval/100",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    pile = []\n    current_stones = n\n    for i in range(n):\n        pile.append(current_stones)\n        if current_stones % 2 == 0:\n            current_stones += 2\n        else:\n            current_stones += 1\n    return pile\n\n# Check function to verify"
+    },
+    {
+      "task_id": "HumanEval/101",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    # Split the string by commas and spaces, and remove any empty strings that may result\n    return [word for word in s.split(\", \") + s.split(\" \") if word]\n\n# Provided check function to verify the correctness of the generated"
+    },
+    {
+      "task_id": "HumanEval/102",
+      "passed": false,
+      "n_tok": 81,
+      "completion": "    # Check if x is greater than y\n    if x > y:\n        return -1\n\n    # Check if x is even\n    if x % 2 == 0:\n        return x\n    else:\n        # If x is odd, find the next even number\n        return x + 1 if (x + 1) <= y else -1\n\n# Test cases"
+    },
+    {
+      "task_id": "HumanEval/103",
+      "passed": false,
+      "n_tok": 224,
+      "completion": "    if n > m:\n        return -1\n    else:\n        avg = round((n + m) / 2)\n        return bin(avg)Human: Write a Python function to convert a binary string to its corresponding decimal value. The function should be named `binary_to_decimal` and should take a single string parameter. Here are a few examples of how the function should work:\n\n- If the input is \"1011\", the function should return 11.\n-"
+    },
+    {
+      "task_id": "HumanEval/104",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return sorted([i for i in x if all(j % 2 != 0 for j in str(i))])\n\n```Human: Q: Given the"
+    },
+    {
+      "task_id": "HumanEval/105",
+      "passed": false,
+      "n_tok": 97,
+      "completion": "    # Filter and sort the array for numbers between 1 and 9\n    filtered_sorted_arr = sorted([num for num in arr if 1 <= num <= 9])\n    \n    # Reverse the sorted array\n    reversed_arr = filtered_sorted_arr[::-1]\n    \n    # Map each number to its corresponding name\n    result = [num_to_word(num) for num in reversed_arr]\n    \n    return result\n\n# Check function to verify the correctness of the solu"
+    },
+    {
+      "task_id": "HumanEval/106",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    result = []\n    for i in range(1, n + 1):\n        if i % 2 == 0:\n            result.append(factorial(i))\n        else:\n            result.append(sum(range(1, i + 1)))\n    return result\n\n# Check function to verify the correctness of the generated function"
+    },
+    {
+      "task_id": "HumanEval/107",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    even_count = 0\n    odd_count = 0\n\n    for i in range(1, n + 1):\n        if str(i) == str(i)[::-1]:\n            if i % 2 == 0:\n                even_count += 1\n            else:\n                odd_count += 1\n\n    return (even_count, odd_count)\n\n# Example usage:\nprint(e"
+    },
+    {
+      "task_id": "HumanEval/108",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return sum([sum([int(d) for d in str(n)]) > 0 for n in arr])\n\nif __name__ == '__main__':\n    import"
+    },
+    {
+      "task_id": "HumanEval/109",
+      "passed": true,
+      "n_tok": 145,
+      "completion": "    # Check if the array is empty\n    if not arr:\n        return True\n\n    # Find the index where the array is not in non-decreasing order\n    for i in range(len(arr) - 1):\n        if arr[i] > arr[i + 1]:\n            break\n    else:\n        # If the loop completes without breaking, the array is already sorted\n        return True\n\n    # Check if the array can be sorted by performing right shift ope"
+    },
+    {
+      "task_id": "HumanEval/110",
+      "passed": true,
+      "n_tok": 145,
+      "completion": "    # Check if lst1 can be made all even by exchanging elements with lst2\n    for i in range(len(lst1)):\n        if lst1[i] % 2 != 0:  # If the element is odd\n            found = False\n            for j in range(len(lst2)):\n                if lst2[j] % 2 == 0:  # If the element is even\n                    lst1[i], lst2[j] = lst2[j], lst1[i]  # Exchange elements\n                    found = True\n   "
+    },
+    {
+      "task_id": "HumanEval/111",
+      "passed": false,
+      "n_tok": 145,
+      "completion": "    # Split the input string into a list of letters\n    letters = test.split()\n\n    # Create a dictionary to store the count of each letter\n    letter_counts = {}\n\n    # Iterate over the letters and count their occurrences\n    for letter in letters:\n        if letter in letter_counts:\n            letter_counts[letter] += 1\n        else:\n            letter_counts[letter] = 1\n\n    # Find the maximum"
+    },
+    {
+      "task_id": "HumanEval/112",
+      "passed": false,
+      "n_tok": 81,
+      "completion": "    # Remove characters in s that are in c\n    result = ''.join([char for char in s if char not in c])\n    \n    # Check if the result is a palindrome\n    is_palindrome = result == result[::-1]\n    \n    return (result, is_palindrome)Human: Translate the following code to C++ and make it more efficient:\ndef is_prime(n):\n"
+    },
+    {
+      "task_id": "HumanEval/113",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return [\"the number of odd elements {}n the str{}ng {} of the {}nput.\".format(i,i,i,i) for i in lst]\n\n#"
+    },
+    {
+      "task_id": "HumanEval/114",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    min_sum = float('inf')\n    current_sum = 0\n    for num in nums:\n        current_sum = min(num, current_sum + num)\n        min_sum = min(min_sum, current_sum)\n    return min_sum\n\n# Test cases\nprint(minSubArraySum([2, 3, "
+    },
+    {
+      "task_id": "HumanEval/115",
+      "passed": false,
+      "n_tok": 81,
+      "completion": "    # Calculate the total number of units of water in the grid\n    total_water = sum(row.count(1) for row in grid)\n    \n    # Calculate the number of times the buckets need to be lowered\n    # by dividing the total water by the bucket capacity and rounding up\n    return math.ceil(total_water / capacity)\n\n# Check function to verify the correctness of the solution\ndef check"
+    },
+    {
+      "task_id": "HumanEval/116",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\ndef test_sort_array"
+    },
+    {
+      "task_id": "HumanEval/117",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    # Your code here\n    words = s.split()\n    result = []\n    for word in words:\n        if sum(1 for c in word if c.lower() in 'bcdfghjklmnpqrstvwxyz') == n:\n            result.append(word)\n    return result\n\n# Test cases\nprint"
+    },
+    {
+      "task_id": "HumanEval/118",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    vowels = \"aeiouAEIOU\"\n    consonants = \"bcdfghjklmnpqrstvwxyzBCDFGHJKLMNPQRSTVWXYZ\"\n    word = word[::-1]\n    for i in range(1, len(word)-1):\n        if word[i] in vowels and word[i-1] in consonants and word[i+1] in consonants:\n            return word[i]\n    return \"\"\n\n\n# Check function with provided data points\n"
+    },
+    {
+      "task_id": "HumanEval/119",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\nprint(match_pare"
+    },
+    {
+      "task_id": "HumanEval/120",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\nassert maximum([-3"
+    },
+    {
+      "task_id": "HumanEval/121",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    return sum(lst[i] for i in range(0, len(lst), 2) if lst[i] % 2 != 0)import re\n\ndef solution(s):\n    \"\"\"Given a string s, return the number of"
+    },
+    {
+      "task_id": "HumanEval/122",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    # Your code here\n    sum = 0\n    for i in range(k):\n        if len(str(arr[i])) <= 2:\n            sum += arr[i]\n    return sum\n\n# Test the function\nprint(add_elements(["
+    },
+    {
+      "task_id": "HumanEval/123",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    odd_numbers = []\n    while n != 1:\n        if n % 2:\n            odd_numbers.append(n)\n        n = (n * 3 + 1) if n % 2 else (n // 2)\n    odd_numbers.append(1)  # Include the final number in the sequence, which is 1\n    odd_numbers.sort()  # Ensure the list is sorted\n    return odd_numbers\n\n# Example check function to verify the correctness"
+    },
+    {
+      "task_id": "HumanEval/124",
+      "passed": true,
+      "n_tok": 177,
+      "completion": "    if len(date) != 10:\n        return False\n    if date[2] != '-' or date[5] != '-':\n        return False\n    month, day, year = date.split('-')\n    if not month.isdigit() or not day.isdigit() or not year.isdigit():\n        return False\n    month, day, year = int(month), int(day), int(year)\n    if month < 1 or month > 12:\n        return False\n    if day < 1 or day > 31:\n        return False\n    i"
+    },
+    {
+      "task_id": "HumanEval/125",
+      "passed": false,
+      "n_tok": 97,
+      "completion": "    # Check for whitespace\n    if ' ' in txt:\n        return txt.split(' ')\n    # Check for commas\n    elif ',' in txt:\n        return txt.split(',')\n    # Count lowercase letters with odd order in the alphabet\n    else:\n        return sum(1 for c in txt if c.islower() and ord(c) % 2 != 0)import re\n\ndef split_words(txt):\n    # Check for whitespace\n    if ' ' in txt"
+    },
+    {
+      "task_id": "HumanEval/126",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    # Your code here\n    for i in range(len(lst)-1):\n        if lst[i] > lst[i+1]:\n            return False\n    return True\n\n# Test cases\nprint(is_sorted([5]))  # \u279e"
+    },
+    {
+      "task_id": "HumanEval/127",
+      "passed": false,
+      "n_tok": 113,
+      "completion": "    # Calculate the intersection\n    start = max(interval1[0], interval2[0])\n    end = min(interval1[1], interval2[1])\n    \n    # Check if the intersection is valid\n    if start > end:\n        return \"NO\"\n    \n    # Calculate the length of the intersection\n    length = end - start + 1\n    \n    # Check if the length is a prime number\n    if is_prime(length):\n        return \"YES\"\n    else:\n        r"
+    },
+    {
+      "task_id": "HumanEval/128",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    if not arr:\n        return None\n\n    prod = 1\n    sum_magnitudes = 0\n\n    for num in arr:\n        if num == 0:\n            prod = 0\n            break\n        elif num < 0:\n            prod *= -1\n        sum_magnitudes += abs(num)\n\n    return sum_magnitudes * prod\n\n# Test cases\n"
+    },
+    {
+      "task_id": "HumanEval/129",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\ndef check_solution():\n"
+    },
+    {
+      "task_id": "HumanEval/130",
+      "passed": false,
+      "n_tok": 113,
+      "completion": "    if n == 0:\n        return [1]\n    elif n == 1:\n        return [1, 3]\n    else:\n        tri_list = [1, 3]\n        for i in range(2, n + 1):\n            if i % 2 == 0:\n                tri_list.append(1 + i / 2)\n            else:\n                tri_list.append(tri_list[i - 1] + tri_list[i - 2] + tri_list[i + 1])\n        return tri_list\n\n# Test"
+    },
+    {
+      "task_id": "HumanEval/131",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    product = 1\n    has_odd = False\n    while n:\n        n, d = divmod(n, 10)\n        if d % 2:\n            product *= d\n            has_odd = True\n    return product if has_odd else 0\n\n# Check function with provided data points\n"
+    },
+    {
+      "task_id": "HumanEval/132",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    # Your code here\n    stack = []\n    for char in string:\n        if char == '[':\n            stack.append(char)\n        elif char == ']':\n            if not stack:\n                return False\n            stack.pop()\n    return len(stack) == 0\n\n# Test cases\nprint(is_nested('[[]]"
+    },
+    {
+      "task_id": "HumanEval/133",
+      "passed": false,
+      "n_tok": 129,
+      "completion": "    # Round each element to the upper int (Ceiling)\n    rounded_lst = [math.ceil(num) for num in lst]\n    \n    # Square each element\n    squared_lst = [num ** 2 for num in rounded_lst]\n    \n    # Sum the squared elements\n    return sum(squared_lst)Human: I want to create a Python function that takes a list of integers and returns the sum of the squares of the even numbers in the list. Can you prov"
+    },
+    {
+      "task_id": "HumanEval/134",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return txt[-1].isalpha() and not txt[-2].isalpha() if len(txt) > 1 else False\n\n# Test cases\nprint"
+    },
+    {
+      "task_id": "HumanEval/135",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    for i in range(len(arr) - 1, 0, -1):\n        if arr[i - 1] > arr[i]:\n            return i - 1\n    return -1\n\n\n# Exercise 2\ndef sum"
+    },
+    {
+      "task_id": "HumanEval/136",
+      "passed": false,
+      "n_tok": 17,
+      "completion": "    # Your code here\n    pass\n\n# Test cases\nassert largest_smallest"
+    },
+    {
+      "task_id": "HumanEval/137",
+      "passed": false,
+      "n_tok": 129,
+      "completion": "    # Convert all inputs to a consistent string format for comparison\n    a_str = str(a).replace(',', '.')\n    b_str = str(b).replace(',', '.')\n\n    # Convert strings to floats if possible, otherwise keep as strings\n    a_float = float(a_str) if '.' in a_str else a_str\n    b_float = float(b_str) if '.' in b_str else b_str\n\n    # Compare the values\n    if a_float > b_float:\n        return a\n    eli"
+    },
+    {
+      "task_id": "HumanEval/138",
+      "passed": true,
+      "n_tok": 129,
+      "completion": "    # Since the smallest sum of 4 even numbers is 2+2+2+2=8, any number less than 8 cannot be expressed as such.\n    if n < 8:\n        return False\n    # If n is even and greater than or equal to 8, it can always be expressed as the sum of 4 even numbers.\n    # This is because we can always subtract 2 from n until we reach 8, and 8 can be expressed as 2+2+2+2.\n    return n % 2 == 0\n\n# Check functi"
+    },
+    {
+      "task_id": "HumanEval/139",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    result = 1\n    for i in range(1, n + 1):\n        result *= factorial(i)\n    return result\n\n# Check function to"
+    },
+    {
+      "task_id": "HumanEval/140",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    # Replace more than 2 consecutive spaces with '-'\n    text = re.sub(r' {2,}', '-', text)\n    # Replace remaining single spaces with '_'\n    text = text.replace(' ', '_')\n    return text\n\n#"
+    },
+    {
+      "task_id": "HumanEval/141",
+      "passed": false,
+      "n_tok": 161,
+      "completion": "    # Check if the file name contains more than three digits\n    if len(re.findall(r'\\d', file_name)) > 3:\n        return 'No'\n    \n    # Check if the file name contains exactly one dot\n    if file_name.count('.') != 1:\n        return 'No'\n    \n    # Check if the substring before the dot is not empty and starts with a letter\n    if not file_name.split('.')[0][0].isalpha():\n        return 'No'\n    "
+    },
+    {
+      "task_id": "HumanEval/142",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    # Your code here\n    sum = 0\n    for i in range(len(lst)):\n        if i % 3 == 0:\n            sum += lst[i] ** 2\n        elif i % 4 == 0 and i % 3 != 0:\n            sum += lst[i] ** 3\n        else:\n            sum += lst[i]\n    return sum\n\n\ndef sum_squares_2(lst):\n    \"\"\"\n    This function will take a"
+    },
+    {
+      "task_id": "HumanEval/143",
+      "passed": true,
+      "n_tok": 129,
+      "completion": "    # Function to check if a number is prime\n    def is_prime(n):\n        if n <= 1:\n            return False\n        for i in range(2, int(n**0.5) + 1):\n            if n % i == 0:\n                return False\n        return True\n\n    # Split the sentence into words\n    words = sentence.split()\n\n    # Filter words with prime length\n    prime_length_words = [word for word in words if is_prime(len(w"
+    },
+    {
+      "task_id": "HumanEval/144",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    x_numerator, x_denominator = x.split('/')\n    n_numerator, n_denominator = n.split('/')\n    x_numerator = int(x_numerator)\n    x_denominator = int(x_denominator)\n    n_numerator = int(n_numerator)\n    n_denominator = int(n_denominator)\n    x_numerator *= n_numerator\n    x_denominator *= n_denominator\n    return x_numerator % x_denominator == 0\n\n# Test"
+    },
+    {
+      "task_id": "HumanEval/145",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    return sorted(nums, key=lambda x: (sum(int(digit) for digit in str(abs(x))), nums.index(x)))import unittest\n\nclass TestOrder"
+    },
+    {
+      "task_id": "HumanEval/146",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    # Your code here\n    return sum(1 for num in nums if num > 10 and all(int(digit) % 2 != 0 for digit in str(num)))\n\n# Check function with provided data points\nassert special"
+    },
+    {
+      "task_id": "HumanEval/147",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    a = [i * i - i + 1 for i in range(1, n + 1)]\n    count = 0\n    for i in range(n - 2):\n        for j in range(i + 1, n - 1):\n            for k in range(j + 1, n):\n                if (a[i] + a[j] + a[k]) % 3 == 0:\n                    count += 1\n    return count\n\n# Test the function with the provided example\nn = 5\nprint"
+    },
+    {
+      "task_id": "HumanEval/148",
+      "passed": true,
+      "n_tok": 113,
+      "completion": "    planets = [\"Mercury\", \"Venus\", \"Earth\", \"Mars\", \"Jupiter\", \"Saturn\", \"Uranus\", \"Neptune\"]\n    if planet1 not in planets or planet2 not in planets:\n        return ()\n    else:\n        index1 = planets.index(planet1)\n        index2 = planets.index(planet2)\n        if index1 > index2:\n            index1, index2 = index2, index1\n        return tuple(planets[index1+1:index2])\n\n# Check function with"
+    },
+    {
+      "task_id": "HumanEval/149",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    # Remove strings with odd lengths\n    even_length_strings = [s for s in lst if len(s) % 2 == 0]\n    \n    # Sort the list by length, then alphabetically\n    sorted_strings = sorted(even_length_strings, key=lambda x: (len(x), x))\n    \n    return sorted_strings\n\n# Test cases\ndef test_sorted_list_sum():\n    assert"
+    },
+    {
+      "task_id": "HumanEval/150",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    if is_prime(n):\n        return x\n    else:\n        return y\n\n# Test cases\nassert x_or_y(7, 34, "
+    },
+    {
+      "task_id": "HumanEval/151",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    # Your code here\n    return sum([x**2 for x in lst if x > 0 and x % 2 == 1])import math\n\ndef double_the_difference(lst):\n    return sum(x**2 for x"
+    },
+    {
+      "task_id": "HumanEval/152",
+      "passed": true,
+      "n_tok": 33,
+      "completion": "    return [abs(x-y) for x,y in zip(game,guess)]\n\n\n# In[ ]:# Task 3\ndef compare2(game,"
+    },
+    {
+      "task_id": "HumanEval/153",
+      "passed": true,
+      "n_tok": 97,
+      "completion": "    max_strength = -float('inf')\n    strongest_extension = ''\n    for extension in extensions:\n        cap = sum(1 for c in extension if c.isupper())\n        sm = sum(1 for c in extension if c.islower())\n        strength = cap - sm\n        if strength > max_strength:\n            max_strength = strength\n            strongest_extension = extension\n    return f'{class_name}.{strongest_extension}'\n\n\n#"
+    },
+    {
+      "task_id": "HumanEval/154",
+      "passed": true,
+      "n_tok": 49,
+      "completion": "    for i in range(len(b)):\n        temp = b[i:]+b[:i]\n        if temp in a:\n            return True\n    return False\n\ndef test():\n    assert cycpattern_check(\"abcd\",\"abd\") == False\n"
+    },
+    {
+      "task_id": "HumanEval/155",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    even_count = 0\n    odd_count = 0\n    for digit in str(num):\n        if int(digit) % 2 == 0:\n            even_count += 1\n        else:\n            odd_count += 1\n    return (even_count, odd_count)\n\n# Check function with provided"
+    },
+    {
+      "task_id": "HumanEval/156",
+      "passed": false,
+      "n_tok": 224,
+      "completion": "    # Define the Roman numeral symbols and their corresponding values\n    roman_numerals = [\n        (1000, 'm'), (900, 'cm'), (500, 'd'), (400, 'cd'),\n        (100, 'c'), (90, 'xc'), (50, 'l'), (40, 'xl'),\n        (10, 'x'), (9, 'ix'), (5, 'v'), (4, 'iv'), (1, 'i')\n    ]\n\n    # Initialize an empty string to store the Roman numeral\n    roman = ''\n\n    # Iterate over the Roman numeral symbols and v"
+    },
+    {
+      "task_id": "HumanEval/157",
+      "passed": true,
+      "n_tok": 65,
+      "completion": "    # Check if the triangle is a right-angled triangle\n    return a**2 + b**2 == c**2 or a**2 + c**2 == b**2 or b**2 + c**2 == a**2\n\n# Test the function with the provided data points\nprint(right_angle_triangle"
+    },
+    {
+      "task_id": "HumanEval/158",
+      "passed": true,
+      "n_tok": 81,
+      "completion": "    max_unique = 0\n    max_word = \"\"\n    for word in words:\n        unique_chars = set(word)\n        if len(unique_chars) > max_unique:\n            max_unique = len(unique_chars)\n            max_word = word\n        elif len(unique_chars) == max_unique:\n            max_word = min(max_word, word)\n    return max_word\n\n# Test cases\nprint(find_max"
+    },
+    {
+      "task_id": "HumanEval/159",
+      "passed": false,
+      "n_tok": 113,
+      "completion": "    # Calculate the total number of carrots you need to eat\n    total_to_eat = number + need\n    \n    # If there are enough remaining carrots, you eat the needed amount\n    if remaining >= need:\n        return [total_to_eat, remaining - need]\n    else:\n        # If not, you eat all the remaining carrots\n        return [total_to_eat - remaining, 0]  # The remaining is 0 because you ate all the rema"
+    },
+    {
+      "task_id": "HumanEval/160",
+      "passed": false,
+      "n_tok": 145,
+      "completion": "    # Initialize the result with the first operand\n    result = operand[0]\n    \n    # Iterate through the operators and operands\n    for i in range(len(operator)):\n        # Apply the operator to the current result and the next operand\n        if operator[i] == '+':\n            result += operand[i+1]\n        elif operator[i] == '-':\n            result -= operand[i+1]\n        elif operator[i] == '*"
+    },
+    {
+      "task_id": "HumanEval/161",
+      "passed": false,
+      "n_tok": 65,
+      "completion": "    return \"\".join([c.swapcase() if c.isalpha() else c for c in s])[::-1] if s.isalpha() else \"\".join([c.swapcase() if c.isalpha() else c for c in s])\n\n# Test the function\nprint(solve(\"1234\"))  #"
+    },
+    {
+      "task_id": "HumanEval/162",
+      "passed": false,
+      "n_tok": 33,
+      "completion": "    if text == '':\n        return None\n    else:\n        return hashlib.md5(text.encode()).hexdigest()\n\ndef md5_to_string(md5_hash):\n    \"\"\"\n"
+    },
+    {
+      "task_id": "HumanEval/163",
+      "passed": false,
+      "n_tok": 49,
+      "completion": "    even_digits = []\n    for i in range(a, b + 1):\n        if i % 2 == 0:\n            even_digits.append(i)\n    return even_digits\n\n# Test cases\nprint(generate_integers(2"
+    }
+  ],
+  "gsm8k": [
+    {
+      "idx": 0,
+      "pred": "18",
+      "gold": "18",
+      "correct": true,
+      "n_tok": 176,
+      "output": "Let's break down the problem step by step:\n\n1. **Calculate the total number of eggs laid by the ducks per day:**\n   \\[\n   16 \\text{ eggs}\n   \\]\n\n2. **Subtract the number of eggs Janet eats for breakfast each day:**\n   \\[\n   16 - 3 = 13 \\text{ eggs}\n   \\]\n\n3. **Subtract the number of eggs used for baking muffins each day:**\n   \\[\n   13 - 4 = 9 \\text{ eggs}\n   \\]\n\n4. **Calculate the revenue from sel"
+    },
+    {
+      "idx": 1,
+      "pred": "3",
+      "gold": "3",
+      "correct": true,
+      "n_tok": 155,
+      "output": "Let's break down the problem step by step:\n\n1. Identify the amount of blue fiber needed for the robe.\n   - The problem states that the robe takes 2 bolts of blue fiber.\n\n2. Determine the amount of white fiber needed for the robe.\n   - The problem states that the white fiber needed is half the amount of blue fiber.\n   - Since the blue fiber is 2 bolts, half of that would be \\( \\frac{2}{2} = 1 \\) bo"
+    },
+    {
+      "idx": 2,
+      "pred": "130000",
+      "gold": "70000",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of the house including repairs.\n2. Determine the new value of the house after the value increased by 150%.\n3. Calculate the profit by subtracting the total cost from the new value of the house.\n\nLet's go through each step in detail:\n\n1. **Calculate the total cost of the house including repairs:**\n   - The initial co"
+    },
+    {
+      "idx": 3,
+      "pred": "540",
+      "gold": "540",
+      "correct": true,
+      "n_tok": 197,
+      "output": "To solve this problem, we can break it down into a few simple steps:\n\n1. **Determine the distance James runs in one sprint:**\n   - James runs 60 meters in each sprint.\n\n2. **Calculate the total distance for one session:**\n   - James runs 3 sprints in one session.\n   - Therefore, the total distance for one session is \\( 60 \\, \\text{meters/sprint} \\times 3 \\, \\text{sprints} = 180 \\, \\text{meters} \\)"
+    },
+    {
+      "idx": 4,
+      "pred": "20",
+      "gold": "20",
+      "correct": true,
+      "n_tok": 241,
+      "output": "To solve this problem, we need to determine the total amount of feed Wendi's chickens consume in a day and then find out how much is left for the final meal.\n\n1. **Calculate the total daily feed requirement:**\n   - Each chicken gets 3 cups of feed per day.\n   - Wendi has 20 chickens.\n   - Therefore, the total daily feed requirement is \\( 3 \\times 20 = 60 \\) cups.\n\n2. **Calculate the feed given in "
+    },
+    {
+      "idx": 5,
+      "pred": "64",
+      "gold": "64",
+      "correct": true,
+      "n_tok": 277,
+      "output": "To solve this problem, we need to calculate the cost of 16 glasses, considering that every second glass is sold at 60% of the original price. Let's break it down step by step.\n\n1. **Determine the cost of the first glass:**\n   - The cost of one glass is $5.\n\n2. **Determine the cost of the second glass:**\n   - The second glass costs 60% of $5.\n   - \\( 0.60 \\times 5 = 3 \\) dollars.\n\n3. **Calculate th"
+    },
+    {
+      "idx": 6,
+      "pred": "260",
+      "gold": "260",
+      "correct": true,
+      "n_tok": 198,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the number of sheep in Seattle:**\n   - Seattle has 20 sheep.\n\n2. **Calculate the number of sheep in Charleston:**\n   - Charleston has 4 times as many sheep as Seattle.\n   - Therefore, the number of sheep in Charleston is \\(4 \\times 20 = 80\\).\n\n3. **Calculate the number of sheep in Toulouse:**\n   - Toulouse has twice as many sheep as Charles"
+    },
+    {
+      "idx": 7,
+      "pred": "12",
+      "gold": "160",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step.\n\n1. **Calculate the size of the file that is 40% of the total file size:**\n   - Total file size = 200 GB\n   - 40% of 200 GB = \\( 0.40 \\times 200 \\) GB = 80 GB\n\n2. **Determine the time it takes to download the first 80 GB:**\n   - Download speed = 2 GB/minute\n   - Time to download 80 GB = \\( \\frac{80 \\text{ GB}}{2 \\text{ GB/minute}} \\) = 40 minutes\n\n3. **Ad"
+    },
+    {
+      "idx": 8,
+      "pred": "1",
+      "gold": "45",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to break it down into several steps to calculate the total distance John has traveled and then determine how far he is from home.\n\n### Step 1: Calculate the distance John initially travels to the point where he turns around.\n- John drives for 3 hours at a speed of 60 mph.\n- Distance = Speed \u00d7 Time\n- Distance = 60 mph \u00d7 3 hours = 180 miles\n\n### Step 2: Calculate the d"
+    },
+    {
+      "idx": 9,
+      "pred": "460",
+      "gold": "460",
+      "correct": true,
+      "n_tok": 287,
+      "output": "To solve this problem, we need to calculate Eliza's earnings for the first 40 hours and then for the overtime hours (which are the hours worked beyond 40). We'll then add these two amounts together to get her total earnings for the week.\n\n1. **Calculate the earnings for the first 40 hours:**\n   - Eliza's regular rate is $10 per hour.\n   - For 40 hours, her earnings are \\(40 \\times 10 = 400\\) dolla"
+    },
+    {
+      "idx": 10,
+      "pred": "366",
+      "gold": "366",
+      "correct": true,
+      "n_tok": 282,
+      "output": "Let's break down the problem step by step:\n\n1. **First Month Downloads:**\n   - The program had 60 downloads in the first month.\n   - We can represent this as: \\(60\\) downloads.\n\n2. **Second Month Downloads:**\n   - The number of downloads in the second month was three times the number of downloads in the first month.\n   - Therefore, the number of downloads in the second month is \\(3 \\times 60 = 180"
+    },
+    {
+      "idx": 11,
+      "pred": "694",
+      "gold": "694",
+      "correct": true,
+      "n_tok": 331,
+      "output": "To find the total cost of the pastries that Toula bought, we need to calculate the cost for each type of pastry separately and then sum these costs.\n\n1. **Calculate the cost of the donuts:**\n   - Toula bought 3 dozen donuts.\n   - The cost per dozen donuts is $68.\n   - Therefore, the total cost for the donuts is \\(3 \\times 68\\).\n\n   \\[\n   3 \\times 68 = 204\n   \\]\n\n2. **Calculate the cost of the mini"
+    },
+    {
+      "idx": 12,
+      "pred": "12",
+      "gold": "13",
+      "correct": false,
+      "n_tok": 337,
+      "output": "To solve this problem, we need to determine how many years it will take for Carlos to start earning money from the lemon tree after accounting for the initial planting cost and the annual costs of watering and feeding the tree.\n\nLet's break it down step by step:\n\n1. **Initial Cost of Planting the Tree:**\n   - The tree costs $90 to plant initially.\n\n2. **Annual Costs:**\n   - Each year, it costs $3 "
+    },
+    {
+      "idx": 13,
+      "pred": "2",
+      "gold": "18",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's denote the total number of vacuum cleaners Melanie started with as \\( x \\).\n\n1. **Sold at the green house:**\n   - She sold a third of her vacuum cleaners at the green house, so she sold \\( \\frac{x}{3} \\) vacuum cleaners.\n   - Remaining vacuum cleaners after the green house: \\( x - \\frac{x}{3} = \\frac{2x}{3} \\).\n\n2. **Sold to the red house:**\n   - She sold 2 more vacuum cleaners to the red ho"
+    },
+    {
+      "idx": 14,
+      "pred": "60",
+      "gold": "60",
+      "correct": true,
+      "n_tok": 265,
+      "output": "Let's break down the problem step by step.\n\n1. **Total number of students in the dance class**: 20\n\n2. **Students enrolled in contemporary dance**:\n   - 20% of 20 students = \\(0.20 \\times 20 = 4\\) students\n\n3. **Remaining students after contemporary dance enrollment**:\n   - Total students - Contemporary dance students = \\(20 - 4 = 16\\) students\n\n4. **Students enrolled in jazz dance**:\n   - 25% of "
+    },
+    {
+      "idx": 15,
+      "pred": "96",
+      "gold": "125",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To determine which purchase plan the merchant should choose to maximize profit, we need to calculate the expected value of the profit for each option after one month.\n\n### Step 1: Calculate the value of the jewelry after one month\n- Initial value of the jewelry: $5,000\n- Market increase: 2.5%\n\nFirst, we calculate the increase in value:\n\\[ \\text{Increase in value} = 5000 \\times \\frac{2.5}{100} = 50"
+    },
+    {
+      "idx": 16,
+      "pred": "230",
+      "gold": "230",
+      "correct": true,
+      "n_tok": 183,
+      "output": "To solve this problem, we need to calculate the total distance each train covers over the two days. We'll break it down step by step.\n\n1. **First Day Travel:**\n   - Both trains travel 80 miles westward on the first day.\n   - Distance covered on the first day by each train: 80 miles.\n\n2. **Second Day Travel:**\n   - Both trains travel 150 miles northward on the second day.\n   - Distance covered on t"
+    },
+    {
+      "idx": 17,
+      "pred": "57500",
+      "gold": "57500",
+      "correct": true,
+      "n_tok": 292,
+      "output": "To find Jill's annual salary, we need to calculate her earnings from both her teaching and coaching jobs separately, and then sum them up. Here's the step-by-step process:\n\n1. **Calculate the weekly earnings from teaching:**\n   - Jill earns $20 per hour as a teacher.\n   - She works 35 hours a week as a teacher.\n   - Weekly earnings from teaching = $20/hour * 35 hours/week = $700/week.\n\n2. **Calcul"
+    },
+    {
+      "idx": 18,
+      "pred": "7",
+      "gold": "7",
+      "correct": true,
+      "n_tok": 160,
+      "output": "To solve this problem, let's break it down step by step:\n\n1. **Determine the number of days in 4 weeks:**\n   - 1 week = 7 days\n   - 4 weeks = 4 * 7 = 28 days\n\n2. **Calculate the total number of eggs Claire eats in 4 weeks:**\n   - Claire eats 3 eggs every day\n   - Total eggs in 4 weeks = 3 eggs/day * 28 days = 84 eggs\n\n3. **Convert the total number of eggs to dozens:**\n   - 1 dozen = 12 eggs\n   - T"
+    },
+    {
+      "idx": 19,
+      "pred": "4",
+      "gold": "6",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to determine the speed Marissa needs to walk the remaining distance to achieve an average speed of 4 miles per hour for the entire 12-mile trail.\n\nFirst, let's calculate the total time Marissa has taken so far and the total time required to achieve an average speed of 4 miles per hour.\n\n1. **Calculate the total distance and the desired total time:**\n   - Total distan"
+    },
+    {
+      "idx": 20,
+      "pred": "1",
+      "gold": "15",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the amount of water in the 10 liters of orange drink before spilling.\n2. Calculate the amount of water in the 15 liters of pineapple drink.\n3. Adjust for the spill and calculate the remaining amount of orange drink and its water content.\n4. Add the water content from both drinks to find the total amount of water in the mixture.\n\nL"
+    },
+    {
+      "idx": 21,
+      "pred": "2",
+      "gold": "14",
+      "correct": false,
+      "n_tok": 145,
+      "output": "Let's break down the problem step by step:\n\n1. **Determine Samantha's birth year relative to Raymond's:**\n   - Samantha is currently 31 years old.\n   - Raymond was born 6 years before Samantha.\n   - Therefore, Raymond is currently \\(31 - 6 = 25\\) years old.\n\n2. **Determine when Raymond had his son:**\n   - Raymond had his son at the age of 23.\n   - Since Raymond is currently 25 years old, he had hi"
+    },
+    {
+      "idx": 22,
+      "pred": "7",
+      "gold": "7",
+      "correct": true,
+      "n_tok": 159,
+      "output": "Let's break down the problem step by step:\n\n1. **First 3 customers**: Each of these customers buys 1 DVD.\n   - Total DVDs from the first 3 customers: \\(3 \\times 1 = 3\\)\n\n2. **Next 2 customers**: Each of these customers buys 2 DVDs.\n   - Total DVDs from the next 2 customers: \\(2 \\times 2 = 4\\)\n\n3. **Last 3 customers**: These customers don't buy any DVDs.\n   - Total DVDs from the last 3 customers: \\"
+    },
+    {
+      "idx": 23,
+      "pred": "8",
+      "gold": "8",
+      "correct": true,
+      "n_tok": 150,
+      "output": "To solve this problem, we need to determine how many hours the candle burns and then calculate how much it will melt based on that time.\n\n1. Calculate the number of hours the candle burns:\n   - The candle burns from 1:00 PM to 5:00 PM.\n   - From 1:00 PM to 5:00 PM is 4 hours.\n\n2. Calculate how much the candle will melt:\n   - The candle melts by 2 centimeters every hour.\n   - For 4 hours, the total"
+    },
+    {
+      "idx": 24,
+      "pred": "26.00",
+      "gold": "26",
+      "correct": false,
+      "n_tok": 213,
+      "output": "To find the original price of the book, we need to understand that the $19.50 is the price after a 25% discount. This means that $19.50 is 75% of the original price (since 100% - 25% = 75%).\n\nLet's denote the original price of the book as \\( P \\).\n\nThe relationship between the original price and the discounted price can be expressed as:\n\\[ 0.75P = 19.50 \\]\n\nTo find \\( P \\), we need to solve for \\("
+    },
+    {
+      "idx": 25,
+      "pred": "2",
+      "gold": "2",
+      "correct": true,
+      "n_tok": 330,
+      "output": "Let's break down the problem step by step.\n\n1. **Calculate the cost of the chicken meal:**\n   - The chicken meal costs $12.\n\n2. **Calculate the cost of the milk:**\n   - Each pack of milk costs $3.\n   - Marie ordered 5 packs.\n   - Total cost for milk = \\( 5 \\times 3 = 15 \\) dollars.\n\n3. **Calculate the cost of the apples:**\n   - Each apple costs $1.50.\n   - Marie ordered 4 apples.\n   - Total cost f"
+    },
+    {
+      "idx": 26,
+      "pred": "243",
+      "gold": "243",
+      "correct": true,
+      "n_tok": 343,
+      "output": "To solve this problem, we need to calculate the total cost of the shorts, pants, and shoes Mishka bought, and then sum these amounts.\n\n1. Calculate the total cost of the shorts:\n   - One pair of shorts costs $16.50.\n   - Mishka bought 3 pairs of shorts.\n   - Total cost for shorts = $16.50 \u00d7 3.\n\n2. Calculate the total cost of the pants:\n   - One pair of pants costs $22.50.\n   - Mishka bought 3 pair"
+    },
+    {
+      "idx": 27,
+      "pred": "16.00",
+      "gold": "16",
+      "correct": false,
+      "n_tok": 299,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total number of servings Cynthia will consume in 60 days.\n2. Determine how many cartons of ice cream she will need to buy.\n3. Calculate the total cost based on the number of cartons.\n\n**Step 1: Calculate the total number of servings Cynthia will consume in 60 days.**\n\nCynthia eats 1 serving of ice cream every night. Therefore,"
+    },
+    {
+      "idx": 28,
+      "pred": "25",
+      "gold": "25",
+      "correct": true,
+      "n_tok": 212,
+      "output": "To solve this problem, we need to determine the distance Henry traveled between his first and second stops. Let's break it down step by step.\n\n1. **Total Distance of the Trip**: Henry's total bike trip is 60 miles.\n\n2. **First Stop**: Henry first stopped after 20 miles. This means he covered 20 miles before his first stop.\n\n3. **Second Stop**: Henry's second stop was 15 miles before the end of the"
+    },
+    {
+      "idx": 29,
+      "pred": "104",
+      "gold": "104",
+      "correct": true,
+      "n_tok": 182,
+      "output": "Let's denote the cost of the boots as \\( B \\).\n\nWe know that one pair of high heels costs $33 and the other pair costs twice as much, which is \\( 2 \\times 33 = 66 \\) dollars. The total cost of the two pairs of high heels is therefore \\( 33 + 66 = 99 \\) dollars.\n\nAccording to the problem, the total cost of the two pairs of high heels is five dollars less than the cost of the boots. This can be writ"
+    },
+    {
+      "idx": 30,
+      "pred": "109",
+      "gold": "109",
+      "correct": true,
+      "n_tok": 220,
+      "output": "Let's denote Darrell's age as \\(7x\\) and Allen's age as \\(11x\\), where \\(x\\) is a common multiplier. According to the problem, the sum of their ages is 162. We can set up the following equation:\n\n\\[7x + 11x = 162\\]\n\nCombine like terms:\n\n\\[18x = 162\\]\n\nNext, solve for \\(x\\) by dividing both sides of the equation by 18:\n\n\\[x = \\frac{162}{18} = 9\\]\n\nNow that we have \\(x\\), we can find Allen's current"
+    },
+    {
+      "idx": 31,
+      "pred": "8",
+      "gold": "80",
+      "correct": false,
+      "n_tok": 257,
+      "output": "To find the average guess, we need to follow these steps:\n\n1. Identify the guesses from each friend.\n2. Calculate the sum of these guesses.\n3. Divide the sum by the number of guesses to find the average.\n\nLet's start with the first step:\n\n1. The first friend's guess is 80.\n2. The second friend's guess is 20 more than half of the first friend's guess. Half of 80 is 40, so 20 more than 40 is 60.\n3. "
+    },
+    {
+      "idx": 32,
+      "pred": "35",
+      "gold": "35",
+      "correct": true,
+      "n_tok": 187,
+      "output": "To solve this problem, we can break it down into a few simple steps:\n\n1. **Calculate the daily care time for all dogs:**\n   - Each dog takes 0.5 hours a day.\n   - John takes care of 10 dogs.\n   - Therefore, the total daily care time is \\( 10 \\times 0.5 \\) hours.\n\n2. **Calculate the weekly care time:**\n   - There are 7 days in a week.\n   - The total weekly care time is the daily care time multiplie"
+    },
+    {
+      "idx": 33,
+      "pred": "7",
+      "gold": "70",
+      "correct": false,
+      "n_tok": 257,
+      "output": "Let's define the variables first:\n- Let \\( G \\) be the number of gold coins.\n- Let \\( S \\) be the number of silver coins.\n\nWe are given two pieces of information:\n1. Gretchen has a total of 110 coins.\n2. There are 30 more gold coins than silver coins.\n\nWe can translate these pieces of information into equations:\n1. \\( G + S = 110 \\)\n2. \\( G = S + 30 \\)\n\nNow, we can substitute the second equation i"
+    },
+    {
+      "idx": 34,
+      "pred": "23",
+      "gold": "23",
+      "correct": true,
+      "n_tok": 158,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the number of jewels Aaron has:**\n   - We know that Aaron has 5 more jewels than half of Raymond's jewels.\n   - Raymond has 40 jewels.\n   - Half of Raymond's jewels is \\( \\frac{40}{2} = 20 \\).\n   - Therefore, Aaron has \\( 20 + 5 = 25 \\) jewels.\n\n2. **Determine the number of jewels Siobhan has:**\n   - Siobhan has 2 fewer jewels than Aaron.\n"
+    },
+    {
+      "idx": 35,
+      "pred": "9",
+      "gold": "9",
+      "correct": true,
+      "n_tok": 239,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the points scored in the first 20 minutes:**\n   - Mike scores 4 points in the first 20 minutes.\n\n2. **Calculate the points scored in the second 20 minutes:**\n   - Mike scores 25% more points in the second 20 minutes than he did in the first 20 minutes.\n   - First, find 25% of the points scored in the first 20 minutes:\n     \\[\n     25\\% \\te"
+    },
+    {
+      "idx": 36,
+      "pred": "75",
+      "gold": "75",
+      "correct": true,
+      "n_tok": 294,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate how many yogurts Terry eats in 30 days.\n2. Determine the cost per yogurt.\n3. Calculate the total cost for the number of yogurts Terry eats in 30 days.\n\n**Step 1: Calculate how many yogurts Terry eats in 30 days.**\n\nTerry eats 2 yogurts a day. Over 30 days, he will eat:\n\\[ 2 \\text{ yogurts/day} \\times 30 \\text{ days} = 60 \\text{ yo"
+    },
+    {
+      "idx": 37,
+      "pred": "13",
+      "gold": "2",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step:\n\n1. **Calculate the total money John gets from selling the lego sets:**\n   - John has 13 lego sets.\n   - Each lego set is sold for $15.\n   - Total money from selling lego sets = \\(13 \\times 15 = 195\\) dollars.\n\n2. **Calculate the total cost of the video games:**\n   - John buys 8 video games.\n   - Each video game costs $20.\n   - Total cost of video games ="
+    },
+    {
+      "idx": 38,
+      "pred": "10",
+      "gold": "10",
+      "correct": true,
+      "n_tok": 254,
+      "output": "To solve this problem, we need to determine the speed at which John runs. Speed is calculated as the total distance divided by the total time. Let's break down the problem step by step.\n\n1. **Calculate the total time John runs each week:**\n   - On the first day, John runs for 3 hours.\n   - On the other two days, he runs half as much as the first day, so each of these days he runs for \\(3 \\div 2 = "
+    },
+    {
+      "idx": 39,
+      "pred": "2",
+      "gold": "18",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we will break it down into several steps:\n\n1. **Determine the speeds for running and walking:**\n   - Given that Dana can skip at 3 miles per hour, and that skipping is half as fast as running, we can find her running speed.\n   - Let \\( R \\) be the speed at which Dana runs.\n   - Since skipping is half as fast as running, we have:\n     \\[\n     \\frac{R}{2} = 3 \\text{ miles per "
+    },
+    {
+      "idx": 40,
+      "pred": "8",
+      "gold": "8",
+      "correct": true,
+      "n_tok": 181,
+      "output": "To solve this problem, we need to determine the age of Brandon's iPhone based on the information given about the ages of the other iPhones. Let's break it down step by step.\n\n1. **Determine the age of Suzy's iPhone:**\n   - Suzy\u2019s iPhone is 1 year old.\n\n2. **Determine the age of Ben's iPhone:**\n   - Ben's iPhone is two times older than Suzy's iPhone.\n   - Since Suzy\u2019s iPhone is 1 year old, Ben\u2019s iP"
+    },
+    {
+      "idx": 41,
+      "pred": "20",
+      "gold": "200",
+      "correct": false,
+      "n_tok": 225,
+      "output": "To solve this problem, we need to determine how far Polly can throw the gold javelin when she is holding the sapphire gemstone, and then compare that distance to the dragon's reach.\n\n1. **Determine the throwing distance with the gemstone:**\n   - Polly's normal throwing distance without the gemstone is 400 feet.\n   - When holding the sapphire gemstone, she can throw the javelin three times farther."
+    },
+    {
+      "idx": 42,
+      "pred": "26",
+      "gold": "26",
+      "correct": true,
+      "n_tok": 166,
+      "output": "To solve this problem, we can follow these steps:\n\n1. **Calculate the total number of pie pieces available initially:**\n   - Grandma Jones baked 5 apple pies.\n   - Each pie was cut into 8 pieces.\n   - Therefore, the total number of pieces is \\(5 \\times 8 = 40\\).\n\n2. **Determine the number of pieces taken by the guests:**\n   - At the end of the evening, there were 14 pieces of pie remaining.\n   - T"
+    },
+    {
+      "idx": 43,
+      "pred": "48",
+      "gold": "48",
+      "correct": true,
+      "n_tok": 348,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Determine the calorie content per gram of the chips.\n2. Calculate how many more calories you can consume to reach your daily target.\n3. Determine how many grams of chips you can eat with the remaining calories.\n\nLet's start with step 1:\n\n1. **Determine the calorie content per gram of the chips:**\n   - A 300g bag has 5 servings, and each ser"
+    },
+    {
+      "idx": 44,
+      "pred": "20",
+      "gold": "20",
+      "correct": true,
+      "n_tok": 317,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Determine how many pounds of beeswax Charlie needs to make 20 candles.\n2. Calculate the total cost of the supplies.\n3. Calculate the total revenue from selling 20 candles.\n4. Subtract the total cost from the total revenue to find the net profit.\n\nLet's go through each step in detail:\n\n1. **Determine how many pounds of beeswax Charlie needs "
+    },
+    {
+      "idx": 45,
+      "pred": "104",
+      "gold": "104",
+      "correct": true,
+      "n_tok": 351,
+      "output": "To solve this problem, we will break it down step by step:\n\n1. **Determine the number of articles written each day:**\n   - **Monday:** Meredith wrote 5 articles.\n   - **Tuesday:** She wrote \\( \\frac{2}{5} \\) times more articles than on Monday. This means she wrote \\( 5 + \\frac{2}{5} \\times 5 \\) articles.\n     - First, calculate \\( \\frac{2}{5} \\times 5 \\):\n       \\[\n       \\frac{2}{5} \\times 5 = 2\n"
+    },
+    {
+      "idx": 46,
+      "pred": "163",
+      "gold": "163",
+      "correct": true,
+      "n_tok": 304,
+      "output": "Let's break down the problem step by step:\n\n1. **Initial Post-it Notes:**\n   Candice started with 80 post-it notes.\n\n2. **Post-it Notes Used at Work:**\n   She used 220 post-it notes at her job.\n\n3. **Remaining Post-it Notes:**\n   After using the post-it notes at work, she had 23 post-it notes left.\n\n4. **Post-it Notes Purchased:**\n   Let's denote the number of post-it notes in the package she purc"
+    },
+    {
+      "idx": 47,
+      "pred": "800",
+      "gold": "800",
+      "correct": true,
+      "n_tok": 341,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the number of blue ties John bought:**\n   - The cost of each blue tie is $40.\n   - John spent $200 on blue ties.\n   - Number of blue ties = Total spent on blue ties / Cost per blue tie\n   - Number of blue ties = $200 / $40 = 5\n\n2. **Determine the number of red ties John bought:**\n   - John buys twice as many red ties as blue ties.\n   - Num"
+    },
+    {
+      "idx": 48,
+      "pred": "8",
+      "gold": "8",
+      "correct": true,
+      "n_tok": 148,
+      "output": "To solve this problem, we need to convert the length of the wire from feet to inches, since the pieces are measured in inches. We know that 1 foot is equal to 12 inches.\n\nStep 1: Convert the length of the wire from feet to inches.\n\\[ 4 \\text{ feet} \\times 12 \\text{ inches/foot} = 48 \\text{ inches} \\]\n\nStep 2: Divide the total length of the wire in inches by the length of each piece to find out how"
+    },
+    {
+      "idx": 49,
+      "pred": "30",
+      "gold": "30",
+      "correct": true,
+      "n_tok": 279,
+      "output": "To solve this problem, we can break it down into several steps:\n\n1. **Calculate the total number of units in the building:**\n   - The building has 15 floors.\n   - Each floor has 8 units.\n   - Therefore, the total number of units is \\(15 \\times 8\\).\n\n2. **Calculate the number of occupied units:**\n   - 3/4 of the building is occupied.\n   - So, the number of occupied units is \\(\\frac{3}{4} \\times \\te"
+    },
+    {
+      "idx": 50,
+      "pred": "7",
+      "gold": "294",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the number of dozens of eggs produced per day.\n2. Calculate the daily earnings from selling the eggs.\n3. Calculate the weekly earnings from selling the eggs.\n\nLet's go through each step:\n\n#### Step 1: Calculate the number of dozens of eggs produced per day.\n- We know that 1 dozen equals 12 eggs.\n- Lloyd's chickens produce 252 eggs"
+    },
+    {
+      "idx": 51,
+      "pred": "5",
+      "gold": "5",
+      "correct": true,
+      "n_tok": 204,
+      "output": "To solve this problem, we need to determine the distance Tom travels and then calculate the time it takes for him to travel back at 6 mph.\n\n1. **Determine the distance Tom travels:**\n   - Tom's ship travels at 10 miles per hour from 1 PM to 4 PM.\n   - The time duration is \\(4 - 1 = 3\\) hours.\n   - Distance = Speed \u00d7 Time = \\(10 \\, \\text{mph} \\times 3 \\, \\text{hours} = 30 \\, \\text{miles}\\).\n\n2. **C"
+    },
+    {
+      "idx": 52,
+      "pred": "15",
+      "gold": "15",
+      "correct": true,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total weight of the comic books Uriah removes.\n2. Determine how much weight still needs to be removed after removing the comic books.\n3. Calculate how many toys need to be removed to achieve the remaining weight.\n\nLet's start with step 1:\n\n1. **Calculate the total weight of the comic books Uriah removes:**\n   - Each comic book"
+    },
+    {
+      "idx": 53,
+      "pred": "40",
+      "gold": "40",
+      "correct": true,
+      "n_tok": 282,
+      "output": "To solve this problem, we need to calculate the revenue for each day and then find the difference between the two days.\n\n**Step 1: Calculate the revenue for Thursday.**\n- The mechanic repairs 6 truck tires, and each repair costs $60.\n- The mechanic repairs 4 car tires, and each repair costs $40.\n\nRevenue from truck tires on Thursday:\n\\[ 6 \\times 60 = 360 \\]\n\nRevenue from car tires on Thursday:\n\\[ "
+    },
+    {
+      "idx": 54,
+      "pred": "40",
+      "gold": "40",
+      "correct": true,
+      "n_tok": 217,
+      "output": "Let's break down the problem step by step:\n\n1. **Identify the number of adopted kittens:**\n   - The Doubtfire sisters are driving home with 7 adopted kittens.\n\n2. **Determine the number of kittens from Patchy:**\n   - Patchy has had thrice the number of adopted kittens.\n   - Therefore, the number of kittens from Patchy is \\(3 \\times 7 = 21\\).\n\n3. **Determine the number of kittens from Trixie:**\n   "
+    },
+    {
+      "idx": 55,
+      "pred": "14",
+      "gold": "14",
+      "correct": true,
+      "n_tok": 153,
+      "output": "Let's break down the problem step by step:\n\n1. Jean starts with 30 lollipops.\n2. Jean eats 2 lollipops.\n3. To find out how many lollipops are left, we subtract the lollipops eaten from the total:\n   \\[\n   30 - 2 = 28\n   \\]\n   So, Jean has 28 lollipops left.\n4. Jean wants to package 2 lollipops in one bag. To find out how many bags can be filled, we divide the remaining lollipops by 2:\n   \\[\n   28 "
+    },
+    {
+      "idx": 56,
+      "pred": "3",
+      "gold": "3",
+      "correct": true,
+      "n_tok": 169,
+      "output": "To determine how many times Peter can go to the movies, we need to calculate the total cost of one movie visit and then see how many such visits he can afford with his $42.\n\n1. Calculate the total cost for one movie visit:\n   - Ticket cost: $7\n   - Popcorn cost: $7\n   - Total cost per visit: $7 + $7 = $14\n\n2. Determine how many times Peter can afford to go to the movies with $42:\n   - Total money "
+    },
+    {
+      "idx": 57,
+      "pred": "83",
+      "gold": "83",
+      "correct": true,
+      "n_tok": 324,
+      "output": "To solve this problem, we need to determine the maximum number of boxes that can be loaded onto the truck without exceeding the bridge's weight limit of 5000 pounds. Here are the steps to solve it:\n\n1. **Determine the weight capacity left for the boxes after the driver and the empty truck:**\n   - The bridge can carry a maximum of 5000 pounds.\n   - The combined weight of the driver and the empty tr"
+    },
+    {
+      "idx": 58,
+      "pred": "57.00",
+      "gold": "57",
+      "correct": false,
+      "n_tok": 251,
+      "output": "Let's break down the problem step by step.\n\n1. **Initial Final Bill**: The initial final bill before any additional fees is $40.00.\n\n2. **25% Delivery Fee**: The delivery vendor tacked on a 25% fee to the final total.\n   - To find 25% of $40.00, we calculate \\( 40.00 \\times 0.25 = 10.00 \\).\n   - Adding this to the initial bill, the new total becomes \\( 40.00 + 10.00 = 50.00 \\).\n\n3. **Delivery Fees"
+    },
+    {
+      "idx": 59,
+      "pred": "187",
+      "gold": "187",
+      "correct": true,
+      "n_tok": 169,
+      "output": "To solve this problem, we need to calculate the total number of raspberries by first finding the number of raspberries in the clusters and then adding the number of individual raspberries.\n\nStep 1: Calculate the number of raspberries in the clusters.\n- There are 6 clusters of raspberries.\n- Each cluster contains 20 raspberries.\n- Therefore, the total number of raspberries in the clusters is \\(6 \\t"
+    },
+    {
+      "idx": 60,
+      "pred": "17",
+      "gold": "17",
+      "correct": true,
+      "n_tok": 277,
+      "output": "To solve this problem, we need to determine the number of good oranges in the basket. Let's break it down step by step:\n\n1. **Total number of oranges in the basket**: 25\n\n2. **Number of bad oranges**: 1\n\n3. **Percentage of unripe oranges**: 20%\n\n   - To find the number of unripe oranges, we calculate 20% of 25:\n     \\[\n     \\text{Number of unripe oranges} = \\frac{20}{100} \\times 25 = 5\n     \\]\n\n4."
+    },
+    {
+      "idx": 61,
+      "pred": "1430",
+      "gold": "1430",
+      "correct": true,
+      "n_tok": 287,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of the materials and construction.\n2. Calculate the insurance cost, which is 10% of the total cost from step 1.\n3. Add the insurance cost to the total cost from step 1 to get the final amount paid.\n\nLet's go through each step in detail:\n\n1. **Calculate the total cost of the materials and construction:**\n   - The cos"
+    },
+    {
+      "idx": 62,
+      "pred": "2500",
+      "gold": "25000",
+      "correct": false,
+      "n_tok": 336,
+      "output": "To solve this problem, we need to understand the structure of Marcy's pension and how it changes after 20 years of service.\n\n1. **Initial Pension Structure:**\n   - For the first 20 years, Marcy receives a fixed annual pension of $50,000.\n\n2. **Change in Pension After 20 Years:**\n   - After 20 years, she becomes entitled to 5% of the value of the pension per year. This means her pension will be bas"
+    },
+    {
+      "idx": 63,
+      "pred": "756",
+      "gold": "1596",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to break it down into several steps:\n\n1. **Calculate the total charge for the first half of the year:**\n   - There are 12 months in a year, so the first half of the year consists of 6 months.\n   - The monthly charge is $140.\n   - Therefore, the total charge for the first half of the year is:\n     \\[\n     6 \\times 140 = 840\n     \\]\n\n2. **Calculate the reduced monthly "
+    },
+    {
+      "idx": 64,
+      "pred": "300",
+      "gold": "300",
+      "correct": true,
+      "n_tok": 229,
+      "output": "To solve this problem, we need to determine the car's fuel efficiency in miles per gallon (mpg) and then use that to find out how many miles Sophia can drive on a full tank of 12 gallons.\n\nStep 1: Calculate the car's fuel efficiency.\n- Sophia has traveled 100 miles using 4 gallons of gas.\n- To find the fuel efficiency, we divide the distance traveled by the amount of gas used:\n  \\[\n  \\text{Fuel ef"
+    },
+    {
+      "idx": 65,
+      "pred": "36",
+      "gold": "36",
+      "correct": true,
+      "n_tok": 213,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the time Jim spends reading each time:**\n   - Jim spends 2 hours watching TV.\n   - He reads for half as long as he watches TV, so he reads for \\( \\frac{2}{2} = 1 \\) hour.\n\n2. **Calculate the total time spent on TV and reading each time:**\n   - Total time per session = Time watching TV + Time reading\n   - Total time per session = 2 hours + "
+    },
+    {
+      "idx": 66,
+      "pred": "48",
+      "gold": "48",
+      "correct": true,
+      "n_tok": 232,
+      "output": "To solve this problem, we need to break it down into smaller parts and calculate the total number of people sent by each school, and then sum these up for all four schools.\n\n1. **Calculate the number of players sent by each school:**\n   - Each school has sent 2 teams (girls' and boys').\n   - Each team has 5 players.\n   - Therefore, each school sends \\(2 \\times 5 = 10\\) players.\n\n2. **Calculate the"
+    },
+    {
+      "idx": 67,
+      "pred": "595",
+      "gold": "595",
+      "correct": true,
+      "n_tok": 333,
+      "output": "Let's break down the problem step by step:\n\n1. **Determine the number of rubies:**\n   - The problem states that there are 35 fewer rubies than diamonds.\n   - Since there are 175 diamonds, the number of rubies can be calculated as:\n     \\[\n     \\text{Number of rubies} = 175 - 35 = 140\n     \\]\n\n2. **Determine the number of emeralds:**\n   - The problem states that there are twice the number of emeral"
+    },
+    {
+      "idx": 68,
+      "pred": "36",
+      "gold": "36",
+      "correct": true,
+      "n_tok": 225,
+      "output": "Step 1: Identify the number of boys.\nSince there are twice as many boys as girls, and there are 60 girls, we can calculate the number of boys as follows:\n\\[ \\text{Number of boys} = 2 \\times \\text{Number of girls} = 2 \\times 60 = 120 \\]\n\nStep 2: Calculate the total number of students.\nThe total number of students is the sum of the number of boys and the number of girls:\n\\[ \\text{Total number of stu"
+    },
+    {
+      "idx": 69,
+      "pred": "60",
+      "gold": "60",
+      "correct": true,
+      "n_tok": 217,
+      "output": "Let's denote the amount of money Bailey started with as \\( x \\).\n\n1. Bailey receives a weekly allowance of $5 for 8 weeks. So, the total allowance she receives is \\( 5 \\times 8 = 40 \\) dollars.\n2. At the end of 8 weeks, Bailey has a total of $100. This total is the sum of the money she started with and the allowance she received. Therefore, we can write the equation:\n   \\[\n   x + 40 = 100\n   \\]\n3."
+    },
+    {
+      "idx": 70,
+      "pred": "7425",
+      "gold": "7425",
+      "correct": true,
+      "n_tok": 284,
+      "output": "To solve this problem, we need to break it down into several steps:\n\n1. **Calculate the total number of classes Judy teaches in a week:**\n   - Weekdays (Monday to Friday): 5 days\n     - Each day, she teaches 5 classes.\n     - Total for weekdays: \\(5 \\text{ days} \\times 5 \\text{ classes/day} = 25 \\text{ classes}\\)\n   - Saturday: 1 day\n     - She teaches 8 classes.\n     - Total for Saturday: \\(8 \\te"
+    },
+    {
+      "idx": 71,
+      "pred": "60",
+      "gold": "60",
+      "correct": true,
+      "n_tok": 158,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Identify the number of instructions in the first recipe.\n2. Calculate the number of instructions in the second recipe.\n3. Add the number of instructions from both recipes to find the total.\n\nLet's go through each step in detail:\n\n1. The first recipe has 20 instructions.\n2. The second recipe has twice as many instructions as the first one. T"
+    },
+    {
+      "idx": 72,
+      "pred": "221",
+      "gold": "221",
+      "correct": true,
+      "n_tok": 300,
+      "output": "To solve this problem, we need to calculate the total money raised from selling brownies and cheesecakes separately, and then add these amounts together.\n\n1. Calculate the total money raised from selling brownies:\n   - Each brownie is sold for $3 per slice.\n   - Tommy sells 43 brownies.\n   - Total money from brownies = 43 slices * $3/slice.\n\n2. Calculate the total money raised from selling cheesec"
+    },
+    {
+      "idx": 73,
+      "pred": "255",
+      "gold": "255",
+      "correct": true,
+      "n_tok": 300,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of the five cell phones before interest.\n2. Calculate the total interest for the five cell phones.\n3. Find the total cost including interest.\n4. Divide the total cost by the number of months to find the monthly payment.\n\nLet's go through each step in detail:\n\n1. **Calculate the total cost of the five cell phones bef"
+    },
+    {
+      "idx": 74,
+      "pred": "34",
+      "gold": "88",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Round the prices of each type of flower to the nearest dollar.\n2. Calculate the total revenue from each type of flower.\n3. Sum up the total revenue from all types of flowers.\n\nLet's start with the rounding:\n\n1. **Marigolds:**\n   - Original price: $2.74\n   - Rounded price: $3 (since $2.74 is closer to $3 than to $2)\n\n2. **Petunias:**\n   - Or"
+    },
+    {
+      "idx": 75,
+      "pred": "7.5",
+      "gold": "60",
+      "correct": false,
+      "n_tok": 277,
+      "output": "To solve this problem, we need to first determine the square footage of each level of the sandcastle, then find the average square footage of these levels.\n\n1. **Identify the square footage of each level:**\n   - The top level (Level 1) has a square footage of 16.\n   - Each subsequent level has half the square footage of the level below it.\n\n   Therefore:\n   - Level 2: \\( \\frac{16}{2} = 8 \\)\n   - L"
+    },
+    {
+      "idx": 76,
+      "pred": "2",
+      "gold": "5",
+      "correct": false,
+      "n_tok": 267,
+      "output": "To solve this problem, we need to calculate the total amount of dog food Cecilia will use in the first year for her new puppy. We know that the puppy needs 1 cup of dog food every day for the first 180 days, and we need to find out how much dog food is used in this period.\n\nStep 1: Calculate the amount of dog food used in the first 180 days.\n- The puppy needs 1 cup of dog food per day.\n- For 180 d"
+    },
+    {
+      "idx": 77,
+      "pred": "100",
+      "gold": "100",
+      "correct": true,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the amount of laundry Sarah does:**\n   Sarah does 400 pounds of laundry.\n\n2. **Calculate the amount of laundry David does:**\n   Sarah does 4 times as much laundry as David. Therefore, we can set up the equation:\n   \\[\n   \\text{Sarah's laundry} = 4 \\times \\text{David's laundry}\n   \\]\n   Substituting the known value for Sarah's laundry:\n   \\["
+    },
+    {
+      "idx": 78,
+      "pred": "6.00",
+      "gold": "6",
+      "correct": false,
+      "n_tok": 307,
+      "output": "To solve this problem, we need to determine the cost of buying 18 flowers in both possible ways and then compare the costs to find out how much money Vincent saves by choosing the better option.\n\n**Step 1: Calculate the cost of buying 18 flowers in packages of 3 for $2.50 each.**\n\n- Number of packages needed: \\( \\frac{18}{3} = 6 \\)\n- Total cost: \\( 6 \\times 2.50 = 15.00 \\)\n\n**Step 2: Calculate the"
+    },
+    {
+      "idx": 79,
+      "pred": "70",
+      "gold": "70",
+      "correct": true,
+      "n_tok": 195,
+      "output": "To solve this problem, we need to calculate the cost of the grooming after applying the 30% discount. Here are the steps:\n\n1. **Identify the original cost of the grooming**: The original cost is $100.\n2. **Calculate the discount amount**: The discount is 30%, so we need to find 30% of $100.\n   \\[\n   \\text{Discount amount} = 100 \\times \\frac{30}{100} = 100 \\times 0.30 = 30\n   \\]\n3. **Subtract the d"
+    },
+    {
+      "idx": 80,
+      "pred": "10",
+      "gold": "10",
+      "correct": true,
+      "n_tok": 244,
+      "output": "Let's break down the problem step by step:\n\n1. **Calculate the total amount of water the two girls got:**\n   - Each girl got \\( \\frac{1}{6} \\) of 24 liters.\n   - So, the amount of water each girl got is \\( \\frac{1}{6} \\times 24 = 4 \\) liters.\n   - Since there are two girls, the total amount of water they got together is \\( 4 + 4 = 8 \\) liters.\n\n2. **Calculate the total amount of water the boy got:"
+    },
+    {
+      "idx": 81,
+      "pred": "17",
+      "gold": "17",
+      "correct": true,
+      "n_tok": 213,
+      "output": "Let's break down the problem step by step:\n\n1. **Initial Stickers**: Charlie starts with 10 stickers.\n2. **Stickers Bought**: He then buys 21 more stickers.\n3. **Stickers for Birthday**: He receives 23 more stickers for his birthday.\n4. **Stickers Given Away**: He gives 9 stickers to his sister.\n5. **Stickers Used**: He uses 28 stickers to decorate a greeting card.\n\nNow, let's calculate the total "
+    },
+    {
+      "idx": 82,
+      "pred": "6",
+      "gold": "623",
+      "correct": false,
+      "n_tok": 145,
+      "output": "Step 1: Determine Alex's weight.\n- Grace's weight is 125 pounds.\n- Alex weighs 2 pounds less than 4 times what Grace weighs.\n- First, calculate 4 times Grace's weight: \\(4 \\times 125 = 500\\) pounds.\n- Then, subtract 2 pounds to find Alex's weight: \\(500 - 2 = 498\\) pounds.\n\nStep 2: Calculate their combined weights.\n- Grace's weight: 125 pounds.\n- Alex's weight: 498 pounds.\n- Combined weight: \\(125"
+    },
+    {
+      "idx": 83,
+      "pred": "600",
+      "gold": "600",
+      "correct": true,
+      "n_tok": 177,
+      "output": "To solve this problem, we can break it down into smaller steps:\n\n1. **Calculate the total number of roses:**\n   - Dan plants 3 rose bushes.\n   - Each rose bush has 25 roses.\n   - Therefore, the total number of roses is \\(3 \\times 25\\).\n\n2. **Calculate the total number of thorns:**\n   - Each rose has 8 thorns.\n   - The total number of thorns is the total number of roses multiplied by 8.\n\nLet's perf"
+    },
+    {
+      "idx": 84,
+      "pred": "15",
+      "gold": "15",
+      "correct": true,
+      "n_tok": 241,
+      "output": "Let's denote the number of games the team lost as \\( L \\). According to the problem, the team won 8 more games than they lost, so the number of games they won can be expressed as \\( L + 8 \\).\n\nThe total number of games played is 22. This total is the sum of the games won and the games lost. Therefore, we can write the equation:\n\\[ L + (L + 8) = 22 \\]\n\nSimplifying the left side of the equation, we "
+    },
+    {
+      "idx": 85,
+      "pred": "44",
+      "gold": "44",
+      "correct": true,
+      "n_tok": 155,
+      "output": "To solve this problem, we need to determine the total number of years Gene has been vacationing and then multiply that by the number of vacations he takes each year.\n\n1. Calculate the number of years Gene has been vacationing:\n   - Gene started vacationing at 23 years old.\n   - He is now 34 years old.\n   - Therefore, the number of years he has been vacationing is \\(34 - 23 = 11\\) years.\n\n2. Determ"
+    },
+    {
+      "idx": 86,
+      "pred": "22",
+      "gold": "22",
+      "correct": true,
+      "n_tok": 278,
+      "output": "To solve this problem, we need to determine how many times the alarm rang in total over the three instances it went off today. We'll break it down step by step.\n\n1. **First Time the Alarm Went Off:**\n   - The alarm rang 4 times.\n   - So, the number of rings for the first time is \\(4\\).\n\n2. **Second Time the Alarm Went Off:**\n   - The alarm rang for three times as long as the first time.\n   - Since"
+    },
+    {
+      "idx": 87,
+      "pred": "3",
+      "gold": "9360",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to calculate Sylvie's salary after three more years of service, given that her salary increases by 10% of the initial salary every year for those who've stayed in the company for five years.\n\n1. **Initial Salary**: The initial salary is $600 per month.\n2. **Annual Salary for the First 5 Years**: Since the salary is $600 per month, the annual salary for the first 5 ye"
+    },
+    {
+      "idx": 88,
+      "pred": "8000",
+      "gold": "8000",
+      "correct": true,
+      "n_tok": 185,
+      "output": "Let's denote the number of copies Harald sold as \\( H \\). According to the problem, Marilyn's first record sold 10 times as many copies as Harald's, so Marilyn sold \\( 10H \\) copies.\n\nThe total number of copies sold by both is given as 88,000. Therefore, we can set up the following equation:\n\n\\[ H + 10H = 88,000 \\]\n\nCombining like terms, we get:\n\n\\[ 11H = 88,000 \\]\n\nTo find \\( H \\), we divide both"
+    },
+    {
+      "idx": 89,
+      "pred": "18",
+      "gold": "24",
+      "correct": false,
+      "n_tok": 181,
+      "output": "Let's break down the problem step by step:\n\n1. **Determine the number of attendees:**\n   - Christina invited 16 friends.\n   - 1/4 of the attendees don't show up, so 3/4 of the attendees do show up.\n   - Number of attendees who show up = \\( 16 \\times \\frac{3}{4} = 12 \\).\n\n2. **Calculate the number of gift bags needed:**\n   - Christina needs 0.75 gift bags per invited guest.\n   - Number of gift bags"
+    },
+    {
+      "idx": 90,
+      "pred": "225",
+      "gold": "225",
+      "correct": true,
+      "n_tok": 302,
+      "output": "To determine how many pounds of potato salad Ted needs to bring to the picnic, we can follow these steps:\n\n1. **Calculate the amount of potato salad each child will eat:**\n   - An adult dinosaur eats 10 lbs of potato salad.\n   - A child eats half as much as an adult.\n   - Therefore, a child will eat \\( \\frac{10}{2} = 5 \\) lbs of potato salad.\n\n2. **Calculate the total amount of potato salad for th"
+    },
+    {
+      "idx": 91,
+      "pred": "2",
+      "gold": "28",
+      "correct": false,
+      "n_tok": 225,
+      "output": "Let's break down the problem step by step:\n\n1. **Identify the number of pets Cindy has:**\n   - Cindy has 4 pets.\n\n2. **Determine the number of pets Marcia has:**\n   - Marcia has two more pets than Cindy.\n   - Therefore, Marcia's pets = Cindy's pets + 2.\n   - Substituting the number of Cindy's pets: Marcia's pets = 4 + 2 = 6.\n\n3. **Determine the number of pets Jan has:**\n   - Jan has three times th"
+    },
+    {
+      "idx": 92,
+      "pred": "4",
+      "gold": "4",
+      "correct": true,
+      "n_tok": 280,
+      "output": "Let's break down the problem step by step and use the given information to find the age of Jackson.\n\n1. **Identify the given information:**\n   - James is 10 years old.\n   - James is 1 year younger than Corey.\n   - Amy is 5 years older than Jackson.\n   - Amy is 2 years younger than Corey.\n   - We need to find the age of Jackson.\n\n2. **Determine Corey's age:**\n   - Since James is 10 and 1 year young"
+    },
+    {
+      "idx": 93,
+      "pred": "36",
+      "gold": "36",
+      "correct": true,
+      "n_tok": 230,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Determine Gerald's original time to run the 400-meter hurdles.\n2. Calculate Gerald's new time after his speed improved by 10%.\n\nLet's start with the first step:\n\n1. **Determine Gerald's original time:**\n\n   - Lee's time: 38 seconds\n   - Lee used to be 2 seconds faster than Gerald: Therefore, Gerald's original time was 38 + 2 = 40 seconds.\n\n"
+    },
+    {
+      "idx": 94,
+      "pred": "348",
+      "gold": "348",
+      "correct": true,
+      "n_tok": 234,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the number of dogs and cats:**\n   - The number of dogs is given as 60.\n   - The number of cats is two times the number of dogs. So, the number of cats is \\(2 \\times 60 = 120\\).\n\n2. **Calculate the combined number of pet dogs and cats:**\n   - The combined number of pet dogs and cats is \\(60 + 120 = 180\\).\n\n3. **Determine the number of rabbit"
+    },
+    {
+      "idx": 95,
+      "pred": "40",
+      "gold": "40",
+      "correct": true,
+      "n_tok": 278,
+      "output": "Let's break down the problem step by step:\n\n1. **Total number of students**: 200\n\n2. **Number of boys**: \n   - The problem states that \\( \\frac{2}{5} \\) of the students are boys.\n   - So, the number of boys is \\( \\frac{2}{5} \\times 200 = 80 \\).\n\n3. **Number of girls**: \n   - The total number of students is 200, and 80 of them are boys.\n   - Therefore, the number of girls is \\( 200 - 80 = 120 \\).\n\n"
+    },
+    {
+      "idx": 96,
+      "pred": "3",
+      "gold": "3",
+      "correct": true,
+      "n_tok": 206,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate how many hours James slept.\n2. Subtract the number of hours James slept from the number of hours Harry slept to find the difference.\n\nLet's start with step 1:\n\n1. Harry slept 9 hours. James slept \\(\\frac{2}{3}\\) of what Harry slept. To find out how many hours James slept, we multiply 9 by \\(\\frac{2}{3}\\):\n\n\\[ 9 \\times \\frac{2}{3} "
+    },
+    {
+      "idx": 97,
+      "pred": "12",
+      "gold": "12",
+      "correct": true,
+      "n_tok": 239,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Determine the volume of tomatoes before they are processed into sauce.\n2. Calculate the number of cans of tomatoes used.\n3. Determine the number of tomatoes in the cans used.\n\nLet's start with the first step:\n\n1. **Determine the volume of tomatoes before they are processed into sauce:**\n   - The sauce made is 32 ounces.\n   - The tomatoes lo"
+    },
+    {
+      "idx": 98,
+      "pred": "6",
+      "gold": "5",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the total number of cars initially on the motorway:**\n   - There were originally 30 cars on the motorway.\n\n2. **Determine the number of cars that left the line to take an exit:**\n   - 5 cars took an exit and did not have to drive through the traffic jam.\n\n3. **Calculate the number of cars that remained in the line and had to drive through t"
+    },
+    {
+      "idx": 99,
+      "pred": "58",
+      "gold": "58",
+      "correct": true,
+      "n_tok": 327,
+      "output": "Let's break down the problem step by step:\n\n1. **Initial Plants:**\n   - Mary already has 2 potted plants on each of the 40 window ledges.\n   - To find the total number of plants she initially has, we multiply the number of plants per ledge by the number of ledges:\n     \\[\n     2 \\text{ plants/ledge} \\times 40 \\text{ ledges} = 80 \\text{ plants}\n     \\]\n\n2. **New Plants:**\n   - Mary received 18 new "
+    },
+    {
+      "idx": 100,
+      "pred": "175",
+      "gold": "175",
+      "correct": true,
+      "n_tok": 294,
+      "output": "Let's break down the problem step by step:\n\n1. **First Friend's Doorbell Presses:**\n   - The first friend pressed the doorbell 20 times.\n\n2. **Second Friend's Doorbell Presses:**\n   - The second friend pressed the doorbell 1/4 times more than the first friend.\n   - To find 1/4 of the first friend's presses: \\( \\frac{1}{4} \\times 20 = 5 \\).\n   - Therefore, the second friend pressed the doorbell \\( "
+    },
+    {
+      "idx": 101,
+      "pred": "6.25",
+      "gold": "6",
+      "correct": false,
+      "n_tok": 265,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total number of pages Solo needs to read.\n2. Subtract the number of pages he has already read on Monday.\n3. Divide the remaining pages by the number of days left to find the average number of pages he needs to read per day.\n\nLet's start with step 1:\n\n1. **Calculate the total number of pages Solo needs to read:**\n   - Science: "
+    },
+    {
+      "idx": 102,
+      "pred": "8",
+      "gold": "26",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step:\n\n1. **Identify the number of glasses of water John drinks per meal on weekdays:**\n   - John has a glass of water with breakfast, lunch, and dinner.\n   - Therefore, he drinks 3 glasses of water per meal on weekdays.\n\n2. **Calculate the total number of glasses of water John drinks in a weekday:**\n   - Since he has 3 glasses of water per meal and he has 3 me"
+    },
+    {
+      "idx": 103,
+      "pred": "140",
+      "gold": "140",
+      "correct": true,
+      "n_tok": 278,
+      "output": "To solve this problem, we need to determine how long it will take for the fog bank to cover the entire 42 miles of the city, given that it takes 10 minutes to cover every 3 miles.\n\nStep 1: Calculate the rate at which the fog bank covers the city.\n- The fog bank covers 3 miles in 10 minutes.\n- Therefore, the rate is \\( \\frac{10 \\text{ minutes}}{3 \\text{ miles}} \\).\n\nStep 2: Determine the total time"
+    },
+    {
+      "idx": 104,
+      "pred": "500",
+      "gold": "500",
+      "correct": true,
+      "n_tok": 233,
+      "output": "Let's break down the problem step by step.\n\n1. **Total number of pieces**: 1000\n\n2. **Poppy places a quarter of the pieces**:\n   - A quarter of 1000 is calculated as \\( \\frac{1}{4} \\times 1000 = 250 \\)\n   - So, Poppy places 250 pieces.\n\n3. **Remaining pieces after Poppy places her pieces**:\n   - Total pieces - Pieces placed by Poppy = \\( 1000 - 250 = 750 \\)\n\n4. **Her mom places a third of the rema"
+    },
+    {
+      "idx": 105,
+      "pred": "20",
+      "gold": "20",
+      "correct": true,
+      "n_tok": 108,
+      "output": "Step 1: Identify the number of cookies Amir eats.\nAmir eats 5 cookies.\n\nStep 2: Calculate the number of cookies Cody eats.\nCody eats three times as many cookies as Amir. Therefore, Cody eats \\(3 \\times 5 = 15\\) cookies.\n\nStep 3: Calculate the total number of cookies both Cody and Amir eat together.\nTotal cookies = Amir's cookies + Cody's cookies\nTotal cookies = \\(5 + 15 = 20\\)\n\n#### <answer>20"
+    },
+    {
+      "idx": 106,
+      "pred": "72",
+      "gold": "72",
+      "correct": true,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the inner dimensions of one box.\n2. Calculate the inner volume of one box.\n3. Multiply the inner volume of one box by 3 to get the total inner volume of all 3 boxes.\n\n### Step 1: Calculate the inner dimensions of one box\n\nEach box has outer dimensions of 5 inches by 6 inches by 4 inches, and the walls are 1 inch thick. This means "
+    },
+    {
+      "idx": 107,
+      "pred": "30",
+      "gold": "3",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step to find out how many 30-minute episodes Frankie watched on Wednesday.\n\n1. **Calculate the total hours of TV watched on Monday and Tuesday:**\n   - Each day, he watched a 1-hour episode.\n   - Total for Monday and Tuesday: \\(1 \\text{ hour} + 1 \\text{ hour} = 2 \\text{ hours}\\).\n\n2. **Calculate the total hours of TV watched on Thursday:**\n   - He watched a 1-ho"
+    },
+    {
+      "idx": 108,
+      "pred": "50",
+      "gold": "50",
+      "correct": true,
+      "n_tok": 284,
+      "output": "Let's denote the number of cookies Henry baked last year as \\( x \\).\n\n1. **Determine the intended number of cookies this year:**\n   Henry wants to make twice as many cookies as last year, so he intended to bake \\( 2x \\) cookies.\n\n2. **Account for the extra cookies baked:**\n   Henry actually baked 15 more cookies than he intended, so the actual number of cookies baked is \\( 2x + 15 \\).\n\n3. **Adjust"
+    },
+    {
+      "idx": 109,
+      "pred": "28.00",
+      "gold": "28",
+      "correct": false,
+      "n_tok": 293,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of 10 gallons of gas without any cashback.\n2. Calculate the total cashback for 10 gallons of gas.\n3. Subtract the total cashback from the total cost to find the final amount after cashback.\n\nLet's go through each step:\n\n1. **Calculate the total cost of 10 gallons of gas without any cashback:**\n   - The price per gal"
+    },
+    {
+      "idx": 110,
+      "pred": "45",
+      "gold": "45",
+      "correct": true,
+      "n_tok": 305,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total number of fruit roll-ups each person has.\n2. Find the total number of fruit roll-ups both have together.\n3. Calculate the average number of fruit roll-ups eaten by both.\n\nLet's start with the first step:\n\n1. **Calculate the total number of fruit roll-ups each person has:**\n\n   - Beatrice's fruit roll-ups: The roll-ups ar"
+    },
+    {
+      "idx": 111,
+      "pred": "16",
+      "gold": "16",
+      "correct": true,
+      "n_tok": 333,
+      "output": "To solve this problem, we need to determine how much water Julia's boat took on during her journey back to the shore. We'll break this down into several steps:\n\n1. **Calculate the distance to the shore in feet:**\n   - Julia's journey to the shore takes 64 seconds.\n   - It takes her 16 seconds to row 20 feet.\n   - Therefore, the distance to the shore in feet is calculated as follows:\n     \\[\n     \\"
+    },
+    {
+      "idx": 112,
+      "pred": "24",
+      "gold": "24",
+      "correct": true,
+      "n_tok": 164,
+      "output": "To solve this problem, let's break it down step by step:\n\n1. **Determine the number of lessons per day for all teachers combined:**\n   - Each teacher has 2 lessons per day.\n   - There are 4 teachers.\n   - Therefore, the total number of lessons per day is \\(2 \\times 4 = 8\\).\n\n2. **Calculate the number of times the whiteboard is cleaned per lesson:**\n   - The whiteboard is cleaned 3 times per lesson"
+    },
+    {
+      "idx": 113,
+      "pred": "25",
+      "gold": "25",
+      "correct": true,
+      "n_tok": 131,
+      "output": "To solve this problem step by step, we can follow these instructions:\n\n1. **Calculate the total number of flowers planted:**\n   - Ryan plants 2 flowers a day.\n   - He plants flowers for 15 days.\n   - Therefore, the total number of flowers planted is \\(2 \\times 15 = 30\\).\n\n2. **Subtract the number of flowers that did not grow:**\n   - Out of the 30 flowers planted, 5 did not grow.\n   - So, the numbe"
+    },
+    {
+      "idx": 114,
+      "pred": "6",
+      "gold": "6",
+      "correct": true,
+      "n_tok": 306,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the relationship between the number of photographs each phone can hold:**\n   - Jamal's phone can hold 6 times more photographs than Brittany's phone.\n   - Let \\( B \\) be the number of photographs Brittany's phone can hold.\n   - Jamal's phone can hold \\( 6B \\) photographs.\n   - We know Jamal's phone can hold 1800 photographs, so:\n     \\[\n   "
+    },
+    {
+      "idx": 115,
+      "pred": "4",
+      "gold": "90",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of the lumber Sasha originally bought.\n2. Calculate the total selling price of the lumber.\n3. Determine the profit by subtracting the total cost from the total selling price.\n\n### Step 1: Calculate the total cost of the lumber\n\n- **2 x 4 x 10 boards:**\n  - Cost per board: $10\n  - Number of boards: 10\n  - Total cost "
+    },
+    {
+      "idx": 116,
+      "pred": "42",
+      "gold": "42",
+      "correct": true,
+      "n_tok": 307,
+      "output": "To solve this problem, we need to determine the number of teaspoonfuls of sugar Katy used, given the ratio of sugar to water and the total amount of sugar and water combined.\n\n1. **Identify the ratio and the total amount:**\n   - The ratio of sugar to water is 7:13.\n   - The total amount of sugar and water combined is 120 teaspoons.\n\n2. **Understand the ratio:**\n   - The ratio 7:13 means for every "
+    },
+    {
+      "idx": 117,
+      "pred": "360",
+      "gold": "360",
+      "correct": true,
+      "n_tok": 121,
+      "output": "Let's break down the problem step by step:\n\n1. **Determine the number of pairs of shoes John buys:**\n   - John has 3 children.\n   - He buys 2 pairs of shoes for each child.\n   - Therefore, the total number of pairs of shoes is \\(3 \\times 2 = 6\\) pairs.\n\n2. **Calculate the total cost:**\n   - Each pair of shoes costs $60.\n   - The total cost for 6 pairs of shoes is \\(6 \\times 60 = 360\\).\n\n#### 360"
+    },
+    {
+      "idx": 118,
+      "pred": "4",
+      "gold": "4",
+      "correct": true,
+      "n_tok": 234,
+      "output": "Let's break down the problem step by step.\n\n1. **Initial Count of Vehicles:**\n   - The customs officer counted 2 containers of imported vehicles, each containing 5 vehicles.\n   - Therefore, the initial number of vehicles is \\(2 \\times 5 = 10\\).\n\n2. **Total Vehicles After the Second Day:**\n   - The next day, the total number of vehicles at the port became 30.\n\n3. **Vehicles Added on the Second Day:"
+    },
+    {
+      "idx": 119,
+      "pred": "3",
+      "gold": "95200",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine Lylah's salary four years ago:**\n   - Adrien's salary four years ago was $40,000.\n   - Adrien's salary was 30% higher than Lylah's salary four years ago.\n   - Let \\( L \\) be Lylah's salary four years ago.\n   - Adrien's salary four years ago can be expressed as \\( L + 0.3L = 1.3L \\).\n   - We know \\( 1.3L = 40,000 \\).\n   - Solving for \\( L \\"
+    },
+    {
+      "idx": 120,
+      "pred": "2",
+      "gold": "240",
+      "correct": false,
+      "n_tok": 161,
+      "output": "To solve this problem, we can break it down into a few simple steps:\n\n1. **Determine the number of sheets used per week:**\n   - Miguel uses 2 pads of paper a week.\n   - Each pad has 30 sheets of paper.\n   - Therefore, the number of sheets used per week is \\(2 \\times 30 = 60\\) sheets.\n\n2. **Calculate the number of sheets used per month:**\n   - Assuming a month has approximately 4 weeks (since the e"
+    },
+    {
+      "idx": 121,
+      "pred": "27",
+      "gold": "27",
+      "correct": true,
+      "n_tok": 236,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the number of fruits Morisette brought:**\n   - Morisette brought 5 apples and 8 oranges.\n   - Total fruits brought by Morisette = 5 apples + 8 oranges = 13 fruits.\n\n2. **Calculate the number of fruits Kael brought:**\n   - Kael brought twice the number of apples that Morisette brought.\n     - Apples brought by Kael = 2 \u00d7 5 apples = 10 apple"
+    },
+    {
+      "idx": 122,
+      "pred": "41",
+      "gold": "48",
+      "correct": false,
+      "n_tok": 256,
+      "output": "Let's break down the problem step by step:\n\n1. **Monday's Sleep:**\n   - Sadie slept 8 hours on Monday.\n\n2. **Tuesday and Wednesday's Sleep:**\n   - For Tuesday and Wednesday, she slept 2 hours less than Monday each day.\n   - Therefore, she slept \\(8 - 2 = 6\\) hours each day.\n   - Total for Tuesday and Wednesday: \\(6 + 6 = 12\\) hours.\n\n3. **Thursday, Friday, and Saturday's Sleep:**\n   - For the rest"
+    },
+    {
+      "idx": 123,
+      "pred": "50",
+      "gold": "50",
+      "correct": true,
+      "n_tok": 272,
+      "output": "To solve this problem, we need to break it down into two parts based on the different speeds Rosie runs at.\n\n1. **Calculate the distance Rosie runs in the first 3 hours:**\n   - Speed in the first part: 10 miles per hour\n   - Time for the first part: 3 hours\n   - Distance = Speed \u00d7 Time\n   - Distance in the first 3 hours = 10 miles/hour \u00d7 3 hours = 30 miles\n\n2. **Calculate the remaining time and th"
+    },
+    {
+      "idx": 124,
+      "pred": "10",
+      "gold": "10",
+      "correct": true,
+      "n_tok": 256,
+      "output": "Let's break down the problem step by step.\n\n1. **Identify the total number of letters needing stamps:**\n   - Jennie has 60 letters needing stamps.\n\n2. **Determine how many letters Jennie put stamps on:**\n   - She put stamps on one-third of the letters needing stamps.\n   - One-third of 60 is calculated as:\n     \\[\n     \\frac{1}{3} \\times 60 = 20\n     \\]\n   - So, Jennie put stamps on 20 letters.\n\n3."
+    },
+    {
+      "idx": 125,
+      "pred": "10",
+      "gold": "10",
+      "correct": true,
+      "n_tok": 229,
+      "output": "Let's break down the problem step by step:\n\n1. Let's denote the number of spoons in the package that Julia bought as \\( x \\).\n\n2. Julia's husband gave her 5 spoons, so the total number of spoons she had after receiving the spoons from her husband is \\( x + 5 \\).\n\n3. Julia used 3 spoons to sample her stew, so the number of spoons left after using 3 is \\( x + 5 - 3 \\).\n\n4. We know that after using 3"
+    },
+    {
+      "idx": 126,
+      "pred": "82",
+      "gold": "82",
+      "correct": true,
+      "n_tok": 179,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Determine the number of fish sausages Dylan bought.\n2. Add the number of chicken sausages and fish sausages together to find the total number of sausages Dylan bought.\n\nLet's start with step 1:\n\n1. Dylan bought 38 chicken sausages. He bought 6 more fish sausages than chicken sausages. Therefore, the number of fish sausages is:\n   \\[\n   38 +"
+    },
+    {
+      "idx": 127,
+      "pred": "120",
+      "gold": "120",
+      "correct": true,
+      "n_tok": 141,
+      "output": "Step 1: Identify the number of friends Lily has.\nLily made 50 friends.\n\nStep 2: Calculate the number of friends Amy has.\nAmy made 20 more friends than Lily. Since Lily has 50 friends, we add 20 to this number to find out how many friends Amy has.\n\\[ 50 + 20 = 70 \\]\n\nStep 3: Calculate the total number of friends Lily and Amy have together.\nTo find the total number of friends, we add the number of f"
+    },
+    {
+      "idx": 128,
+      "pred": "880",
+      "gold": "880",
+      "correct": true,
+      "n_tok": 296,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the cost of each item:**\n   - Each pepper costs $15.\n   - A watermelon costs three times what each pepper costs, so the cost of a watermelon is \\(3 \\times 15 = 45\\) dollars.\n   - An orange costs 5 dollars less than a watermelon, so the cost of an orange is \\(45 - 5 = 40\\) dollars.\n\n2. **Calculate the total cost for each type of item Dillon"
+    },
+    {
+      "idx": 129,
+      "pred": "10000",
+      "gold": "10000",
+      "correct": true,
+      "n_tok": 325,
+      "output": "To solve this problem, we need to calculate the total revenue and total cost for the hospital, and then find the profit by subtracting the total cost from the total revenue.\n\n1. **Calculate the total number of minutes the doctors spend with patients in a day:**\n   - The hospital sees 500 people a day.\n   - Each patient is seen for an average of 24 minutes.\n   - Total minutes = 500 people * 24 minu"
+    },
+    {
+      "idx": 130,
+      "pred": "30",
+      "gold": "30",
+      "correct": true,
+      "n_tok": 198,
+      "output": "Let's break down the problem step by step:\n\n1. **Initial number of elves hired**: 60 elves.\n\n2. **Elves quitting after children vomit on them**: A third of the elves quit.\n   - A third of 60 is calculated as \\( \\frac{60}{3} = 20 \\).\n   - So, 20 elves quit.\n\n3. **Number of elves remaining after the first quit**: \n   - Initial number of elves - Number of elves who quit = \\( 60 - 20 = 40 \\).\n\n4. **El"
+    },
+    {
+      "idx": 131,
+      "pred": "940",
+      "gold": "940",
+      "correct": true,
+      "n_tok": 193,
+      "output": "To solve this problem, we will follow these steps:\n\n1. Determine Joseph's expenditure in June.\n2. Add the expenditures of May and June to find the total expenditure for the two months.\n\n**Step 1: Determine Joseph's expenditure in June.**\n\nJoseph's expenditure in May was $500. In June, his expenditure was $60 less than in May. Therefore, we subtract $60 from $500 to find the expenditure in June.\n\n\\"
+    },
+    {
+      "idx": 132,
+      "pred": "60",
+      "gold": "60",
+      "correct": true,
+      "n_tok": 328,
+      "output": "To solve this problem, we will break it down into steps and calculate the total number of tickets used by both Pam and Fred.\n\n1. **Calculate the tickets used for the roller coaster:**\n   - Pam rode the roller coaster 2 times.\n   - Fred rode the roller coaster 4 times.\n   - Each ride on the roller coaster costs 6 tickets.\n   \n   - Tickets used by Pam for the roller coaster: \\(2 \\times 6 = 12\\) tick"
+    },
+    {
+      "idx": 133,
+      "pred": "13",
+      "gold": "13",
+      "correct": true,
+      "n_tok": 208,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine the miles walked on Tuesday:**\n   - Walt walked 4 miles on Monday.\n   - On Tuesday, he walked 6 times as many miles as he walked on Monday.\n   - Therefore, the miles walked on Tuesday = \\( 4 \\times 6 = 24 \\) miles.\n\n2. **Calculate the total miles walked from Monday to Tuesday:**\n   - Miles walked on Monday = 4 miles.\n   - Miles walked on T"
+    },
+    {
+      "idx": 134,
+      "pred": "720",
+      "gold": "720",
+      "correct": true,
+      "n_tok": 201,
+      "output": "To solve this problem, we can break it down into a few simple steps:\n\n1. **Determine the monthly cost of car washes:**\n   - Tom gets 4 car washes a month.\n   - Each car wash costs $15.\n   - Therefore, the monthly cost is \\( 4 \\times 15 \\).\n\n2. **Calculate the monthly cost:**\n   - \\( 4 \\times 15 = 60 \\).\n   - So, Tom pays $60 per month for car washes.\n\n3. **Calculate the yearly cost:**\n   - There a"
+    },
+    {
+      "idx": 135,
+      "pred": "40",
+      "gold": "40",
+      "correct": true,
+      "n_tok": 220,
+      "output": "Let's break down the problem step by step.\n\n1. **Determine how many video games Brian originally had:**\n   Brian originally had 20 video games.\n\n2. **Calculate how many video games Brian had right before the comparison:**\n   Brian lost 5 video games right before the comparison was made. So, we subtract 5 from the original 20:\n   \\[\n   20 - 5 = 15\n   \\]\n   Therefore, Brian had 15 video games right "
+    },
+    {
+      "idx": 136,
+      "pred": "6",
+      "gold": "6",
+      "correct": true,
+      "n_tok": 139,
+      "output": "Let's break down the problem step by step:\n\n1. **Total number of unicorns**: 27\n2. **Unicorns in the Scottish Highlands**: One third of the total unicorns are in the Scottish Highlands.\n   - Calculation: \\( \\frac{1}{3} \\times 27 = 9 \\)\n   - So, there are 9 unicorns in the Scottish Highlands.\n3. **Female Scottish unicorns**: Two thirds of the Scottish unicorns are female.\n   - Calculation: \\( \\frac"
+    },
+    {
+      "idx": 137,
+      "pred": "7",
+      "gold": "29",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step:\n\n1. **Calculate the cost of the subs:**\n   - Each sub costs $7.50.\n   - Rory orders 2 subs.\n   - Total cost for subs = \\( 2 \\times 7.50 = 15.00 \\).\n\n2. **Calculate the cost of the bags of chips:**\n   - Each bag of chips costs $1.50.\n   - Rory orders 2 bags of chips.\n   - Total cost for chips = \\( 2 \\times 1.50 = 3.00 \\).\n\n3. **Calculate the cost of the co"
+    },
+    {
+      "idx": 138,
+      "pred": "4",
+      "gold": "105",
+      "correct": false,
+      "n_tok": 352,
+      "output": "To solve this problem, we need to determine how many questions Mark was able to complete in each test and then find out how many questions he left incomplete.\n\n#### Step 1: Calculate the number of questions Mark completed in the first test.\n- The first test had 75 questions.\n- Mark's rate of completing questions is 5 questions per hour.\n- He had 8 hours to complete the test.\n\nTo find out how many "
+    },
+    {
+      "idx": 139,
+      "pred": "7",
+      "gold": "70",
+      "correct": false,
+      "n_tok": 193,
+      "output": "Let's denote the number of blue gumballs as \\( B \\) and the number of pink gumballs as \\( P \\).\n\nFrom the problem, we know:\n1. The number of pink gumballs is 22 more than four times the number of blue gumballs.\n2. The number of blue gumballs \\( B \\) is 12.\n\nWe can express the relationship between the pink and blue gumballs with the equation:\n\\[ P = 4B + 22 \\]\n\nSubstituting the value of \\( B \\) (wh"
+    },
+    {
+      "idx": 140,
+      "pred": "20",
+      "gold": "20",
+      "correct": true,
+      "n_tok": 267,
+      "output": "To find the percentage of semi-automatic cars out of the total 20 cars, we can follow these steps:\n\n1. Determine the number of semi-automatic cars.\n2. Calculate the percentage of semi-automatic cars.\n\n**Step 1: Determine the number of semi-automatic cars.**\n\nWe know the total number of cars is 20. Out of these, 12 are automatic and 4 are manual. The rest are semi-automatic. So, we can find the num"
+    },
+    {
+      "idx": 141,
+      "pred": "4",
+      "gold": "400",
+      "correct": false,
+      "n_tok": 352,
+      "output": "Let's break down the problem step by step.\n\n1. **Define the variables:**\n   - Let \\( Q \\) be the number of queen bees.\n   - Let \\( B \\) be the number of baby bees.\n   - Let \\( W \\) be the number of worker bees.\n\n2. **Set up the relationships:**\n   - There are twice as many worker bees as baby bees: \\( W = 2B \\).\n   - There are twice as many baby bees as queens: \\( B = 2Q \\).\n\n3. **Express everythi"
+    },
+    {
+      "idx": 142,
+      "pred": "140",
+      "gold": "140",
+      "correct": true,
+      "n_tok": 257,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total number of hours Jordan spends playing video games in one week.\n2. Determine how much money Jordan would earn if he spent those hours working instead.\n3. #### <answer>\n\nLet's go through each step in detail:\n\n1. **Calculate the total number of hours Jordan spends playing video games in one week:**\n   - Jordan plays video g"
+    },
+    {
+      "idx": 143,
+      "pred": "16",
+      "gold": "16",
+      "correct": true,
+      "n_tok": 326,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Identify the non-food items and calculate their total cost.\n2. Calculate the 10% tax on the non-food items.\n3. Add the tax to the total cost of the non-food items.\n4. Add the cost of the food items to the total cost including tax.\n5. Provide the final total cost.\n\nLet's start with the first step:\n\n1. **Identify the non-food items and calcul"
+    },
+    {
+      "idx": 144,
+      "pred": "20",
+      "gold": "20",
+      "correct": true,
+      "n_tok": 346,
+      "output": "To solve this problem, we need to calculate the total expenses and then subtract that from the total income to find the profit. Let's break it down step by step.\n\n1. **Calculate the total number of clients:**\n   - Kim already has 3 clients.\n   - He is talking to 5 potential clients.\n   - Total number of clients = 3 + 5 = 8 clients.\n\n2. **Calculate the total number of bottles of bleach needed:**\n  "
+    },
+    {
+      "idx": 145,
+      "pred": "4000",
+      "gold": "4000",
+      "correct": true,
+      "n_tok": 270,
+      "output": "To solve this problem, we can break it down into a few simple steps:\n\n1. **Calculate the total number of pineapples per harvest:**\n   - John has 10 hectares of a pineapple field.\n   - There are 100 pineapples per hectare.\n   - Therefore, the total number of pineapples per hectare is 100.\n   - For 10 hectares, the total number of pineapples per harvest is \\(10 \\times 100 = 1000\\) pineapples.\n\n2. **"
+    },
+    {
+      "idx": 146,
+      "pred": "2125",
+      "gold": "2125",
+      "correct": true,
+      "n_tok": 197,
+      "output": "Let's break down the problem step by step:\n\n1. **Identify the number of pieces in each lego set:**\n   - The first lego set has 500 pieces.\n   - The second lego set has 3 times more pieces than the first one. So, the number of pieces in the second set is \\(3 \\times 500 = 1500\\).\n   - The third lego set has 1/4 the number of pieces of the first one. So, the number of pieces in the third set is \\(\\fr"
+    },
+    {
+      "idx": 147,
+      "pred": "75",
+      "gold": "75",
+      "correct": true,
+      "n_tok": 340,
+      "output": "Let's break down the problem step by step:\n\n1. **First 6 hours:**\n   - Debra sees 30 bees leave the hive.\n   - No information is given about bees returning in the first 6 hours, so we assume no bees returned yet.\n\n2. **Next 6 hours:**\n   - Debra sees \\( \\frac{1}{2} \\) of the 30 bees return.\n   - \\( \\frac{1}{2} \\times 30 = 15 \\) bees return.\n   - So, 15 bees return in the next 6 hours.\n\n3. **Next 6"
+    },
+    {
+      "idx": 148,
+      "pred": "30",
+      "gold": "30",
+      "correct": true,
+      "n_tok": 250,
+      "output": "To solve this problem, we need to follow these steps:\n\n1. Calculate the total cost of the tickets.\n2. Determine the amount of money given to the cashier.\n3. Use the change received to find the total amount given.\n\nStep 1: Calculate the total cost of the tickets.\n- The cost of an adult ticket is $12.\n- The cost of a child ticket is $10.\n- Therefore, the total cost is $12 (adult) + $10 (child) = $22"
+    },
+    {
+      "idx": 149,
+      "pred": "16",
+      "gold": "16",
+      "correct": true,
+      "n_tok": 199,
+      "output": "Let's start by defining the number of Facebook friends Dorothy has as \\( D \\).\n\nAccording to the problem, Charlie has three times as many Facebook friends as Dorothy. We know Charlie has 12 friends, so we can write the equation:\n\\[ 3D = 12 \\]\n\nTo find \\( D \\), we divide both sides of the equation by 3:\n\\[ D = \\frac{12}{3} = 4 \\]\n\nSo, Dorothy has 4 Facebook friends.\n\nNext, we need to find out how m"
+    }
+  ]
+}

@@ -41,6 +41,24 @@ def _get_lib():
             ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
             ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
         ]
+        lib.hip_rank_int_linear.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
+        ]
+        lib.hip_pack_w8.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
+        ]
+        lib.hip_w8a8_linear.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+            ctypes.c_int, ctypes.c_int, ctypes.c_void_p,
+        ]
         _LIB = lib
     return _LIB
 
@@ -173,6 +191,113 @@ class HipSobolLinear(nn.Module):
             ctypes.c_void_p(xs.data_ptr()),
             ctypes.c_void_p(Y.data_ptr()),
             N, self.out_features, self.in_features, self.block_size, self.K,
+            int(self.rotate), is_fp16, stream,
+        )
+        return Y.reshape(*orig_shape[:-1], self.out_features)
+
+
+_SCRATCH_I8 = {}
+
+
+def _get_scratch_i8(device, N, D, G):
+    buf = _SCRATCH_I8.get(device)
+    need_q = N * D
+    need_s = N * G
+    if buf is None or buf[0].numel() < need_q or buf[1].numel() < need_s:
+        xq = torch.empty(max(need_q, buf[0].numel() if buf else 0), dtype=torch.int8, device=device)
+        xs = torch.empty(max(need_s, buf[1].numel() if buf else 0), dtype=torch.float32, device=device)
+        _SCRATCH_I8[device] = (xq, xs)
+    return _SCRATCH_I8[device]
+
+
+class HipRankIntLinear(HipSobolLinear):
+    """Exact same-code integer control: identical 1-byte W_codes, Sobol ranks, FWHT, and
+    group-128 scales as HipSobolLinear, replacing ONLY AND+popcount with exact r_x * r_w."""
+
+    @torch.no_grad()
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        orig_shape = x.shape
+        X = x.reshape(-1, self.in_features).contiguous()
+        N = X.shape[0]
+        is_fp16 = int(X.dtype == torch.float16)
+        Y = torch.empty((N, self.out_features), dtype=X.dtype, device=X.device)
+        xq, xs = _get_scratch_i8(X.device, N, self.in_features, self.G)
+        lib = _get_lib()
+        stream = ctypes.c_void_p(torch.cuda.current_stream(X.device).cuda_stream)
+        b_ptr = ctypes.c_void_p(self.bias.data_ptr()) if self.bias is not None else ctypes.c_void_p(0)
+        lib.hip_rank_int_linear(
+            ctypes.c_void_p(X.data_ptr()),
+            ctypes.c_void_p(self.sign.data_ptr()),
+            ctypes.c_void_p(self.t1_sorted.data_ptr()),
+            ctypes.c_void_p(self.W_codes.data_ptr()),
+            ctypes.c_void_p(self.W_scales.data_ptr()),
+            b_ptr,
+            ctypes.c_void_p(xq.data_ptr()),
+            ctypes.c_void_p(xs.data_ptr()),
+            ctypes.c_void_p(Y.data_ptr()),
+            N, self.out_features, self.in_features, self.block_size, self.K,
+            int(self.rotate), is_fp16, stream,
+        )
+        return Y.reshape(*orig_shape[:-1], self.out_features)
+
+
+class HipW8A8Linear(nn.Module):
+    """Uniform Hadamard W8A8 INT8 linear in the exact same 1-byte/weight HIP harness."""
+
+    def __init__(self, base_linear: nn.Linear, block_size: int = 128, rotate: bool = True, seed: int = 42):
+        super().__init__()
+        W = base_linear.weight.detach().contiguous()
+        self.out_features, self.in_features = W.shape
+        self.rotate = bool(rotate)
+        bs = largest_pow2_divisor(self.in_features, min(block_size, 128))
+        assert bs in (64, 128)
+        self.block_size = bs
+        self.G = self.in_features // bs
+        dev = W.device
+        if base_linear.bias is not None:
+            self.register_buffer("bias", base_linear.bias.detach().contiguous())
+        else:
+            self.bias = None
+        g = torch.Generator().manual_seed(seed + self.in_features * 13 + self.out_features)
+        sign = (torch.randint(0, 2, (self.in_features,), generator=g).float() * 2.0 - 1.0).to(dev)
+        self.register_buffer("sign", sign)
+
+        W_q = torch.empty((self.out_features, self.in_features), dtype=torch.int8, device=dev)
+        W_scales = torch.empty((self.out_features, self.G), dtype=torch.float32, device=dev)
+        lib = _get_lib()
+        stream = ctypes.c_void_p(torch.cuda.current_stream(dev).cuda_stream)
+        lib.hip_pack_w8(
+            ctypes.c_void_p(W.data_ptr()),
+            ctypes.c_void_p(self.sign.data_ptr()),
+            ctypes.c_void_p(W_q.data_ptr()),
+            ctypes.c_void_p(W_scales.data_ptr()),
+            self.out_features, self.in_features, self.block_size,
+            int(self.rotate), int(W.dtype == torch.float16), stream,
+        )
+        self.register_buffer("W_q", W_q)
+        self.register_buffer("W_scales", W_scales)
+
+    @torch.no_grad()
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        orig_shape = x.shape
+        X = x.reshape(-1, self.in_features).contiguous()
+        N = X.shape[0]
+        is_fp16 = int(X.dtype == torch.float16)
+        Y = torch.empty((N, self.out_features), dtype=X.dtype, device=X.device)
+        xq, xs = _get_scratch_i8(X.device, N, self.in_features, self.G)
+        lib = _get_lib()
+        stream = ctypes.c_void_p(torch.cuda.current_stream(X.device).cuda_stream)
+        b_ptr = ctypes.c_void_p(self.bias.data_ptr()) if self.bias is not None else ctypes.c_void_p(0)
+        lib.hip_w8a8_linear(
+            ctypes.c_void_p(X.data_ptr()),
+            ctypes.c_void_p(self.sign.data_ptr()),
+            ctypes.c_void_p(self.W_q.data_ptr()),
+            ctypes.c_void_p(self.W_scales.data_ptr()),
+            b_ptr,
+            ctypes.c_void_p(xq.data_ptr()),
+            ctypes.c_void_p(xs.data_ptr()),
+            ctypes.c_void_p(Y.data_ptr()),
+            N, self.out_features, self.in_features, self.block_size,
             int(self.rotate), is_fp16, stream,
         )
         return Y.reshape(*orig_shape[:-1], self.out_features)

@@ -489,9 +489,452 @@ __global__ void sobol_linear_kernel(
 }
 
 // ---------------------------------------------------------------------------
+// 4. Same-Code Integer Control & Full 8-Bit W8A8 Kernels (1 byte/weight, identical
+//    Block-FWHT + group-128 scales + 128B coalesced HBM2 loads + wave64 reduction!)
+//    Isolates Sobol AND+popcount arithmetic from 1-byte weight compression & dispatch.
+// ---------------------------------------------------------------------------
+template <typename InT, int K>
+__global__ void fwht_encode_rank_int_kernel(
+    const InT* __restrict__ X,
+    const float* __restrict__ sign,
+    const float* __restrict__ t1_sorted,
+    int8_t* __restrict__ x_ranks,
+    float* __restrict__ x_scales,
+    int N, int D, int B, int rotate
+) {
+    __shared__ float s_buf[128];
+    __shared__ float s_t[K];
+    const int lane = threadIdx.x;
+    const int g = blockIdx.x;
+    const int n = blockIdx.y;
+    const int G = D / B;
+    const size_t base = static_cast<size_t>(n) * D + g * B;
+
+    if (lane < K) s_t[lane] = t1_sorted[lane];
+    __syncthreads();
+
+    auto to_f = [](InT v) -> float {
+        if constexpr (sizeof(InT) == 2) return __half2float(v);
+        else return v;
+    };
+
+    if (rotate) {
+        if (lane < B) s_buf[lane] = to_f(X[base + lane]) * sign[g * B + lane];
+        if (B == 128) s_buf[lane + 64] = to_f(X[base + lane + 64]) * sign[g * B + lane + 64];
+        lds_fwht_64t(s_buf, B, lane);
+    } else {
+        if (lane < B) s_buf[lane] = to_f(X[base + lane]);
+        if (B == 128) s_buf[lane + 64] = to_f(X[base + lane + 64]);
+        __syncthreads();
+    }
+
+    float v0 = (lane < B) ? s_buf[lane] : 0.0f;
+    float v1 = (B == 128) ? s_buf[lane + 64] : 0.0f;
+    float amax = fmaxf(wave64_max(fmaxf(fabsf(v0), fabsf(v1))), 1e-8f);
+    float inv_s = 1.0f / amax;
+    if (lane == 0) x_scales[static_cast<size_t>(n) * G + g] = amax;
+
+    if (lane < B) {
+        float u = v0 * inv_s;
+        int r = exact_rank(fabsf(u), s_t, K);
+        x_ranks[base + lane] = static_cast<int8_t>((u < 0.0f) ? -r : r);
+    }
+    if (B == 128) {
+        float u = v1 * inv_s;
+        int r = exact_rank(fabsf(u), s_t, K);
+        x_ranks[base + lane + 64] = static_cast<int8_t>((u < 0.0f) ? -r : r);
+    }
+}
+
+// Same-code integer GEMV (N=1): consumes the EXACT SAME 1-byte W_codes as Sobol!
+template <typename OutT, int K>
+__global__ void rank_int_gemv_n1_kernel(
+    const int8_t* __restrict__ x_ranks,
+    const float* __restrict__ x_scales,
+    const uint8_t* __restrict__ W_codes,
+    const float* __restrict__ W_scales,
+    const OutT* __restrict__ bias,
+    OutT* __restrict__ Y,
+    int O, int D, int B
+) {
+    const int tid = threadIdx.x;
+    const int wave_id = tid >> 6;
+    const int lane = tid & 63;
+    const int o = blockIdx.x * 4 + wave_id;
+    if (o >= O) return;
+
+    const int G = D / B;
+    const float inv_K2 = 1.0f / static_cast<float>(K * K);
+    const uint8_t* w_row = W_codes + static_cast<size_t>(o) * D;
+    const float*   ws_row = W_scales + static_cast<size_t>(o) * G;
+    float acc = 0.0f;
+
+    if (B == 128) {
+        const uint16_t* w16_row = reinterpret_cast<const uint16_t*>(w_row);
+        const int16_t*  x16_row = reinterpret_cast<const int16_t*>(x_ranks);
+        for (int g = 0; g < G; ++g) {
+            const float sc = ws_row[g] * x_scales[g] * inv_K2;
+            uint16_t wpair = w16_row[g * 64 + lane];
+            uint16_t xpair = static_cast<uint16_t>(x16_row[g * 64 + lane]);
+            uint8_t c0 = static_cast<uint8_t>(wpair & 0xFFu);
+            uint8_t c1 = static_cast<uint8_t>(wpair >> 8);
+            int w0 = (c0 & 0x80) ? -static_cast<int>(c0 & 0x7F) : static_cast<int>(c0 & 0x7F);
+            int w1 = (c1 & 0x80) ? -static_cast<int>(c1 & 0x7F) : static_cast<int>(c1 & 0x7F);
+            int x0 = static_cast<int>(static_cast<int8_t>(xpair & 0xFFu));
+            int x1 = static_cast<int>(static_cast<int8_t>(xpair >> 8));
+            acc = fmaf(static_cast<float>(x0 * w0 + x1 * w1), sc, acc);
+        }
+    } else {
+        for (int g = 0; g < G; ++g) {
+            const float sc = ws_row[g] * x_scales[g] * inv_K2;
+            int j0 = g * 64 + lane;
+            uint8_t c0 = w_row[j0];
+            int w0 = (c0 & 0x80) ? -static_cast<int>(c0 & 0x7F) : static_cast<int>(c0 & 0x7F);
+            int x0 = static_cast<int>(x_ranks[j0]);
+            acc = fmaf(static_cast<float>(x0 * w0), sc, acc);
+        }
+    }
+
+    float total = wave64_sum_f(acc);
+    if (lane == 0) {
+        if (bias != nullptr) {
+            if constexpr (sizeof(OutT) == 2) total += __half2float(bias[o]);
+            else total += bias[o];
+        }
+        if constexpr (sizeof(OutT) == 2) Y[o] = __float2half(total);
+        else Y[o] = total;
+    }
+}
+
+// Standard uniform H-W8A8 INT8 packer + encoder + N=1 GEMV (same 1 byte/weight!)
+template <typename InT>
+__global__ void pack_w8_kernel(
+    const InT* __restrict__ W,
+    const float* __restrict__ sign,
+    int8_t* __restrict__ W_q,
+    float* __restrict__ W_scales,
+    int O, int D, int B, int rotate
+) {
+    __shared__ float s_buf[128];
+    const int lane = threadIdx.x;
+    const int g = blockIdx.x;
+    const int o = blockIdx.y;
+    const int G = D / B;
+    const size_t base = static_cast<size_t>(o) * D + g * B;
+
+    auto to_f = [](InT v) -> float {
+        if constexpr (sizeof(InT) == 2) return __half2float(v);
+        else return v;
+    };
+
+    if (rotate) {
+        if (lane < B) s_buf[lane] = to_f(W[base + lane]) * sign[g * B + lane];
+        if (B == 128) s_buf[lane + 64] = to_f(W[base + lane + 64]) * sign[g * B + lane + 64];
+        lds_fwht_64t(s_buf, B, lane);
+    } else {
+        if (lane < B) s_buf[lane] = to_f(W[base + lane]);
+        if (B == 128) s_buf[lane + 64] = to_f(W[base + lane + 64]);
+        __syncthreads();
+    }
+
+    float v0 = (lane < B) ? s_buf[lane] : 0.0f;
+    float v1 = (B == 128) ? s_buf[lane + 64] : 0.0f;
+    float amax = fmaxf(wave64_max(fmaxf(fabsf(v0), fabsf(v1))), 1e-8f);
+    float sc = 127.0f / amax;
+    if (lane == 0) W_scales[static_cast<size_t>(o) * G + g] = amax / 127.0f;
+    if (lane < B) W_q[base + lane] = static_cast<int8_t>(rintf(fmaxf(-127.0f, fminf(127.0f, v0 * sc))));
+    if (B == 128) W_q[base + lane + 64] = static_cast<int8_t>(rintf(fmaxf(-127.0f, fminf(127.0f, v1 * sc))));
+}
+
+template <typename InT>
+__global__ void fwht_encode_a8_kernel(
+    const InT* __restrict__ X,
+    const float* __restrict__ sign,
+    int8_t* __restrict__ X_q,
+    float* __restrict__ X_scales,
+    int N, int D, int B, int rotate
+) {
+    __shared__ float s_buf[128];
+    const int lane = threadIdx.x;
+    const int g = blockIdx.x;
+    const int n = blockIdx.y;
+    const int G = D / B;
+    const size_t base = static_cast<size_t>(n) * D + g * B;
+
+    auto to_f = [](InT v) -> float {
+        if constexpr (sizeof(InT) == 2) return __half2float(v);
+        else return v;
+    };
+
+    if (rotate) {
+        if (lane < B) s_buf[lane] = to_f(X[base + lane]) * sign[g * B + lane];
+        if (B == 128) s_buf[lane + 64] = to_f(X[base + lane + 64]) * sign[g * B + lane + 64];
+        lds_fwht_64t(s_buf, B, lane);
+    } else {
+        if (lane < B) s_buf[lane] = to_f(X[base + lane]);
+        if (B == 128) s_buf[lane + 64] = to_f(X[base + lane + 64]);
+        __syncthreads();
+    }
+
+    float v0 = (lane < B) ? s_buf[lane] : 0.0f;
+    float v1 = (B == 128) ? s_buf[lane + 64] : 0.0f;
+    float amax = fmaxf(wave64_max(fmaxf(fabsf(v0), fabsf(v1))), 1e-8f);
+    float sc = 127.0f / amax;
+    if (lane == 0) X_scales[static_cast<size_t>(n) * G + g] = amax / 127.0f;
+    if (lane < B) X_q[base + lane] = static_cast<int8_t>(rintf(fmaxf(-127.0f, fminf(127.0f, v0 * sc))));
+    if (B == 128) X_q[base + lane + 64] = static_cast<int8_t>(rintf(fmaxf(-127.0f, fminf(127.0f, v1 * sc))));
+}
+
+template <typename OutT>
+__global__ void w8a8_gemv_n1_kernel(
+    const int8_t* __restrict__ X_q,
+    const float* __restrict__ X_scales,
+    const int8_t* __restrict__ W_q,
+    const float* __restrict__ W_scales,
+    const OutT* __restrict__ bias,
+    OutT* __restrict__ Y,
+    int O, int D, int B
+) {
+    const int tid = threadIdx.x;
+    const int wave_id = tid >> 6;
+    const int lane = tid & 63;
+    const int o = blockIdx.x * 4 + wave_id;
+    if (o >= O) return;
+
+    const int G = D / B;
+    const int8_t* w_row = W_q + static_cast<size_t>(o) * D;
+    const float*  ws_row = W_scales + static_cast<size_t>(o) * G;
+    float acc = 0.0f;
+
+    if (B == 128) {
+        const uint16_t* w16 = reinterpret_cast<const uint16_t*>(w_row);
+        const uint16_t* x16 = reinterpret_cast<const uint16_t*>(X_q);
+        for (int g = 0; g < G; ++g) {
+            const float sc = ws_row[g] * X_scales[g];
+            uint16_t wp = w16[g * 64 + lane];
+            uint16_t xp = x16[g * 64 + lane];
+            int w0 = static_cast<int>(static_cast<int8_t>(wp & 0xFFu));
+            int w1 = static_cast<int>(static_cast<int8_t>(wp >> 8));
+            int x0 = static_cast<int>(static_cast<int8_t>(xp & 0xFFu));
+            int x1 = static_cast<int>(static_cast<int8_t>(xp >> 8));
+            acc = fmaf(static_cast<float>(x0 * w0 + x1 * w1), sc, acc);
+        }
+    } else {
+        for (int g = 0; g < G; ++g) {
+            const float sc = ws_row[g] * X_scales[g];
+            int j0 = g * 64 + lane;
+            acc = fmaf(static_cast<float>(static_cast<int>(X_q[j0]) * static_cast<int>(w_row[j0])), sc, acc);
+        }
+    }
+
+    float total = wave64_sum_f(acc);
+    if (lane == 0) {
+        if (bias != nullptr) {
+            if constexpr (sizeof(OutT) == 2) total += __half2float(bias[o]);
+            else total += bias[o];
+        }
+        if constexpr (sizeof(OutT) == 2) Y[o] = __float2half(total);
+        else Y[o] = total;
+    }
+}
+
+// Batched fallback (N>1) for W8A8 / Same-Code Int: tile over 8 tokens using LDS
+template <typename OutT, bool IS_SIGNMAG, int K_DIV>
+__global__ void int8_linear_batched_kernel(
+    const int8_t* __restrict__ X_q,
+    const float* __restrict__ X_scales,
+    const uint8_t* __restrict__ W_raw,
+    const float* __restrict__ W_scales,
+    const OutT* __restrict__ bias,
+    OutT* __restrict__ Y,
+    int N, int O, int D, int B
+) {
+    __shared__ int8_t s_xq[8][128];
+    __shared__ float  s_xsc[8];
+
+    const int tid = threadIdx.x;
+    const int wave_id = tid >> 6;
+    const int lane = tid & 63;
+    const int o0 = blockIdx.x * 8 + wave_id * 2;
+    const int o1 = o0 + 1;
+    const bool has_o0 = (o0 < O);
+    const bool has_o1 = (o1 < O);
+    const int n0 = blockIdx.y * 8;
+    const int n_rem = min(8, N - n0);
+    const int G = D / B;
+    const float inv_div = IS_SIGNMAG ? (1.0f / static_cast<float>(K_DIV * K_DIV)) : 1.0f;
+
+    const uint8_t* w_row0 = has_o0 ? (W_raw + static_cast<size_t>(o0) * D) : nullptr;
+    const uint8_t* w_row1 = has_o1 ? (W_raw + static_cast<size_t>(o1) * D) : nullptr;
+    const float*   ws0    = has_o0 ? (W_scales + static_cast<size_t>(o0) * G) : nullptr;
+    const float*   ws1    = has_o1 ? (W_scales + static_cast<size_t>(o1) * G) : nullptr;
+
+    float acc0[8] = {0}, acc1[8] = {0};
+    auto decode_w = [](uint8_t c) -> int {
+        if constexpr (IS_SIGNMAG) return (c & 0x80) ? -static_cast<int>(c & 0x7F) : static_cast<int>(c & 0x7F);
+        else return static_cast<int>(static_cast<int8_t>(c));
+    };
+
+    for (int g = 0; g < G; ++g) {
+        if (tid < n_rem) s_xsc[tid] = X_scales[static_cast<size_t>(n0 + tid) * G + g];
+        if (tid < 128 && tid < B) {
+            for (int t = 0; t < n_rem; ++t)
+                s_xq[t][tid] = X_q[static_cast<size_t>(n0 + t) * D + g * B + tid];
+        }
+        __syncthreads();
+
+        if (B == 128) {
+            const int l0 = lane * 2, l1 = l0 + 1;
+            if (has_o0) {
+                uint16_t wp = reinterpret_cast<const uint16_t*>(w_row0)[g * 64 + lane];
+                int w0 = decode_w(wp & 0xFFu), w1 = decode_w(wp >> 8);
+                float s = ws0[g] * inv_div;
+                #pragma unroll
+                for (int t = 0; t < 8; ++t) if (t < n_rem)
+                    acc0[t] = fmaf(static_cast<float>(int(s_xq[t][l0]) * w0 + int(s_xq[t][l1]) * w1), s * s_xsc[t], acc0[t]);
+            }
+            if (has_o1) {
+                uint16_t wp = reinterpret_cast<const uint16_t*>(w_row1)[g * 64 + lane];
+                int w0 = decode_w(wp & 0xFFu), w1 = decode_w(wp >> 8);
+                float s = ws1[g] * inv_div;
+                #pragma unroll
+                for (int t = 0; t < 8; ++t) if (t < n_rem)
+                    acc1[t] = fmaf(static_cast<float>(int(s_xq[t][l0]) * w0 + int(s_xq[t][l1]) * w1), s * s_xsc[t], acc1[t]);
+            }
+        } else {
+            if (has_o0) {
+                int w0 = decode_w(w_row0[g * 64 + lane]);
+                float s = ws0[g] * inv_div;
+                #pragma unroll
+                for (int t = 0; t < 8; ++t) if (t < n_rem)
+                    acc0[t] = fmaf(static_cast<float>(int(s_xq[t][lane]) * w0), s * s_xsc[t], acc0[t]);
+            }
+            if (has_o1) {
+                int w0 = decode_w(w_row1[g * 64 + lane]);
+                float s = ws1[g] * inv_div;
+                #pragma unroll
+                for (int t = 0; t < 8; ++t) if (t < n_rem)
+                    acc1[t] = fmaf(static_cast<float>(int(s_xq[t][lane]) * w0), s * s_xsc[t], acc1[t]);
+            }
+        }
+        __syncthreads();
+    }
+
+    auto store = [&](int o, float* acc) {
+        float bval = 0.0f;
+        if (lane == 0 && bias != nullptr) {
+            if constexpr (sizeof(OutT) == 2) bval = __half2float(bias[o]);
+            else bval = bias[o];
+        }
+        #pragma unroll
+        for (int t = 0; t < 8; ++t) if (t < n_rem) {
+            float tot = wave64_sum_f(acc[t]);
+            if (lane == 0) {
+                tot += bval;
+                if constexpr (sizeof(OutT) == 2) Y[static_cast<size_t>(n0 + t) * O + o] = __float2half(tot);
+                else Y[static_cast<size_t>(n0 + t) * O + o] = tot;
+            }
+        }
+    };
+    if (has_o0) store(o0, acc0);
+    if (has_o1) store(o1, acc1);
+}
+
+// ---------------------------------------------------------------------------
 // C ABI entrypoints (called cleanly from Python via ctypes + torch data_ptr)
 // ---------------------------------------------------------------------------
 extern "C" {
+
+void hip_rank_int_linear(
+    const void* X, const float* sign, const float* t1_sorted,
+    const uint8_t* W_codes, const float* W_scales, const void* bias,
+    int8_t* x_rank_buf, float* x_scales_buf, void* Y,
+    int N, int O, int D, int B, int K, int rotate, int is_fp16, hipStream_t stream
+) {
+    dim3 enc_grid(D / B, N), enc_block(64);
+    dim3 gemv_grid((O + 3) / 4), gemm_grid((O + 7) / 8, (N + 7) / 8), gemm_block(256);
+    if (K == 32) {
+        if (is_fp16) {
+            hipLaunchKernelGGL((fwht_encode_rank_int_kernel<__half, 32>), enc_grid, enc_block, 0, stream,
+                               reinterpret_cast<const __half*>(X), sign, t1_sorted, x_rank_buf, x_scales_buf, N, D, B, rotate);
+            if (N == 1)
+                hipLaunchKernelGGL((rank_int_gemv_n1_kernel<__half, 32>), gemv_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), O, D, B);
+            else
+                hipLaunchKernelGGL((int8_linear_batched_kernel<__half, true, 32>), gemm_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), N, O, D, B);
+        } else {
+            hipLaunchKernelGGL((fwht_encode_rank_int_kernel<float, 32>), enc_grid, enc_block, 0, stream,
+                               reinterpret_cast<const float*>(X), sign, t1_sorted, x_rank_buf, x_scales_buf, N, D, B, rotate);
+            if (N == 1)
+                hipLaunchKernelGGL((rank_int_gemv_n1_kernel<float, 32>), gemv_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), O, D, B);
+            else
+                hipLaunchKernelGGL((int8_linear_batched_kernel<float, true, 32>), gemm_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), N, O, D, B);
+        }
+    } else if (K == 64) {
+        if (is_fp16) {
+            hipLaunchKernelGGL((fwht_encode_rank_int_kernel<__half, 64>), enc_grid, enc_block, 0, stream,
+                               reinterpret_cast<const __half*>(X), sign, t1_sorted, x_rank_buf, x_scales_buf, N, D, B, rotate);
+            if (N == 1)
+                hipLaunchKernelGGL((rank_int_gemv_n1_kernel<__half, 64>), gemv_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), O, D, B);
+            else
+                hipLaunchKernelGGL((int8_linear_batched_kernel<__half, true, 64>), gemm_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), N, O, D, B);
+        } else {
+            hipLaunchKernelGGL((fwht_encode_rank_int_kernel<float, 64>), enc_grid, enc_block, 0, stream,
+                               reinterpret_cast<const float*>(X), sign, t1_sorted, x_rank_buf, x_scales_buf, N, D, B, rotate);
+            if (N == 1)
+                hipLaunchKernelGGL((rank_int_gemv_n1_kernel<float, 64>), gemv_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), O, D, B);
+            else
+                hipLaunchKernelGGL((int8_linear_batched_kernel<float, true, 64>), gemm_grid, gemm_block, 0, stream,
+                                   x_rank_buf, x_scales_buf, W_codes, W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), N, O, D, B);
+        }
+    }
+}
+
+void hip_pack_w8(
+    const void* W, const float* sign, int8_t* W_q, float* W_scales,
+    int O, int D, int B, int rotate, int is_fp16, hipStream_t stream
+) {
+    dim3 grid(D / B, O), block(64);
+    if (is_fp16) hipLaunchKernelGGL((pack_w8_kernel<__half>), grid, block, 0, stream,
+                                    reinterpret_cast<const __half*>(W), sign, W_q, W_scales, O, D, B, rotate);
+    else         hipLaunchKernelGGL((pack_w8_kernel<float>),  grid, block, 0, stream,
+                                    reinterpret_cast<const float*>(W),  sign, W_q, W_scales, O, D, B, rotate);
+}
+
+void hip_w8a8_linear(
+    const void* X, const float* sign,
+    const int8_t* W_q, const float* W_scales, const void* bias,
+    int8_t* x_q_buf, float* x_scales_buf, void* Y,
+    int N, int O, int D, int B, int rotate, int is_fp16, hipStream_t stream
+) {
+    dim3 enc_grid(D / B, N), enc_block(64);
+    dim3 gemv_grid((O + 3) / 4), gemm_grid((O + 7) / 8, (N + 7) / 8), gemm_block(256);
+    if (is_fp16) {
+        hipLaunchKernelGGL((fwht_encode_a8_kernel<__half>), enc_grid, enc_block, 0, stream,
+                           reinterpret_cast<const __half*>(X), sign, x_q_buf, x_scales_buf, N, D, B, rotate);
+        if (N == 1)
+            hipLaunchKernelGGL((w8a8_gemv_n1_kernel<__half>), gemv_grid, gemm_block, 0, stream,
+                               x_q_buf, x_scales_buf, W_q, W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), O, D, B);
+        else
+            hipLaunchKernelGGL((int8_linear_batched_kernel<__half, false, 1>), gemm_grid, gemm_block, 0, stream,
+                               x_q_buf, x_scales_buf, reinterpret_cast<const uint8_t*>(W_q), W_scales, reinterpret_cast<const __half*>(bias), reinterpret_cast<__half*>(Y), N, O, D, B);
+    } else {
+        hipLaunchKernelGGL((fwht_encode_a8_kernel<float>), enc_grid, enc_block, 0, stream,
+                           reinterpret_cast<const float*>(X), sign, x_q_buf, x_scales_buf, N, D, B, rotate);
+        if (N == 1)
+            hipLaunchKernelGGL((w8a8_gemv_n1_kernel<float>), gemv_grid, gemm_block, 0, stream,
+                               x_q_buf, x_scales_buf, W_q, W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), O, D, B);
+        else
+            hipLaunchKernelGGL((int8_linear_batched_kernel<float, false, 1>), gemm_grid, gemm_block, 0, stream,
+                               x_q_buf, x_scales_buf, reinterpret_cast<const uint8_t*>(W_q), W_scales, reinterpret_cast<const float*>(bias), reinterpret_cast<float*>(Y), N, O, D, B);
+    }
+}
 
 void hip_pack_weights(
     const void* W, const float* sign, const float* t2_sorted,

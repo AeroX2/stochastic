@@ -1,0 +1,79 @@
+{
+  "SF-2D-64 g=128 (4.125b, w8)": {
+    "humaneval_164_pass1": 60.37,
+    "humaneval_passed": 99,
+    "humaneval_sec": 312.2,
+    "humaneval_tok_s": 38.1,
+    "gsm8k_150_acc": 74.67,
+    "gsm8k_correct": 112,
+    "gsm8k_sec": 518.3,
+    "gsm8k_tok_s": 74.8,
+    "total_sec": 864.2
+  },
+  "SF-2D-64 g=32  (4.500b, w8)": {
+    "humaneval_164_pass1": 65.24,
+    "humaneval_passed": 107,
+    "humaneval_sec": 322.2,
+    "humaneval_tok_s": 36.2,
+    "gsm8k_150_acc": 77.33,
+    "gsm8k_correct": 116,
+    "gsm8k_sec": 540.6,
+    "gsm8k_tok_s": 72.5,
+    "total_sec": 896.1
+  },
+  "SF-2D-64-M mixed (~4.55b, w8)": {
+    "humaneval_164_pass1": 59.15,
+    "humaneval_passed": 97,
+    "humaneval_sec": 333.7,
+    "humaneval_tok_s": 36.6,
+    "gsm8k_150_acc": 70.67,
+    "gsm8k_correct": 106,
+    "gsm8k_sec": 534.0,
+    "gsm8k_tok_s": 71.2,
+    "total_sec": 893.5
+  },
+  "Q4_0 unrot (4.500b, w8 lmh)": {
+    "humaneval_164_pass1": 56.1,
+    "humaneval_passed": 92,
+    "humaneval_sec": 316.3,
+    "humaneval_tok_s": 37.2,
+    "gsm8k_150_acc": 71.33,
+    "gsm8k_correct": 107,
+    "gsm8k_sec": 507.9,
+    "gsm8k_tok_s": 74.1,
+    "total_sec": 850.0
+  },
+  "H-W4A16-SYM g=128 (4.125b, w8)": {
+    "humaneval_164_pass1": 60.98,
+    "humaneval_passed": 100,
+    "humaneval_sec": 304.5,
+    "humaneval_tok_s": 34.6,
+    "gsm8k_150_acc": 78.0,
+    "gsm8k_correct": 117,
+    "gsm8k_sec": 496.5,
+    "gsm8k_tok_s": 72.8,
+    "total_sec": 826.2
+  },
+  "H-W4A16-ASYM g=128 (4.250b, w8)": {
+    "humaneval_164_pass1": 54.88,
+    "humaneval_passed": 90,
+    "humaneval_sec": 348.0,
+    "humaneval_tok_s": 32.7,
+    "gsm8k_150_acc": 72.67,
+    "gsm8k_correct": 109,
+    "gsm8k_sec": 575.7,
+    "gsm8k_tok_s": 67.5,
+    "total_sec": 944.3
+  },
+  "W8A16 Ref (8.125b, w8 lmh)": {
+    "humaneval_164_pass1": 64.02,
+    "humaneval_passed": 105,
+    "humaneval_sec": 509.0,
+    "humaneval_tok_s": 23.8,
+    "gsm8k_150_acc": 78.67,
+    "gsm8k_correct": 118,
+    "gsm8k_sec": 810.8,
+    "gsm8k_tok_s": 46.2,
+    "total_sec": 1345.7
+  }
+}

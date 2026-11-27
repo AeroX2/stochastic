@@ -1,0 +1,285 @@
+{
+  "gpu": "AMD Radeon VII",
+  "Qwen2.5-1.5B": {
+    "HIP-Graph FP16 (16.0b)": {
+      "kind": "fp16",
+      "lm_head_mode": "fp16",
+      "tg128_tok_s": 140.34,
+      "tg128_ms_per_tok": 7.125,
+      "tg128_all_reps": [
+        140.4,
+        140.27,
+        140.4,
+        140.3,
+        140.34
+      ],
+      "ctx512_tg128_tok_s": 100.38,
+      "decode_bytes_gb": 3.087,
+      "total_weight_gb": 3.554,
+      "peak_vram_gb": 3.589,
+      "eff_hbm_gbs": 433.3,
+      "pack_sec": 0.8,
+      "sample_text": " \n1. Why does the Hadamard-rotated basis provide a better representation of the signal"
+    },
+    "HIP-Graph Q4_0 (4.50b, w8 lmh)": {
+      "kind": "q4_0",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 330.69,
+      "tg128_ms_per_tok": 3.024,
+      "tg128_all_reps": [
+        330.69,
+        330.78,
+        330.73,
+        330.64,
+        330.57
+      ],
+      "ctx512_tg128_tok_s": 174.07,
+      "decode_bytes_gb": 0.974,
+      "total_weight_gb": 1.441,
+      "peak_vram_gb": 1.49,
+      "eff_hbm_gbs": 322.2,
+      "pack_sec": 0.9,
+      "sample_text": " $\\sum_{i=1}^{N} \\left| \\sum_{j=1}"
+    },
+    "HIP-Graph H-W4A16-SYM (4.125b, w8 lmh)": {
+      "kind": "w4sym_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 318.31,
+      "tg128_ms_per_tok": 3.142,
+      "tg128_all_reps": [
+        318.39,
+        318.37,
+        318.31,
+        318.13,
+        317.91
+      ],
+      "ctx512_tg128_tok_s": 170.02,
+      "decode_bytes_gb": 0.913,
+      "total_weight_gb": 1.38,
+      "peak_vram_gb": 1.428,
+      "eff_hbm_gbs": 290.6,
+      "pack_sec": 1.1,
+      "sample_text": " A Hadamard-rotated basis is a set of basis vectors that are rotated by a certain"
+    },
+    "HIP-Graph H-W4A16-ASYM (4.250b, w8 lmh)": {
+      "kind": "w4asym_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 302.25,
+      "tg128_ms_per_tok": 3.309,
+      "tg128_all_reps": [
+        302.34,
+        302.25,
+        302.22,
+        302.31,
+        302.23
+      ],
+      "ctx512_tg128_tok_s": 166.65,
+      "decode_bytes_gb": 0.933,
+      "total_weight_gb": 1.4,
+      "peak_vram_gb": 1.448,
+      "eff_hbm_gbs": 282.1,
+      "pack_sec": 1.1,
+      "sample_text": " The Hadamard-rotated basis is a set of vectors that are orthogonal to each other and"
+    },
+    "HIP-Graph SF-2D-64 g=128 (4.125b, fp16)": {
+      "kind": "sf2d_g128",
+      "lm_head_mode": "fp16",
+      "tg128_tok_s": 295.26,
+      "tg128_ms_per_tok": 3.387,
+      "tg128_all_reps": [
+        295.02,
+        295.45,
+        295.26,
+        295.14,
+        295.37
+      ],
+      "ctx512_tg128_tok_s": 163.07,
+      "decode_bytes_gb": 1.143,
+      "total_weight_gb": 1.609,
+      "peak_vram_gb": 1.688,
+      "eff_hbm_gbs": 337.4,
+      "pack_sec": 5.3,
+      "sample_text": " The Hadamard-rotated basis is a rotation of the standard basis vectors in the complex plane"
+    },
+    "HIP-Graph SF-2D-64 g=128 (4.125b, w8)": {
+      "kind": "sf2d_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 319.25,
+      "tg128_ms_per_tok": 3.132,
+      "tg128_all_reps": [
+        319.25,
+        319.0,
+        319.34,
+        319.37,
+        319.22
+      ],
+      "ctx512_tg128_tok_s": 170.71,
+      "decode_bytes_gb": 0.913,
+      "total_weight_gb": 1.38,
+      "peak_vram_gb": 1.46,
+      "eff_hbm_gbs": 291.4,
+      "pack_sec": 4.7,
+      "sample_text": " The Hadamard-rotated basis is a rotation of the standard basis vectors in the complex plane"
+    },
+    "HIP-Graph SF-2D-64 g=32  (4.500b, w8)": {
+      "kind": "sf2d_g32",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 316.57,
+      "tg128_ms_per_tok": 3.159,
+      "tg128_all_reps": [
+        316.6,
+        316.96,
+        316.53,
+        316.57,
+        316.53
+      ],
+      "ctx512_tg128_tok_s": 170.03,
+      "decode_bytes_gb": 0.974,
+      "total_weight_gb": 1.441,
+      "peak_vram_gb": 1.523,
+      "eff_hbm_gbs": 308.4,
+      "pack_sec": 4.8,
+      "sample_text": " $n$-bit quantization of a $2^n$-dimensional vector space is equivalent"
+    }
+  },
+  "Qwen2.5-7B-Instruct": {
+    "HIP-Graph Q4_0 (4.50b, w8 lmh)": {
+      "kind": "q4_0",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 120.65,
+      "tg128_ms_per_tok": 8.288,
+      "tg128_all_reps": [
+        120.72,
+        120.73,
+        120.65,
+        120.65,
+        120.6
+      ],
+      "ctx512_tg128_tok_s": 90.85,
+      "decode_bytes_gb": 4.225,
+      "total_weight_gb": 5.315,
+      "peak_vram_gb": 5.408,
+      "eff_hbm_gbs": 509.7,
+      "pack_sec": 88.1,
+      "sample_text": " Why is vector quantization in a Hadamard-rotated basis better than scalar quantization?"
+    },
+    "HIP-Graph H-W4A16-SYM (4.125b, w8 lmh)": {
+      "kind": "w4sym_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 119.19,
+      "tg128_ms_per_tok": 8.39,
+      "tg128_all_reps": [
+        116.86,
+        119.32,
+        119.13,
+        119.2,
+        119.19
+      ],
+      "ctx512_tg128_tok_s": 90.39,
+      "decode_bytes_gb": 3.919,
+      "total_weight_gb": 5.009,
+      "peak_vram_gb": 5.117,
+      "eff_hbm_gbs": 467.1,
+      "pack_sec": 60.4,
+      "sample_text": " A simple example\n\nI was reading the paper \"Quantization Noise Entropy and the Hadamard"
+    },
+    "HIP-Graph H-W4A16-ASYM (4.250b, w8 lmh)": {
+      "kind": "w4asym_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 105.82,
+      "tg128_ms_per_tok": 9.45,
+      "tg128_all_reps": [
+        89.24,
+        105.91,
+        105.82,
+        105.84,
+        105.76
+      ],
+      "ctx512_tg128_tok_s": 82.77,
+      "decode_bytes_gb": 4.021,
+      "total_weight_gb": 5.111,
+      "peak_vram_gb": 5.227,
+      "eff_hbm_gbs": 425.5,
+      "pack_sec": 15.0,
+      "sample_text": " A simple example\n\nIn this post, I will explain why vector quantization in a Hadamard"
+    },
+    "HIP-Graph SF-2D-64 g=128 (4.125b, fp16)": {
+      "kind": "sf2d_g128",
+      "lm_head_mode": "fp16",
+      "tg128_tok_s": 113.45,
+      "tg128_ms_per_tok": 8.814,
+      "tg128_all_reps": [
+        113.55,
+        113.43,
+        113.58,
+        113.45,
+        113.37
+      ],
+      "ctx512_tg128_tok_s": 86.54,
+      "decode_bytes_gb": 4.455,
+      "total_weight_gb": 5.545,
+      "peak_vram_gb": 5.669,
+      "eff_hbm_gbs": 505.5,
+      "pack_sec": 28.4,
+      "sample_text": " A simple example\n\nIn this post, I will explain why vector quantization in a Hadamard"
+    },
+    "HIP-Graph SF-2D-64 g=128 (4.125b, w8)": {
+      "kind": "sf2d_g128",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 120.8,
+      "tg128_ms_per_tok": 8.278,
+      "tg128_all_reps": [
+        120.79,
+        120.82,
+        120.8,
+        120.81,
+        120.79
+      ],
+      "ctx512_tg128_tok_s": 91.19,
+      "decode_bytes_gb": 3.919,
+      "total_weight_gb": 5.009,
+      "peak_vram_gb": 5.127,
+      "eff_hbm_gbs": 473.4,
+      "pack_sec": 35.5,
+      "sample_text": " A simple example\n\nIn this post, I will explain why vector quantization in a Hadamard"
+    },
+    "HIP-Graph SF-2D-64 g=32  (4.500b, w8)": {
+      "kind": "sf2d_g32",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 118.22,
+      "tg128_ms_per_tok": 8.459,
+      "tg128_all_reps": [
+        118.21,
+        118.18,
+        118.22,
+        118.24,
+        118.23
+      ],
+      "ctx512_tg128_tok_s": 89.17,
+      "decode_bytes_gb": 4.225,
+      "total_weight_gb": 5.315,
+      "peak_vram_gb": 5.422,
+      "eff_hbm_gbs": 499.5,
+      "pack_sec": 32.9,
+      "sample_text": " a) in terms of the distortion measure, and b) in terms of the number of bits required"
+    },
+    "HIP-Graph SF-2D-64-M mixed (~4.55b, w8)": {
+      "kind": "sf2d_g128_mixed_m",
+      "lm_head_mode": "w8a16",
+      "tg128_tok_s": 115.43,
+      "tg128_ms_per_tok": 8.663,
+      "tg128_all_reps": [
+        115.51,
+        115.47,
+        115.43,
+        115.43,
+        115.39
+      ],
+      "ctx512_tg128_tok_s": 87.96,
+      "decode_bytes_gb": 4.19,
+      "total_weight_gb": 5.28,
+      "peak_vram_gb": 5.396,
+      "eff_hbm_gbs": 483.7
+    }
+  }
+}
