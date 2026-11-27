@@ -209,6 +209,8 @@ We tested **9 models spanning 200× in parameter count** (`GPT-2 124M` through `
 
 Perplexity alone can hide generation breakdowns (like syntax errors in code or arithmetic drift in long chains of thought). We therefore tested full autoregressive generation and hard multi-choice reasoning across three benchmark tiers:
 
+![Hard Generative Benchmarks and LiveBench](figures/fig8_hard_benchmarks_livebench.png)
+
 ### A. Hard Generative & Reasoning Benchmarks on `Qwen2.5-3B`
 All 252 linear layers (`36 × 7`) converted to 1-byte `HipSobolLinear` on Radeon VII ([eval_hard_benchmarks.py](file:///home/james/stochastic/experiments/sc_snn/eval_hard_benchmarks.py), [hard_benchmarks_qwen3b.json](file:///home/james/stochastic/experiments/sc_snn/results/hard_benchmarks_qwen3b.json)):
 
@@ -264,6 +266,8 @@ We wrote **two bit-exact native kernels** (verified `max_diff ≤ 8e-7` in FP32 
 
 ### A. Real Full-Model 36-Layer End-to-End Decode (`Qwen2.5-3B` on AMD Radeon VII)
 Measured with full HuggingFace KV-cache generation ([bench_e2e_decode.py](file:///home/james/stochastic/experiments/sc_snn/bench_e2e_decode.py), [e2e_decode_qwen3b.json](file:///home/james/stochastic/experiments/sc_snn/results/e2e_decode_qwen3b.json)):
+
+![Native HIP Layer Speedups and End-to-End Decode Throughput](figures/fig9_hip_gpu_e2e.png)
 
 | Full 36-Layer `Qwen2.5-3B` Mode | Decode Throughput | Latency / Token | Speedup vs FP32 | Speedup vs FP16 | Peak VRAM | Greedy Output Match? |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

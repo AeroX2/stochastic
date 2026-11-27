@@ -170,6 +170,8 @@ Instead, we store $W_{\text{down}}$ **column-major** (`[D_inter, D_hidden]`, so 
 ### A. Single-Layer `down_proj` Speedups on Real CPU & GPU
 From [cpu_kernel_bench_4t.txt](file:///home/james/stochastic/experiments/sc_snn/results/cpu_kernel_bench_4t.txt) and [gpu_sparse_bench.json](file:///home/james/stochastic/experiments/sc_snn/results/gpu_sparse_bench.json):
 
+![Real CPU and GPU Column-Skipping Sparse Decode Kernels](figures/fig6_real_kernels.png)
+
 | Sparsity | CPU AVX-512 `1.5B` Sparse-FP32 | CPU AVX-512 `1.5B` Sparse-INT4 | GPU Radeon VII `1.5B` Full Dynamic (incl. `topk`) | GPU Radeon VII `1.5B` Gather+MM | GPU Radeon VII `Llama-8B` Full Dynamic |
 | :---: | :---: | :---: | :---: | :---: | :---: |
 | `50%` | `1.38×` | `4.97×` | `2.25×` | `3.12×` | `0.69×` |
