@@ -1,0 +1,206 @@
+{
+  "HBM2 (Alveo U280, 460 GB/s peak)": {
+    "gate/up (O=17408, D=5120, 40% act)": {
+      "naive_la1": {
+        "n_cols": 2048,
+        "burst_bytes": 160,
+        "burst_ns": 11.13,
+        "total_us": 23.75,
+        "bus_efficiency_pct": 96.0,
+        "achieved_pc_gbs": 13.79,
+        "achieved_32ch_gbs": 441.4
+      },
+      "lookahead16": {
+        "n_cols": 2048,
+        "burst_bytes": 160,
+        "burst_ns": 11.13,
+        "total_us": 23.61,
+        "bus_efficiency_pct": 96.6,
+        "achieved_pc_gbs": 13.88,
+        "achieved_32ch_gbs": 444.2
+      }
+    },
+    "down    (O=5120, D=17408, 22% act)": {
+      "naive_la1": {
+        "n_cols": 3830,
+        "burst_bytes": 64,
+        "burst_ns": 4.45,
+        "total_us": 37.61,
+        "bus_efficiency_pct": 45.3,
+        "achieved_pc_gbs": 6.52,
+        "achieved_32ch_gbs": 208.6
+      },
+      "lookahead16": {
+        "n_cols": 3830,
+        "burst_bytes": 64,
+        "burst_ns": 4.45,
+        "total_us": 17.78,
+        "bus_efficiency_pct": 95.9,
+        "achieved_pc_gbs": 13.78,
+        "achieved_32ch_gbs": 441.1
+      }
+    },
+    "qkv_dn  (O=10240, D=5120, 55% act)": {
+      "naive_la1": {
+        "n_cols": 2816,
+        "burst_bytes": 96,
+        "burst_ns": 6.68,
+        "total_us": 19.65,
+        "bus_efficiency_pct": 95.7,
+        "achieved_pc_gbs": 13.76,
+        "achieved_32ch_gbs": 440.2
+      },
+      "lookahead16": {
+        "n_cols": 2816,
+        "burst_bytes": 96,
+        "burst_ns": 6.68,
+        "total_us": 19.48,
+        "bus_efficiency_pct": 96.5,
+        "achieved_pc_gbs": 13.88,
+        "achieved_32ch_gbs": 444.1
+      }
+    },
+    "out_dn  (O=5120, D=5120, 50% act)": {
+      "naive_la1": {
+        "n_cols": 2560,
+        "burst_bytes": 64,
+        "burst_ns": 4.45,
+        "total_us": 16.87,
+        "bus_efficiency_pct": 67.5,
+        "achieved_pc_gbs": 9.71,
+        "achieved_32ch_gbs": 310.7
+      },
+      "lookahead16": {
+        "n_cols": 2560,
+        "burst_bytes": 64,
+        "burst_ns": 4.45,
+        "total_us": 11.81,
+        "bus_efficiency_pct": 96.5,
+        "achieved_pc_gbs": 13.87,
+        "achieved_32ch_gbs": 443.8
+      }
+    },
+    "lm_head (O=248320, D=5120, 50% act)": {
+      "naive_la1": {
+        "n_cols": 2560,
+        "burst_bytes": 2208,
+        "burst_ns": 153.59,
+        "total_us": 406.98,
+        "bus_efficiency_pct": 96.6,
+        "achieved_pc_gbs": 13.89,
+        "achieved_32ch_gbs": 444.4
+      },
+      "lookahead16": {
+        "n_cols": 2560,
+        "burst_bytes": 2208,
+        "burst_ns": 153.59,
+        "total_us": 406.98,
+        "bus_efficiency_pct": 96.6,
+        "achieved_pc_gbs": 13.89,
+        "achieved_32ch_gbs": 444.4
+      }
+    }
+  },
+  "HBM2e (Alveo V80, 819 GB/s peak)": {
+    "gate/up (O=17408, D=5120, 40% act)": {
+      "naive_la1": {
+        "n_cols": 2048,
+        "burst_bytes": 160,
+        "burst_ns": 6.25,
+        "total_us": 15.46,
+        "bus_efficiency_pct": 82.8,
+        "achieved_pc_gbs": 21.2,
+        "achieved_32ch_gbs": 678.4
+      },
+      "lookahead16": {
+        "n_cols": 2048,
+        "burst_bytes": 160,
+        "burst_ns": 6.25,
+        "total_us": 13.31,
+        "bus_efficiency_pct": 96.1,
+        "achieved_pc_gbs": 24.61,
+        "achieved_32ch_gbs": 787.6
+      }
+    },
+    "down    (O=5120, D=17408, 22% act)": {
+      "naive_la1": {
+        "n_cols": 3830,
+        "burst_bytes": 64,
+        "burst_ns": 2.5,
+        "total_us": 36.85,
+        "bus_efficiency_pct": 26.0,
+        "achieved_pc_gbs": 6.65,
+        "achieved_32ch_gbs": 212.9
+      },
+      "lookahead16": {
+        "n_cols": 3830,
+        "burst_bytes": 64,
+        "burst_ns": 2.5,
+        "total_us": 16.6,
+        "bus_efficiency_pct": 57.7,
+        "achieved_pc_gbs": 14.76,
+        "achieved_32ch_gbs": 472.5
+      }
+    },
+    "qkv_dn  (O=10240, D=5120, 55% act)": {
+      "naive_la1": {
+        "n_cols": 2816,
+        "burst_bytes": 96,
+        "burst_ns": 3.75,
+        "total_us": 17.42,
+        "bus_efficiency_pct": 60.6,
+        "achieved_pc_gbs": 15.52,
+        "achieved_32ch_gbs": 496.6
+      },
+      "lookahead16": {
+        "n_cols": 2816,
+        "burst_bytes": 96,
+        "burst_ns": 3.75,
+        "total_us": 11.81,
+        "bus_efficiency_pct": 89.4,
+        "achieved_pc_gbs": 22.9,
+        "achieved_32ch_gbs": 732.7
+      }
+    },
+    "out_dn  (O=5120, D=5120, 50% act)": {
+      "naive_la1": {
+        "n_cols": 2560,
+        "burst_bytes": 64,
+        "burst_ns": 2.5,
+        "total_us": 16.75,
+        "bus_efficiency_pct": 38.2,
+        "achieved_pc_gbs": 9.78,
+        "achieved_32ch_gbs": 313.1
+      },
+      "lookahead16": {
+        "n_cols": 2560,
+        "burst_bytes": 64,
+        "burst_ns": 2.5,
+        "total_us": 10.7,
+        "bus_efficiency_pct": 59.8,
+        "achieved_pc_gbs": 15.31,
+        "achieved_32ch_gbs": 489.8
+      }
+    },
+    "lm_head (O=248320, D=5120, 50% act)": {
+      "naive_la1": {
+        "n_cols": 2560,
+        "burst_bytes": 2208,
+        "burst_ns": 86.25,
+        "total_us": 228.54,
+        "bus_efficiency_pct": 96.6,
+        "achieved_pc_gbs": 24.73,
+        "achieved_32ch_gbs": 791.4
+      },
+      "lookahead16": {
+        "n_cols": 2560,
+        "burst_bytes": 2208,
+        "burst_ns": 86.25,
+        "total_us": 228.54,
+        "bus_efficiency_pct": 96.6,
+        "achieved_pc_gbs": 24.73,
+        "achieved_32ch_gbs": 791.4
+      }
+    }
+  }
+}

@@ -1,0 +1,105 @@
+{
+  "synthesis": {
+    "hbm_zquad_vlc_decoder": {
+      "top": "hbm_zquad_vlc_decoder",
+      "luts": 1269,
+      "luts_logic": 1269,
+      "luts_ram": 0,
+      "ffs": 162,
+      "dsps": 0,
+      "sec": 13.16,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 16,
+        "FDRE": 162,
+        "INV": 23,
+        "LUT2": 66,
+        "LUT3": 537,
+        "LUT4": 104,
+        "LUT5": 396,
+        "LUT6": 166,
+        "vlc_token_dec": 4
+      }
+    },
+    "event_spike_pe_4lane_dsp": {
+      "top": "event_spike_pe_4lane",
+      "luts": 452,
+      "luts_logic": 196,
+      "luts_ram": 256,
+      "ffs": 148,
+      "dsps": 4,
+      "sec": 7.45,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 24,
+        "DSP48E2": 4,
+        "FDRE": 148,
+        "LUT2": 196,
+        "RAM64M8": 32
+      }
+    },
+    "event_spike_pe_4lane_lut": {
+      "top": "event_spike_pe_4lane",
+      "luts": 658,
+      "luts_logic": 402,
+      "luts_ram": 256,
+      "ffs": 148,
+      "dsps": 0,
+      "sec": 9.12,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 36,
+        "FDRE": 148,
+        "LUT2": 249,
+        "LUT3": 4,
+        "LUT4": 57,
+        "LUT5": 47,
+        "LUT6": 45,
+        "RAM64M8": 32
+      }
+    },
+    "deltanet_uram_engine": {
+      "top": "deltanet_uram_engine",
+      "luts": 525,
+      "luts_logic": 525,
+      "luts_ram": 0,
+      "ffs": 576,
+      "dsps": 24,
+      "sec": 7.74,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 79,
+        "DSP48E2": 24,
+        "FDRE": 576,
+        "LUT2": 305,
+        "LUT3": 76,
+        "LUT4": 30,
+        "LUT5": 51,
+        "LUT6": 63
+      }
+    }
+  },
+  "verilog_sim": {
+    "errors": 0,
+    "max_abs_diff": 0,
+    "total_weights_tested": 4096,
+    "zero_frac": 0.6558,
+    "encoded_bpw": 2.1721,
+    "active_dec_cycles": 656,
+    "total_cycles_incl_refill": 683,
+    "weights_per_cycle_active": 6.24,
+    "weights_per_cycle_sustained": 6.0,
+    "chip_32ch_250mhz_Gweights_per_s": 48.0
+  },
+  "chip_budget": {
+    "total_engine_luts": 97936,
+    "total_engine_dsps": 704,
+    "alveo_u50_lut_util_pct": 13.6,
+    "alveo_u280_lut_util_pct": 8.7,
+    "alveo_v80_lut_util_pct": 4.2,
+    "alveo_u280_dsp_util_pct": 7.8,
+    "alveo_v80_dsp_util_pct": 6.5,
+    "deltanet_48L_uram_mb_fp16": 48.0,
+    "deltanet_48L_uram_mb_fp8_int8": 24.0
+  }
+}

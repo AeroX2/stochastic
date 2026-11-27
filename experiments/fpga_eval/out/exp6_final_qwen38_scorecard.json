@@ -1,0 +1,2358 @@
+{
+  "exp5c_verified_ppl": [
+    {
+      "label": "Dense BF16",
+      "ppl": 12.8751,
+      "ppl_ratio": 1.0,
+      "stored_bpw": 16.0,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 16.0
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + 0% sp",
+      "ppl": 13.6909,
+      "ppl_ratio": 1.0634,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 4.125,
+      "bw_reduction_vs_q4_4p25": 1.03,
+      "quant_sec": 153.8,
+      "eval_sec": 74.9
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + Sp-Cons (~39%)",
+      "ppl": 14.6005,
+      "ppl_ratio": 1.134,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.3938,
+      "eff_read_bpw": 2.5006,
+      "bw_reduction_vs_q4_4p25": 1.7,
+      "quant_sec": 153.8,
+      "eval_sec": 78.3
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + Sp-Safe (~44%)",
+      "ppl": 15.3816,
+      "ppl_ratio": 1.1947,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.4454,
+      "eff_read_bpw": 2.2877,
+      "bw_reduction_vs_q4_4p25": 1.86,
+      "quant_sec": 153.8,
+      "eval_sec": 78.3
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + 0% sp",
+      "ppl": 15.8301,
+      "ppl_ratio": 1.2295,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.2426,
+      "bw_reduction_vs_q4_4p25": 1.31,
+      "quant_sec": 242.3,
+      "eval_sec": 74.4
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + Sp-Cons (~39%)",
+      "ppl": 17.1192,
+      "ppl_ratio": 1.3296,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.3971,
+      "eff_read_bpw": 1.955,
+      "bw_reduction_vs_q4_4p25": 2.17,
+      "quant_sec": 242.3,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + Sp-Safe (~44%)",
+      "ppl": 18.0762,
+      "ppl_ratio": 1.404,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.4488,
+      "eff_read_bpw": 1.7873,
+      "bw_reduction_vs_q4_4p25": 2.38,
+      "quant_sec": 242.3,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + 0% sp",
+      "ppl": 16.2179,
+      "ppl_ratio": 1.2596,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.125,
+      "bw_reduction_vs_q4_4p25": 1.36,
+      "quant_sec": 254.1,
+      "eval_sec": 74.4
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + Sp-Cons (~39%)",
+      "ppl": 17.8197,
+      "ppl_ratio": 1.384,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.3967,
+      "eff_read_bpw": 1.8853,
+      "bw_reduction_vs_q4_4p25": 2.25,
+      "quant_sec": 254.1,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + Sp-Safe (~44%)",
+      "ppl": 18.6335,
+      "ppl_ratio": 1.4473,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.4482,
+      "eff_read_bpw": 1.7244,
+      "bw_reduction_vs_q4_4p25": 2.46,
+      "quant_sec": 254.1,
+      "eval_sec": 78.4
+    }
+  ],
+  "exp5b_rtl_budget": {
+    "u280_luts": 61168,
+    "u280_lut_pct": 5.4,
+    "u280_dsps": 4288,
+    "u280_dsp_pct": 47.5,
+    "u280_brams": 960,
+    "u280_bram_pct": 23.8,
+    "v80_luts": 93000,
+    "v80_lut_pct": 4.0,
+    "v80_dsps": 6720,
+    "v80_dsp_pct": 61.9,
+    "v80_brams": 1472,
+    "v80_bram_pct": 19.7
+  },
+  "models": {
+    "Qwen2.5-7B": {
+      "ctx128": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 8.65,
+              "tok_s": 115.6,
+              "tok_per_watt": 0.392
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 7.27,
+              "tok_s": 137.6,
+              "tok_per_watt": 0.466
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.9,
+              "tok_s": 169.6,
+              "tok_per_watt": 0.484
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 4.95,
+              "tok_s": 202.1,
+              "tok_per_watt": 0.577
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.21,
+              "tok_s": 192.0,
+              "tok_per_watt": 0.427
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 4.36,
+              "tok_s": 229.2,
+              "tok_per_watt": 0.509
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 3.12,
+              "tok_s": 320.2,
+              "tok_per_watt": 0.557
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.63,
+              "tok_s": 380.6,
+              "tok_per_watt": 0.662
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 1.8,
+              "tok_s": 554.5,
+              "tok_per_watt": 0.792
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 5.29,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 1.53,
+              "tok_s": 655.2,
+              "tok_per_watt": 0.936
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.39,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.344,
+              "linear_ms": 6.125,
+              "row_jump_ms": 0.224,
+              "lm_head_ms": 0.542,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.011,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 6.943,
+              "tok_s": 144.0,
+              "tok_per_watt": 0.64,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.71,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.802,
+              "linear_ms": 4.658,
+              "row_jump_ms": 0.208,
+              "lm_head_ms": 0.503,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.011,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 5.437,
+              "tok_s": 183.9,
+              "tok_per_watt": 0.817,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.54,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.517,
+              "linear_ms": 4.003,
+              "row_jump_ms": 0.192,
+              "lm_head_ms": 0.356,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.011,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 4.635,
+              "tok_s": 215.7,
+              "tok_per_watt": 0.959,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 3.54,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.505,
+              "linear_ms": 6.549,
+              "row_jump_ms": 0.259,
+              "lm_head_ms": 0.593,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.011,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 7.922,
+              "tok_s": 340.8,
+              "tok_per_watt": 1.655
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.58,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.434,
+              "linear_ms": 3.299,
+              "row_jump_ms": 0.226,
+              "lm_head_ms": 0.274,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.005,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 3.879,
+              "tok_s": 257.8,
+              "tok_per_watt": 0.573,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.17,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.974,
+              "linear_ms": 2.674,
+              "row_jump_ms": 0.213,
+              "lm_head_ms": 0.255,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.005,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 3.234,
+              "tok_s": 309.2,
+              "tok_per_watt": 0.687,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.11,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.747,
+              "linear_ms": 2.422,
+              "row_jump_ms": 0.199,
+              "lm_head_ms": 0.181,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.005,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 2.908,
+              "tok_s": 343.9,
+              "tok_per_watt": 0.764,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.11,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.846,
+              "linear_ms": 3.886,
+              "row_jump_ms": 0.27,
+              "lm_head_ms": 0.302,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.005,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 4.996,
+              "tok_s": 540.4,
+              "tok_per_watt": 1.387
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.39,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.344,
+              "linear_ms": 3.556,
+              "row_jump_ms": 0.336,
+              "lm_head_ms": 0.295,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 4.123,
+              "tok_s": 242.5,
+              "tok_per_watt": 0.808,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.71,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.802,
+              "linear_ms": 2.793,
+              "row_jump_ms": 0.365,
+              "lm_head_ms": 0.274,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 3.339,
+              "tok_s": 299.5,
+              "tok_per_watt": 0.998,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.54,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.517,
+              "linear_ms": 2.459,
+              "row_jump_ms": 0.38,
+              "lm_head_ms": 0.194,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 2.925,
+              "tok_s": 341.9,
+              "tok_per_watt": 1.14,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 3.54,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.505,
+              "linear_ms": 3.962,
+              "row_jump_ms": 0.53,
+              "lm_head_ms": 0.324,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 5.061,
+              "tok_s": 533.5,
+              "tok_per_watt": 2.05
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.58,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.434,
+              "linear_ms": 2.358,
+              "row_jump_ms": 0.676,
+              "lm_head_ms": 0.15,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 2.805,
+              "tok_s": 356.5,
+              "tok_per_watt": 0.594,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.17,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.974,
+              "linear_ms": 1.982,
+              "row_jump_ms": 0.631,
+              "lm_head_ms": 0.139,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 2.418,
+              "tok_s": 413.6,
+              "tok_per_watt": 0.689,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.11,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.747,
+              "linear_ms": 1.8,
+              "row_jump_ms": 0.58,
+              "lm_head_ms": 0.099,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 2.196,
+              "tok_s": 455.4,
+              "tok_per_watt": 0.759,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.11,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.846,
+              "linear_ms": 2.828,
+              "row_jump_ms": 0.842,
+              "lm_head_ms": 0.164,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 3.793,
+              "tok_s": 711.8,
+              "tok_per_watt": 1.442
+            }
+          }
+        }
+      },
+      "ctx32k": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 12.4,
+              "tok_s": 80.7,
+              "tok_per_watt": 0.273
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 11.01,
+              "tok_s": 90.8,
+              "tok_per_watt": 0.308
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 8.46,
+              "tok_s": 118.2,
+              "tok_per_watt": 0.338
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 7.51,
+              "tok_s": 133.1,
+              "tok_per_watt": 0.38
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 7.49,
+              "tok_s": 133.5,
+              "tok_per_watt": 0.297
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 6.65,
+              "tok_s": 150.5,
+              "tok_per_watt": 0.334
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 4.46,
+              "tok_s": 224.2,
+              "tok_per_watt": 0.39
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 3.96,
+              "tok_s": 252.2,
+              "tok_per_watt": 0.439
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.55,
+              "tok_s": 391.8,
+              "tok_per_watt": 0.56
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.94,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.27,
+              "tok_s": 439.6,
+              "tok_per_watt": 0.628
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.21,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.28,
+              "linear_ms": 6.125,
+              "row_jump_ms": 0.224,
+              "lm_head_ms": 0.542,
+              "deltanet_ms": 0.0,
+              "kv_ms": 2.701,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 9.633,
+              "tok_s": 103.8,
+              "tok_per_watt": 0.461,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.53,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.738,
+              "linear_ms": 4.658,
+              "row_jump_ms": 0.208,
+              "lm_head_ms": 0.503,
+              "deltanet_ms": 0.0,
+              "kv_ms": 2.701,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 8.128,
+              "tok_s": 123.0,
+              "tok_per_watt": 0.547,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.36,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.453,
+              "linear_ms": 4.003,
+              "row_jump_ms": 0.192,
+              "lm_head_ms": 0.356,
+              "deltanet_ms": 0.0,
+              "kv_ms": 2.701,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 7.325,
+              "tok_s": 136.5,
+              "tok_per_watt": 0.607,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.36,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.441,
+              "linear_ms": 6.549,
+              "row_jump_ms": 0.259,
+              "lm_head_ms": 0.593,
+              "deltanet_ms": 0.0,
+              "kv_ms": 2.701,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 10.613,
+              "tok_s": 254.4,
+              "tok_per_watt": 1.207
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.41,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.37,
+              "linear_ms": 3.299,
+              "row_jump_ms": 0.226,
+              "lm_head_ms": 0.274,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.351,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 5.224,
+              "tok_s": 191.4,
+              "tok_per_watt": 0.425,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.99,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.91,
+              "linear_ms": 2.674,
+              "row_jump_ms": 0.213,
+              "lm_head_ms": 0.255,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.351,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 4.579,
+              "tok_s": 218.4,
+              "tok_per_watt": 0.485,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.93,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.683,
+              "linear_ms": 2.422,
+              "row_jump_ms": 0.199,
+              "lm_head_ms": 0.181,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.351,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 4.253,
+              "tok_s": 235.1,
+              "tok_per_watt": 0.522,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.93,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.782,
+              "linear_ms": 3.886,
+              "row_jump_ms": 0.27,
+              "lm_head_ms": 0.302,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.351,
+              "nonlin_sync_ms": 0.132,
+              "total_ms": 6.342,
+              "tok_s": 425.7,
+              "tok_per_watt": 1.058
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.21,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.28,
+              "linear_ms": 3.556,
+              "row_jump_ms": 0.336,
+              "lm_head_ms": 0.295,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.473,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 5.591,
+              "tok_s": 178.9,
+              "tok_per_watt": 0.596,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.53,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.738,
+              "linear_ms": 2.793,
+              "row_jump_ms": 0.365,
+              "lm_head_ms": 0.274,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.473,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 4.807,
+              "tok_s": 208.0,
+              "tok_per_watt": 0.693,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.36,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.453,
+              "linear_ms": 2.459,
+              "row_jump_ms": 0.38,
+              "lm_head_ms": 0.194,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.473,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 4.393,
+              "tok_s": 227.6,
+              "tok_per_watt": 0.759,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.36,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.441,
+              "linear_ms": 3.962,
+              "row_jump_ms": 0.53,
+              "lm_head_ms": 0.324,
+              "deltanet_ms": 0.0,
+              "kv_ms": 1.473,
+              "nonlin_sync_ms": 0.098,
+              "total_ms": 6.529,
+              "tok_s": 413.5,
+              "tok_per_watt": 1.537
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.41,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.37,
+              "linear_ms": 2.358,
+              "row_jump_ms": 0.676,
+              "lm_head_ms": 0.15,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.737,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 3.539,
+              "tok_s": 282.6,
+              "tok_per_watt": 0.471,
+              "fwht_ms": 0.168
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.99,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.91,
+              "linear_ms": 1.982,
+              "row_jump_ms": 0.631,
+              "lm_head_ms": 0.139,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.737,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 3.152,
+              "tok_s": 317.3,
+              "tok_per_watt": 0.529,
+              "fwht_ms": 0.168
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.93,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.683,
+              "linear_ms": 1.8,
+              "row_jump_ms": 0.58,
+              "lm_head_ms": 0.099,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.737,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 2.93,
+              "tok_s": 341.3,
+              "tok_per_watt": 0.569,
+              "fwht_ms": 0.168
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.93,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.782,
+              "linear_ms": 2.828,
+              "row_jump_ms": 0.842,
+              "lm_head_ms": 0.164,
+              "deltanet_ms": 0.0,
+              "kv_ms": 0.737,
+              "nonlin_sync_ms": 0.126,
+              "total_ms": 4.527,
+              "tok_s": 596.4,
+              "tok_per_watt": 1.167
+            }
+          }
+        }
+      }
+    },
+    "Qwen3.5-9B": {
+      "ctx128": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 10.05,
+              "tok_s": 99.5,
+              "tok_per_watt": 0.337
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 8.61,
+              "tok_s": 116.2,
+              "tok_per_watt": 0.394
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 6.85,
+              "tok_s": 146.0,
+              "tok_per_watt": 0.417
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.86,
+              "tok_s": 170.6,
+              "tok_per_watt": 0.487
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 6.05,
+              "tok_s": 165.3,
+              "tok_per_watt": 0.367
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.17,
+              "tok_s": 193.4,
+              "tok_per_watt": 0.43
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 3.63,
+              "tok_s": 275.8,
+              "tok_per_watt": 0.48
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 3.11,
+              "tok_s": 321.4,
+              "tok_per_watt": 0.559
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.09,
+              "tok_s": 477.8,
+              "tok_per_watt": 0.683
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 6.29,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 1.8,
+              "tok_s": 554.0,
+              "tok_per_watt": 0.791
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.07,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.984,
+              "linear_ms": 7.227,
+              "row_jump_ms": 0.033,
+              "lm_head_ms": 1.013,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 9.14,
+              "tok_s": 109.4,
+              "tok_per_watt": 0.486,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.33,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.358,
+              "linear_ms": 5.577,
+              "row_jump_ms": 0.03,
+              "lm_head_ms": 0.94,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 7.418,
+              "tok_s": 134.8,
+              "tok_per_watt": 0.599,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.93,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.881,
+              "linear_ms": 4.598,
+              "row_jump_ms": 0.079,
+              "lm_head_ms": 0.654,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 6.152,
+              "tok_s": 162.5,
+              "tok_per_watt": 0.722,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 3.93,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.971,
+              "linear_ms": 7.192,
+              "row_jump_ms": 0.109,
+              "lm_head_ms": 1.091,
+              "deltanet_ms": 2.359,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 11.528,
+              "tok_s": 234.2,
+              "tok_per_watt": 1.115
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.75,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.34,
+              "linear_ms": 4.189,
+              "row_jump_ms": 0.091,
+              "lm_head_ms": 0.506,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 5.336,
+              "tok_s": 187.4,
+              "tok_per_watt": 0.416,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.51,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.462,
+              "linear_ms": 3.04,
+              "row_jump_ms": 0.101,
+              "lm_head_ms": 0.47,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 4.151,
+              "tok_s": 240.9,
+              "tok_per_watt": 0.535,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.01,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.909,
+              "linear_ms": 2.409,
+              "row_jump_ms": 0.097,
+              "lm_head_ms": 0.331,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 3.38,
+              "tok_s": 295.9,
+              "tok_per_watt": 0.658,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.01,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.009,
+              "linear_ms": 3.754,
+              "row_jump_ms": 0.138,
+              "lm_head_ms": 0.551,
+              "deltanet_ms": 1.18,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 6.407,
+              "tok_s": 421.4,
+              "tok_per_watt": 1.064
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.07,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.984,
+              "linear_ms": 4.012,
+              "row_jump_ms": 0.082,
+              "lm_head_ms": 0.552,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 5.118,
+              "tok_s": 195.4,
+              "tok_per_watt": 0.651,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.33,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.358,
+              "linear_ms": 3.115,
+              "row_jump_ms": 0.078,
+              "lm_head_ms": 0.513,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 4.181,
+              "tok_s": 239.2,
+              "tok_per_watt": 0.797,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 3.93,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.881,
+              "linear_ms": 2.589,
+              "row_jump_ms": 0.112,
+              "lm_head_ms": 0.357,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 3.499,
+              "tok_s": 285.8,
+              "tok_per_watt": 0.953,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 3.93,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.971,
+              "linear_ms": 4.035,
+              "row_jump_ms": 0.153,
+              "lm_head_ms": 0.595,
+              "deltanet_ms": 0.983,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 6.496,
+              "tok_s": 415.6,
+              "tok_per_watt": 1.571
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.75,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.34,
+              "linear_ms": 2.482,
+              "row_jump_ms": 0.235,
+              "lm_head_ms": 0.276,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.002,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 3.219,
+              "tok_s": 310.7,
+              "tok_per_watt": 0.518,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.51,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.462,
+              "linear_ms": 1.919,
+              "row_jump_ms": 0.316,
+              "lm_head_ms": 0.257,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.002,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 2.636,
+              "tok_s": 379.4,
+              "tok_per_watt": 0.632,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.01,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 1.909,
+              "linear_ms": 1.679,
+              "row_jump_ms": 0.417,
+              "lm_head_ms": 0.18,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.002,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 2.32,
+              "tok_s": 431.0,
+              "tok_per_watt": 0.718,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.01,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.009,
+              "linear_ms": 2.588,
+              "row_jump_ms": 0.615,
+              "lm_head_ms": 0.301,
+              "deltanet_ms": 0.492,
+              "kv_ms": 0.002,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 4.294,
+              "tok_s": 628.8,
+              "tok_per_watt": 1.276
+            }
+          }
+        }
+      },
+      "ctx32k": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 12.19,
+              "tok_s": 82.0,
+              "tok_per_watt": 0.278
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 10.75,
+              "tok_s": 93.0,
+              "tok_per_watt": 0.315
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 8.31,
+              "tok_s": 120.3,
+              "tok_per_watt": 0.344
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 7.33,
+              "tok_s": 136.5,
+              "tok_per_watt": 0.39
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 7.35,
+              "tok_s": 136.0,
+              "tok_per_watt": 0.302
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 6.48,
+              "tok_s": 154.4,
+              "tok_per_watt": 0.343
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 4.39,
+              "tok_s": 227.8,
+              "tok_per_watt": 0.396
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 3.88,
+              "tok_s": 258.1,
+              "tok_per_watt": 0.449
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.52,
+              "tok_s": 396.7,
+              "tok_per_watt": 0.567
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 7.23,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 2.23,
+              "tok_s": 447.9,
+              "tok_per_watt": 0.64
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.54,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.519,
+              "linear_ms": 7.227,
+              "row_jump_ms": 0.033,
+              "lm_head_ms": 1.013,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 10.677,
+              "tok_s": 93.7,
+              "tok_per_watt": 0.416,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.8,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.893,
+              "linear_ms": 5.577,
+              "row_jump_ms": 0.03,
+              "lm_head_ms": 0.94,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 8.955,
+              "tok_s": 111.7,
+              "tok_per_watt": 0.496,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.4,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.416,
+              "linear_ms": 4.598,
+              "row_jump_ms": 0.079,
+              "lm_head_ms": 0.654,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 7.69,
+              "tok_s": 130.0,
+              "tok_per_watt": 0.578,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.4,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.506,
+              "linear_ms": 7.192,
+              "row_jump_ms": 0.109,
+              "lm_head_ms": 1.091,
+              "deltanet_ms": 2.359,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 13.065,
+              "tok_s": 206.7,
+              "tok_per_watt": 0.976
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 6.22,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.875,
+              "linear_ms": 4.189,
+              "row_jump_ms": 0.091,
+              "lm_head_ms": 0.506,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.772,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 6.104,
+              "tok_s": 163.8,
+              "tok_per_watt": 0.364,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.98,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.997,
+              "linear_ms": 3.04,
+              "row_jump_ms": 0.101,
+              "lm_head_ms": 0.47,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.772,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 4.92,
+              "tok_s": 203.3,
+              "tok_per_watt": 0.452,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.48,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.443,
+              "linear_ms": 2.409,
+              "row_jump_ms": 0.097,
+              "lm_head_ms": 0.331,
+              "deltanet_ms": 0.295,
+              "kv_ms": 0.772,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 4.149,
+              "tok_s": 241.0,
+              "tok_per_watt": 0.536,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.48,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.544,
+              "linear_ms": 3.754,
+              "row_jump_ms": 0.138,
+              "lm_head_ms": 0.551,
+              "deltanet_ms": 1.18,
+              "kv_ms": 0.772,
+              "nonlin_sync_ms": 0.15,
+              "total_ms": 7.175,
+              "tok_s": 376.3,
+              "tok_per_watt": 0.936
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 5.54,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.519,
+              "linear_ms": 4.012,
+              "row_jump_ms": 0.082,
+              "lm_head_ms": 0.552,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 5.956,
+              "tok_s": 167.9,
+              "tok_per_watt": 0.56,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.8,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.893,
+              "linear_ms": 3.115,
+              "row_jump_ms": 0.078,
+              "lm_head_ms": 0.513,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 5.019,
+              "tok_s": 199.2,
+              "tok_per_watt": 0.664,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.4,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.416,
+              "linear_ms": 2.589,
+              "row_jump_ms": 0.112,
+              "lm_head_ms": 0.357,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 4.337,
+              "tok_s": 230.6,
+              "tok_per_watt": 0.769,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.4,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.506,
+              "linear_ms": 4.035,
+              "row_jump_ms": 0.153,
+              "lm_head_ms": 0.595,
+              "deltanet_ms": 0.983,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.112,
+              "total_ms": 7.335,
+              "tok_s": 368.1,
+              "tok_per_watt": 1.371
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 6.22,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.875,
+              "linear_ms": 2.482,
+              "row_jump_ms": 0.235,
+              "lm_head_ms": 0.276,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.421,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 3.638,
+              "tok_s": 274.9,
+              "tok_per_watt": 0.458,
+              "fwht_ms": 0.192
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.98,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.997,
+              "linear_ms": 1.919,
+              "row_jump_ms": 0.316,
+              "lm_head_ms": 0.257,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.421,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 3.055,
+              "tok_s": 327.3,
+              "tok_per_watt": 0.546,
+              "fwht_ms": 0.192
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 4.48,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 2.443,
+              "linear_ms": 1.679,
+              "row_jump_ms": 0.417,
+              "lm_head_ms": 0.18,
+              "deltanet_ms": 0.123,
+              "kv_ms": 0.421,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 2.739,
+              "tok_s": 365.1,
+              "tok_per_watt": 0.608,
+              "fwht_ms": 0.192
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 4.48,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 3.544,
+              "linear_ms": 2.588,
+              "row_jump_ms": 0.615,
+              "lm_head_ms": 0.301,
+              "deltanet_ms": 0.492,
+              "kv_ms": 0.421,
+              "nonlin_sync_ms": 0.144,
+              "total_ms": 4.713,
+              "tok_s": 572.9,
+              "tok_per_watt": 1.141
+            }
+          }
+        }
+      }
+    },
+    "Qwen3.8-27B": {
+      "ctx128": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 28.95,
+              "tok_s": 34.5,
+              "tok_per_watt": 0.117
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 0.0,
+              "total_ms": 23.99,
+              "tok_s": 41.7,
+              "tok_per_watt": 0.141
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 19.76,
+              "tok_s": 50.6,
+              "tok_per_watt": 0.145
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 16.36,
+              "tok_s": 61.1,
+              "tok_per_watt": 0.175
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 17.5,
+              "tok_s": 57.2,
+              "tok_per_watt": 0.127
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 14.47,
+              "tok_s": 69.1,
+              "tok_per_watt": 0.154
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 10.41,
+              "tok_s": 96.0,
+              "tok_per_watt": 0.167
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 8.64,
+              "tok_s": 115.7,
+              "tok_per_watt": 0.201
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.96,
+              "tok_s": 167.9,
+              "tok_per_watt": 0.24
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 15.75,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 4.96,
+              "tok_s": 201.4,
+              "tok_per_watt": 0.288
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": false,
+              "hbm_used_gb": 14.58,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.789,
+              "linear_ms": 23.008,
+              "row_jump_ms": 0.097,
+              "lm_head_ms": 1.266,
+              "deltanet_ms": 1.18,
+              "kv_ms": 0.012,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 25.69,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": false,
+              "hbm_used_gb": 12.1,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.896,
+              "linear_ms": 17.873,
+              "row_jump_ms": 0.08,
+              "lm_head_ms": 1.175,
+              "deltanet_ms": 1.18,
+              "kv_ms": 0.012,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 20.464,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": false,
+              "hbm_used_gb": 10.61,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 5.231,
+              "linear_ms": 13.769,
+              "row_jump_ms": 0.201,
+              "lm_head_ms": 0.818,
+              "deltanet_ms": 1.18,
+              "kv_ms": 0.012,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 16.003,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V3_MTP4": {
+              "fits": false,
+              "hbm_used_gb": 10.61,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.342,
+              "linear_ms": 21.858,
+              "row_jump_ms": 0.278,
+              "lm_head_ms": 1.363,
+              "deltanet_ms": 4.719,
+              "kv_ms": 0.012,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 28.176,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 15.45,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.225,
+              "linear_ms": 12.32,
+              "row_jump_ms": 0.235,
+              "lm_head_ms": 0.633,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 14.234,
+              "tok_s": 70.3,
+              "tok_per_watt": 0.156,
+              "fwht_ms": 0.384
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 12.97,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 7.285,
+              "linear_ms": 9.691,
+              "row_jump_ms": 0.229,
+              "lm_head_ms": 0.588,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 11.559,
+              "tok_s": 86.5,
+              "tok_per_watt": 0.192,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 11.62,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 5.677,
+              "linear_ms": 7.628,
+              "row_jump_ms": 0.216,
+              "lm_head_ms": 0.413,
+              "deltanet_ms": 0.59,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 9.322,
+              "tok_s": 107.3,
+              "tok_per_watt": 0.238,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 11.62,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.076,
+              "linear_ms": 12.118,
+              "row_jump_ms": 0.299,
+              "lm_head_ms": 0.689,
+              "deltanet_ms": 2.359,
+              "kv_ms": 0.006,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 17.009,
+              "tok_s": 158.7,
+              "tok_per_watt": 0.388
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 14.58,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.789,
+              "linear_ms": 12.703,
+              "row_jump_ms": 0.196,
+              "lm_head_ms": 0.691,
+              "deltanet_ms": 0.492,
+              "kv_ms": 0.007,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 14.5,
+              "tok_s": 69.0,
+              "tok_per_watt": 0.23,
+              "fwht_ms": 0.384
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 12.1,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.896,
+              "linear_ms": 9.905,
+              "row_jump_ms": 0.19,
+              "lm_head_ms": 0.641,
+              "deltanet_ms": 0.492,
+              "kv_ms": 0.007,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 11.653,
+              "tok_s": 85.8,
+              "tok_per_watt": 0.286,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 10.61,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 5.231,
+              "linear_ms": 7.701,
+              "row_jump_ms": 0.283,
+              "lm_head_ms": 0.446,
+              "deltanet_ms": 0.492,
+              "kv_ms": 0.007,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 9.254,
+              "tok_s": 108.1,
+              "tok_per_watt": 0.36,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 10.61,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.342,
+              "linear_ms": 12.184,
+              "row_jump_ms": 0.389,
+              "lm_head_ms": 0.744,
+              "deltanet_ms": 1.966,
+              "kv_ms": 0.007,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 16.66,
+              "tok_s": 162.1,
+              "tok_per_watt": 0.595
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 15.45,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.225,
+              "linear_ms": 7.197,
+              "row_jump_ms": 0.586,
+              "lm_head_ms": 0.345,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 8.464,
+              "tok_s": 118.1,
+              "tok_per_watt": 0.197,
+              "fwht_ms": 0.384
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 12.97,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 7.285,
+              "linear_ms": 5.979,
+              "row_jump_ms": 0.79,
+              "lm_head_ms": 0.321,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 7.221,
+              "tok_s": 138.5,
+              "tok_per_watt": 0.231,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 11.62,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 5.677,
+              "linear_ms": 5.096,
+              "row_jump_ms": 1.028,
+              "lm_head_ms": 0.226,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 6.242,
+              "tok_s": 160.2,
+              "tok_per_watt": 0.267,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 11.62,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.076,
+              "linear_ms": 8.013,
+              "row_jump_ms": 1.524,
+              "lm_head_ms": 0.376,
+              "deltanet_ms": 0.983,
+              "kv_ms": 0.003,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 11.199,
+              "tok_s": 241.1,
+              "tok_per_watt": 0.466
+            }
+          }
+        }
+      },
+      "ctx32k": {
+        "gpus": {
+          "AMD Radeon VII (OWNED, $0)": {
+            "dense_q4": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 14.3,
+              "total_ms": 217.76,
+              "tok_s": 4.6,
+              "tok_per_watt": 0.016
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 16.0,
+              "offload_pct": 14.3,
+              "total_ms": 184.06,
+              "tok_s": 5.4,
+              "tok_per_watt": 0.018
+            }
+          },
+          "Used RTX 3090 (~$750)": {
+            "dense_q4": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 22.69,
+              "tok_s": 44.1,
+              "tok_per_watt": 0.126
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 19.29,
+              "tok_s": 51.8,
+              "tok_per_watt": 0.148
+            }
+          },
+          "RTX 4090 (~$1,800)": {
+            "dense_q4": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 20.1,
+              "tok_s": 49.7,
+              "tok_per_watt": 0.111
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 24.0,
+              "offload_pct": 0.0,
+              "total_ms": 17.08,
+              "tok_s": 58.5,
+              "tok_per_watt": 0.13
+            }
+          },
+          "RTX 5090 (~$2,500+)": {
+            "dense_q4": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 11.94,
+              "tok_s": 83.8,
+              "tok_per_watt": 0.146
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 32.0,
+              "offload_pct": 0.0,
+              "total_ms": 10.17,
+              "tok_s": 98.3,
+              "tok_per_watt": 0.171
+            }
+          },
+          "NVIDIA H100 SXM (~$30k)": {
+            "dense_q4": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 6.81,
+              "tok_s": 146.8,
+              "tok_per_watt": 0.21
+            },
+            "down_sparse_gpu": {
+              "vram_needed_gb": 17.63,
+              "vram_cap_gb": 80.0,
+              "offload_pct": 0.0,
+              "total_ms": 5.82,
+              "tok_s": 171.8,
+              "tok_per_watt": 0.245
+            }
+          }
+        },
+        "fpgas": {
+          "Alveo U280 (used ~$2,800)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": false,
+              "hbm_used_gb": 15.52,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.859,
+              "linear_ms": 23.008,
+              "row_jump_ms": 0.097,
+              "lm_head_ms": 1.266,
+              "deltanet_ms": 1.18,
+              "kv_ms": 3.087,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 28.765,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": false,
+              "hbm_used_gb": 13.03,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 7.965,
+              "linear_ms": 17.873,
+              "row_jump_ms": 0.08,
+              "lm_head_ms": 1.175,
+              "deltanet_ms": 1.18,
+              "kv_ms": 3.087,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 23.539,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": false,
+              "hbm_used_gb": 11.55,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.3,
+              "linear_ms": 13.769,
+              "row_jump_ms": 0.201,
+              "lm_head_ms": 0.818,
+              "deltanet_ms": 1.18,
+              "kv_ms": 3.087,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 19.078,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V3_MTP4": {
+              "fits": false,
+              "hbm_used_gb": 11.55,
+              "hbm_cap_gb": 8.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.411,
+              "linear_ms": 21.858,
+              "row_jump_ms": 0.278,
+              "lm_head_ms": 1.363,
+              "deltanet_ms": 4.719,
+              "kv_ms": 3.087,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 31.251,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            }
+          },
+          "Dual Alveo U280 (used ~$5,600)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": false,
+              "hbm_used_gb": 16.39,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 10.295,
+              "linear_ms": 12.32,
+              "row_jump_ms": 0.235,
+              "lm_head_ms": 0.633,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 15.387,
+              "tok_s": 0.0,
+              "tok_per_watt": 0.0
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 13.91,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.354,
+              "linear_ms": 9.691,
+              "row_jump_ms": 0.229,
+              "lm_head_ms": 0.588,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 13.097,
+              "tok_s": 76.4,
+              "tok_per_watt": 0.17,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 12.56,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.747,
+              "linear_ms": 7.628,
+              "row_jump_ms": 0.216,
+              "lm_head_ms": 0.413,
+              "deltanet_ms": 0.59,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 10.859,
+              "tok_s": 92.1,
+              "tok_per_watt": 0.205,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 12.56,
+              "hbm_cap_gb": 16.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 10.146,
+              "linear_ms": 12.118,
+              "row_jump_ms": 0.299,
+              "lm_head_ms": 0.689,
+              "deltanet_ms": 2.359,
+              "kv_ms": 1.544,
+              "nonlin_sync_ms": 0.301,
+              "total_ms": 18.547,
+              "tok_s": 145.6,
+              "tok_per_watt": 0.353
+            }
+          },
+          "Alveo V80 / Versal HBM (~$10k)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 15.52,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.859,
+              "linear_ms": 12.703,
+              "row_jump_ms": 0.196,
+              "lm_head_ms": 0.691,
+              "deltanet_ms": 0.492,
+              "kv_ms": 1.684,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 16.177,
+              "tok_s": 61.8,
+              "tok_per_watt": 0.206,
+              "fwht_ms": 0.384
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 13.03,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 7.965,
+              "linear_ms": 9.905,
+              "row_jump_ms": 0.19,
+              "lm_head_ms": 0.641,
+              "deltanet_ms": 0.492,
+              "kv_ms": 1.684,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 13.33,
+              "tok_s": 75.0,
+              "tok_per_watt": 0.25,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 11.55,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.3,
+              "linear_ms": 7.701,
+              "row_jump_ms": 0.283,
+              "lm_head_ms": 0.446,
+              "deltanet_ms": 0.492,
+              "kv_ms": 1.684,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 10.931,
+              "tok_s": 91.5,
+              "tok_per_watt": 0.305,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 11.55,
+              "hbm_cap_gb": 32.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 9.411,
+              "linear_ms": 12.184,
+              "row_jump_ms": 0.389,
+              "lm_head_ms": 0.744,
+              "deltanet_ms": 1.966,
+              "kv_ms": 1.684,
+              "nonlin_sync_ms": 0.224,
+              "total_ms": 18.338,
+              "tok_s": 147.2,
+              "tok_per_watt": 0.536
+            }
+          },
+          "Dual Alveo V80 (~$20k, 400G QSFP)": {
+            "V1_RandLH_SF2D_SpCons (4.125b, ~40% sp)": {
+              "fits": true,
+              "hbm_used_gb": 16.39,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 10.295,
+              "linear_ms": 7.197,
+              "row_jump_ms": 0.586,
+              "lm_head_ms": 0.345,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 9.302,
+              "tok_s": 107.5,
+              "tok_per_watt": 0.179,
+              "fwht_ms": 0.384
+            },
+            "V2_RandLH_Mix_SpSafe (3.24b, ~45% sp)": {
+              "fits": true,
+              "hbm_used_gb": 13.91,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 8.354,
+              "linear_ms": 5.979,
+              "row_jump_ms": 0.79,
+              "lm_head_ms": 0.321,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 8.059,
+              "tok_s": 124.1,
+              "tok_per_watt": 0.207,
+              "fwht_ms": 0.384
+            },
+            "V3_RandLH_SF4D_SpSafe (3.125b, ~48% sp)": {
+              "fits": true,
+              "hbm_used_gb": 12.56,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 6.747,
+              "linear_ms": 5.096,
+              "row_jump_ms": 1.028,
+              "lm_head_ms": 0.226,
+              "deltanet_ms": 0.246,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 7.081,
+              "tok_s": 141.2,
+              "tok_per_watt": 0.235,
+              "fwht_ms": 0.384
+            },
+            "V3_MTP4": {
+              "fits": true,
+              "hbm_used_gb": 12.56,
+              "hbm_cap_gb": 64.0,
+              "deltanet_onchip": true,
+              "read_gb_per_step": 10.146,
+              "linear_ms": 8.013,
+              "row_jump_ms": 1.524,
+              "lm_head_ms": 0.376,
+              "deltanet_ms": 0.983,
+              "kv_ms": 0.842,
+              "nonlin_sync_ms": 0.288,
+              "total_ms": 12.038,
+              "tok_s": 224.3,
+              "tok_per_watt": 0.428
+            }
+          }
+        }
+      }
+    }
+  }
+}

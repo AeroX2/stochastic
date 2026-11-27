@@ -1,0 +1,30 @@
+{
+  "synthesis": {
+    "csc6_lane8_lut": {
+      "luts_per_48b_unit": 353,
+      "ffs": 253,
+      "dsps": 0,
+      "luts_per_bit_cyc": 7.35,
+      "u280_luts": 90368,
+      "u280_lut_pct": 8.0,
+      "v80_luts": 135552,
+      "v80_lut_pct": 5.8
+    },
+    "csc6_lane8_dsp": {
+      "luts_per_48b_unit": 105,
+      "ffs": 253,
+      "dsps": 8,
+      "luts_per_bit_cyc": 2.19,
+      "u280_luts": 26880,
+      "u280_lut_pct": 2.4,
+      "v80_luts": 40320,
+      "v80_lut_pct": 1.7
+    }
+  },
+  "sim": {
+    "errors": 0,
+    "max_abs_diff": 0,
+    "encoded_bpw": 1.7175,
+    "w_per_cyc": 27.22
+  }
+}

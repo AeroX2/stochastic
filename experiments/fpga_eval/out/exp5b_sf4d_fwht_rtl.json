@@ -1,0 +1,66 @@
+{
+  "synthesis": {
+    "sf4d_pe_8lane_dsp": {
+      "luts": 64,
+      "ffs": 146,
+      "dsps": 8,
+      "brams": 2,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 24,
+        "DSP48E2": 8,
+        "FDRE": 146,
+        "INV": 64,
+        "LUT2": 8,
+        "LUT3": 56,
+        "RAMB18E2": 2
+      }
+    },
+    "sf4d_pe_8lane_lut": {
+      "luts": 1243,
+      "ffs": 146,
+      "dsps": 0,
+      "brams": 2,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 56,
+        "FDRE": 146,
+        "INV": 64,
+        "LUT2": 122,
+        "LUT3": 166,
+        "LUT4": 401,
+        "LUT5": 317,
+        "LUT6": 237,
+        "MUXF7": 8,
+        "RAMB18E2": 2
+      }
+    },
+    "fwht_butterfly_8pair": {
+      "luts": 256,
+      "ffs": 512,
+      "dsps": 0,
+      "brams": 0,
+      "raw_cells": {
+        "BUFG": 1,
+        "CARRY4": 64,
+        "FDRE": 512,
+        "LUT2": 256
+      }
+    }
+  },
+  "chip_budget": {
+    "u280_luts": 61168,
+    "u280_lut_pct": 5.4,
+    "u280_dsps": 4288,
+    "u280_dsp_pct": 47.5,
+    "u280_brams": 960,
+    "u280_bram_pct": 23.8,
+    "v80_luts": 93000,
+    "v80_lut_pct": 4.0,
+    "v80_dsps": 6720,
+    "v80_dsp_pct": 61.9,
+    "v80_brams": 1472,
+    "v80_bram_pct": 19.7
+  },
+  "iverilog_sim": "SF4D_SIM errs=0 max_abs_diff=0 checked_cycles=64 total_macs=512\n/home/james/stochastic/experiments/fpga_eval/rtl_engine/tb_sf4d.v:878: $finish called at 1312000 (1ps)"
+}

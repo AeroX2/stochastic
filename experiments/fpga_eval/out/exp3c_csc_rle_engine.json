@@ -1,0 +1,39 @@
+{
+  "synthesis": {
+    "csc8_lane8_dsp": {
+      "luts_per_64b_unit": 129,
+      "ffs_per_64b_unit": 277,
+      "dsps_per_64b_unit": 8,
+      "luts_per_bit_cyc": 2.02,
+      "u280_360gbs_luts": 24768,
+      "u280_lut_pct": 2.2,
+      "u280_dsp_pct": 17.0,
+      "v80_660gbs_luts": 37152,
+      "v80_lut_pct": 1.6,
+      "v80_dsp_pct": 21.2
+    },
+    "csc8_lane8_lut": {
+      "luts_per_64b_unit": 529,
+      "ffs_per_64b_unit": 277,
+      "dsps_per_64b_unit": 0,
+      "luts_per_bit_cyc": 8.27,
+      "u280_360gbs_luts": 101568,
+      "u280_lut_pct": 9.0,
+      "u280_dsp_pct": 0.0,
+      "v80_660gbs_luts": 152352,
+      "v80_lut_pct": 6.6,
+      "v80_dsp_pct": 0.0
+    }
+  },
+  "sim": {
+    "errors": 0,
+    "max_abs_diff": 0,
+    "total_macs": 8192,
+    "zero_frac": 0.6683,
+    "encoded_bpw": 2.6572,
+    "cycles": 347,
+    "weights_per_cycle_per_64b_unit": 23.61,
+    "u280_192units_Gweights_s": 1133.2,
+    "v80_288units_Gweights_s": 2039.7
+  }
+}

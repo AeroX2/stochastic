@@ -27,11 +27,12 @@ All external baselines (`llama.cpp Q4_0`, `Q4_K_M`, `Q8_0`) were converted from 
 
 ---
 
-## Earlier Investigations & Honest Post-Mortem
+## Earlier Investigations, FPGA Architecture Study & Honest Post-Mortem
 
-1. **Main Breakthrough Paper:** [PAPER_SF2D_VQ.md](PAPER_SF2D_VQ.md) — `SF-2D-64` universal 2D-Gaussian VQ, `689 GB/s` `gfx906` HIP kernels, single-HIP-Graph Qwen2 decoder, full `llama.cpp` comparison, and honest `HS-Sobol-SC` post-mortem.
-2. **Archived Investigation 1 (Retracted GPU/Energy Claims):** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — includes an erratum banner pointing to `bench_gpu_control.py` (`results/gpu_same_code_control.json`), which proved exact integer multiply beats Sobol bit-counting on the exact same 1-byte GPU codes on both speed (`1.3–1.75×`) and 65k-token PPL (`5–6×` less degradation).
-3. **Archived Investigation 2:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — Two-Sided Magnitude Bi-Spiking SwiGLU (`0.5B → 27B` including 64-layer hybrid `Qwen3.8-27B`).
+1. **Main GPU Breakthrough Paper:** [PAPER_SF2D_VQ.md](PAPER_SF2D_VQ.md) — `SF-2D-64` universal 2D-Gaussian VQ, `689 GB/s` `gfx906` HIP kernels, single-HIP-Graph Qwen2 decoder, full `llama.cpp` comparison, and honest `HS-Sobol-SC` post-mortem.
+2. **FPGA Architecture Deep-Dive (Blog-Style Guide):** [BLOG_FPGA_QWEN38.md](BLOG_FPGA_QWEN38.md) — *Can an FPGA Actually Beat a GPU on LLM Inference (Like Qwen3.8-27B)?* Real Yosys 0.52 UltraScale+ synthesis, bit-exact Icarus Verilog simulation, JEDEC 16-bank HBM2/HBM2e scheduling, Randomized Left-Only Hadamard `SF-4D/SF-2D` + Event-Driven Spiking (verified end-to-end on `Qwen2.5-7B-Instruct`), and strictly audited apples-to-apples GPU vs FPGA scorecards ([experiments/fpga_eval](experiments/fpga_eval)).
+3. **Archived Investigation 1 (Retracted GPU/Energy Claims):** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — includes an erratum banner pointing to `bench_gpu_control.py` (`results/gpu_same_code_control.json`), which proved exact integer multiply beats Sobol bit-counting on the exact same 1-byte GPU codes on both speed (`1.3–1.75×`) and 65k-token PPL (`5–6×` less degradation).
+4. **Archived Investigation 2:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — Two-Sided Magnitude Bi-Spiking SwiGLU (`0.5B → 27B` including 64-layer hybrid `Qwen3.8-27B`).
 
 ## Quick Reproduction
 

@@ -1,0 +1,29 @@
+{
+  "tile_luts": 973,
+  "tile_luts_logic": 461,
+  "tile_luts_ram": 512,
+  "tile_ffs": 279,
+  "tile_dsps": 16,
+  "tile_brams": 2,
+  "u280": {
+    "luts": 106704,
+    "lut_pct": 9.5,
+    "dsps": 4544,
+    "dsp_pct": 50.4,
+    "brams": 1024,
+    "bram_pct": 25.4,
+    "uram_mb_used_dn48_fp8": 24.0,
+    "uram_mb_cap": 36.0
+  },
+  "v80": {
+    "luts": 131488,
+    "lut_pct": 5.7,
+    "dsps": 6976,
+    "dsp_pct": 64.3,
+    "brams": 1536,
+    "bram_pct": 20.5,
+    "uram_mb_used_dn48_fp16": 48.0,
+    "uram_mb_cap": 94.0
+  },
+  "iverilog_sim": "FULL_TILE_SIM errs=0 checked_scaled_outputs=16\n/home/james/stochastic/experiments/fpga_eval/rtl_engine/tb_full_tile.v:423: $finish called at 1532000 (1ps)"
+}

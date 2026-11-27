@@ -1,0 +1,2203 @@
+{
+  "synthesis": [
+    {
+      "module": "sobol_k32_full_8lane",
+      "label": "HS-Sobol K=32 (full: ROM+AND+pop)",
+      "category": "Sobol SC",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 6.125,
+      "snr_note": "11.4\u201314.2 (6b code)",
+      "xilinx": {
+        "luts_total": 1090,
+        "luts_logic": 1090,
+        "luts_ram": 0,
+        "ffs": 536,
+        "dsps": 0,
+        "carries": 41,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 287,
+        "luts_per_mac_cyc": 136.25,
+        "ffs_per_mac_cyc": 67.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 41,
+          "FDRE": 296,
+          "FDSE": 240,
+          "INV": 40,
+          "LUT2": 325,
+          "LUT3": 170,
+          "LUT4": 321,
+          "LUT5": 157,
+          "LUT6": 117
+        }
+      },
+      "cmos": {
+        "comb_gates": 5711,
+        "dffs": 536,
+        "comb_transistors": 20692,
+        "total_transistors": 33556,
+        "depth": 287,
+        "comb_gates_per_mac_cyc": 713.9,
+        "comb_transistors_per_mac_cyc": 2586.5,
+        "total_transistors_per_mac_cyc": 4194.5,
+        "raw_cells": {
+          "$_DFF_P_": 16,
+          "$_NAND_": 1974,
+          "$_NOR_": 2661,
+          "$_NOT_": 1076,
+          "$_SDFF_PN0_": 240,
+          "$_SDFF_PP0_": 40,
+          "$_SDFF_PP1_": 240
+        }
+      },
+      "synth_sec": 17.98
+    },
+    {
+      "module": "sobol_k32_pre_8lane",
+      "label": "HS-Sobol K=32 (pre-exp lower bnd)",
+      "category": "Sobol SC",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 6.125,
+      "snr_note": "11.4\u201314.2 (no ROM)",
+      "xilinx": {
+        "luts_total": 652,
+        "luts_logic": 652,
+        "luts_ram": 0,
+        "ffs": 552,
+        "dsps": 0,
+        "carries": 41,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 287,
+        "luts_per_mac_cyc": 81.5,
+        "ffs_per_mac_cyc": 69.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 41,
+          "FDRE": 552,
+          "INV": 40,
+          "LUT2": 176,
+          "LUT3": 82,
+          "LUT4": 97,
+          "LUT5": 148,
+          "LUT6": 149
+        }
+      },
+      "cmos": {
+        "comb_gates": 5036,
+        "dffs": 552,
+        "comb_transistors": 18390,
+        "total_transistors": 31638,
+        "depth": 287,
+        "comb_gates_per_mac_cyc": 629.5,
+        "comb_transistors_per_mac_cyc": 2298.8,
+        "total_transistors_per_mac_cyc": 3954.8,
+        "raw_cells": {
+          "$_NAND_": 1743,
+          "$_NOR_": 2416,
+          "$_NOT_": 877,
+          "$_SDFF_PP0_": 552
+        }
+      },
+      "synth_sec": 18.28
+    },
+    {
+      "module": "sobol_k64_pre_8lane",
+      "label": "HS-Sobol K=64 (pre-exp lower bnd)",
+      "category": "Sobol SC",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 7.125,
+      "snr_note": "20.1\u201324.8 (no ROM)",
+      "xilinx": {
+        "luts_total": 1236,
+        "luts_logic": 1236,
+        "luts_ram": 0,
+        "ffs": 1064,
+        "dsps": 0,
+        "carries": 41,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 288,
+        "luts_per_mac_cyc": 154.5,
+        "ffs_per_mac_cyc": 133.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 41,
+          "FDRE": 1064,
+          "INV": 48,
+          "LUT2": 334,
+          "LUT3": 128,
+          "LUT4": 173,
+          "LUT5": 318,
+          "LUT6": 283
+        }
+      },
+      "cmos": {
+        "comb_gates": 9331,
+        "dffs": 1064,
+        "comb_transistors": 34178,
+        "total_transistors": 59714,
+        "depth": 288,
+        "comb_gates_per_mac_cyc": 1166.4,
+        "comb_transistors_per_mac_cyc": 4272.2,
+        "total_transistors_per_mac_cyc": 7464.2,
+        "raw_cells": {
+          "$_NAND_": 3358,
+          "$_NOR_": 4400,
+          "$_NOT_": 1573,
+          "$_SDFF_PP0_": 1064
+        }
+      },
+      "synth_sec": 15.19
+    },
+    {
+      "module": "sobol_k32_bitserial_8lane",
+      "label": "HS-Sobol K=32 (bit-serial 32 cyc)",
+      "category": "Sobol SC",
+      "macs_per_cyc": 0.25,
+      "eff_bpw": 6.125,
+      "snr_note": "11.4\u201314.2 (serial)",
+      "xilinx": {
+        "luts_total": 124,
+        "luts_logic": 124,
+        "luts_ram": 0,
+        "ffs": 134,
+        "dsps": 0,
+        "carries": 10,
+        "muxes": 4,
+        "brams": 0,
+        "depth": 271,
+        "luts_per_mac_cyc": 496.0,
+        "ffs_per_mac_cyc": 536.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "FDRE": 134,
+          "INV": 1,
+          "LUT2": 39,
+          "LUT3": 16,
+          "LUT4": 15,
+          "LUT5": 34,
+          "LUT6": 20,
+          "MUXF7": 3,
+          "MUXF8": 1
+        }
+      },
+      "cmos": {
+        "comb_gates": 1562,
+        "dffs": 134,
+        "comb_transistors": 5592,
+        "total_transistors": 8808,
+        "depth": 271,
+        "comb_gates_per_mac_cyc": 6248.0,
+        "comb_transistors_per_mac_cyc": 22368.0,
+        "total_transistors_per_mac_cyc": 35232.0,
+        "raw_cells": {
+          "$_DFF_P_": 9,
+          "$_NAND_": 504,
+          "$_NOR_": 730,
+          "$_NOT_": 328,
+          "$_SDFFE_PP0P_": 96,
+          "$_SDFF_PP0_": 29
+        }
+      },
+      "synth_sec": 6.75
+    },
+    {
+      "module": "int6_w6a6_lut_8lane",
+      "label": "Exact INT W6A6 (LUT-only)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 6.125,
+      "snr_note": "37.2 (exact 6x6)",
+      "xilinx": {
+        "luts_total": 857,
+        "luts_logic": 857,
+        "luts_ram": 0,
+        "ffs": 120,
+        "dsps": 0,
+        "carries": 10,
+        "muxes": 10,
+        "brams": 0,
+        "depth": 261,
+        "luts_per_mac_cyc": 107.12,
+        "ffs_per_mac_cyc": 15.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "FDRE": 120,
+          "LUT2": 162,
+          "LUT3": 114,
+          "LUT4": 152,
+          "LUT5": 278,
+          "LUT6": 151,
+          "MUXF7": 7,
+          "MUXF8": 3
+        }
+      },
+      "cmos": {
+        "comb_gates": 6879,
+        "dffs": 120,
+        "comb_transistors": 25304,
+        "total_transistors": 28184,
+        "depth": 261,
+        "comb_gates_per_mac_cyc": 859.9,
+        "comb_transistors_per_mac_cyc": 3163.0,
+        "total_transistors_per_mac_cyc": 3523.0,
+        "raw_cells": {
+          "$_NAND_": 2393,
+          "$_NOR_": 3380,
+          "$_NOT_": 1106,
+          "$_SDFF_PP0_": 120
+        }
+      },
+      "synth_sec": 14.92
+    },
+    {
+      "module": "int6_w6a6_dsp_8lane",
+      "label": "Exact INT W6A6 (with DSP48E2)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 6.125,
+      "snr_note": "37.2 (exact 6x6)",
+      "xilinx": {
+        "luts_total": 148,
+        "luts_logic": 148,
+        "luts_ram": 0,
+        "ffs": 120,
+        "dsps": 8,
+        "carries": 10,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 261,
+        "luts_per_mac_cyc": 18.5,
+        "ffs_per_mac_cyc": 15.0,
+        "dsps_per_mac_cyc": 1.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "DSP48E2": 8,
+          "FDRE": 120,
+          "LUT2": 39,
+          "LUT3": 36,
+          "LUT4": 9,
+          "LUT5": 27,
+          "LUT6": 37
+        }
+      },
+      "cmos": {
+        "comb_gates": 6879,
+        "dffs": 120,
+        "comb_transistors": 25304,
+        "total_transistors": 28184,
+        "depth": 261,
+        "comb_gates_per_mac_cyc": 859.9,
+        "comb_transistors_per_mac_cyc": 3163.0,
+        "total_transistors_per_mac_cyc": 3523.0,
+        "raw_cells": {
+          "$_NAND_": 2393,
+          "$_NOR_": 3380,
+          "$_NOT_": 1106,
+          "$_SDFF_PP0_": 120
+        }
+      },
+      "synth_sec": 5.76
+    },
+    {
+      "module": "int4_w4a8_lut_8lane",
+      "label": "Exact INT W4A8 (LUT-only)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 4.125,
+      "snr_note": "~16\u201320 (4b weight)",
+      "xilinx": {
+        "luts_total": 689,
+        "luts_logic": 689,
+        "luts_ram": 0,
+        "ffs": 120,
+        "dsps": 0,
+        "carries": 10,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 257,
+        "luts_per_mac_cyc": 86.12,
+        "ffs_per_mac_cyc": 15.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "FDRE": 120,
+          "LUT2": 140,
+          "LUT3": 105,
+          "LUT4": 124,
+          "LUT5": 201,
+          "LUT6": 119
+        }
+      },
+      "cmos": {
+        "comb_gates": 5742,
+        "dffs": 120,
+        "comb_transistors": 21044,
+        "total_transistors": 23924,
+        "depth": 257,
+        "comb_gates_per_mac_cyc": 717.8,
+        "comb_transistors_per_mac_cyc": 2630.5,
+        "total_transistors_per_mac_cyc": 2990.5,
+        "raw_cells": {
+          "$_NAND_": 1956,
+          "$_NOR_": 2824,
+          "$_NOT_": 962,
+          "$_SDFF_PP0_": 120
+        }
+      },
+      "synth_sec": 10.97
+    },
+    {
+      "module": "int4_w4a8_dsp_8lane",
+      "label": "Exact INT W4A8 (with DSP48E2)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 4.125,
+      "snr_note": "~16\u201320 (4b weight)",
+      "xilinx": {
+        "luts_total": 148,
+        "luts_logic": 148,
+        "luts_ram": 0,
+        "ffs": 120,
+        "dsps": 8,
+        "carries": 10,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 257,
+        "luts_per_mac_cyc": 18.5,
+        "ffs_per_mac_cyc": 15.0,
+        "dsps_per_mac_cyc": 1.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "DSP48E2": 8,
+          "FDRE": 120,
+          "LUT2": 39,
+          "LUT3": 36,
+          "LUT4": 9,
+          "LUT5": 27,
+          "LUT6": 37
+        }
+      },
+      "cmos": {
+        "comb_gates": 5742,
+        "dffs": 120,
+        "comb_transistors": 21044,
+        "total_transistors": 23924,
+        "depth": 257,
+        "comb_gates_per_mac_cyc": 717.8,
+        "comb_transistors_per_mac_cyc": 2630.5,
+        "total_transistors_per_mac_cyc": 2990.5,
+        "raw_cells": {
+          "$_NAND_": 1956,
+          "$_NOR_": 2824,
+          "$_NOT_": 962,
+          "$_SDFF_PP0_": 120
+        }
+      },
+      "synth_sec": 6.72
+    },
+    {
+      "module": "int8_w8a8_lut_8lane",
+      "label": "Exact INT W8A8 (LUT-only)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 8.125,
+      "snr_note": "153\u2013190 (1B exact)",
+      "xilinx": {
+        "luts_total": 1489,
+        "luts_logic": 1489,
+        "luts_ram": 0,
+        "ffs": 152,
+        "dsps": 0,
+        "carries": 11,
+        "muxes": 1,
+        "brams": 0,
+        "depth": 260,
+        "luts_per_mac_cyc": 186.12,
+        "ffs_per_mac_cyc": 19.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 11,
+          "FDRE": 152,
+          "LUT2": 256,
+          "LUT3": 228,
+          "LUT4": 246,
+          "LUT5": 483,
+          "LUT6": 276,
+          "MUXF7": 1
+        }
+      },
+      "cmos": {
+        "comb_gates": 11568,
+        "dffs": 152,
+        "comb_transistors": 42560,
+        "total_transistors": 46208,
+        "depth": 260,
+        "comb_gates_per_mac_cyc": 1446.0,
+        "comb_transistors_per_mac_cyc": 5320.0,
+        "total_transistors_per_mac_cyc": 5776.0,
+        "raw_cells": {
+          "$_NAND_": 3953,
+          "$_NOR_": 5759,
+          "$_NOT_": 1856,
+          "$_SDFF_PP0_": 152
+        }
+      },
+      "synth_sec": 33.69
+    },
+    {
+      "module": "int8_w8a8_dsp_8lane",
+      "label": "Exact INT W8A8 (with DSP48E2)",
+      "category": "Exact INT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 8.125,
+      "snr_note": "153\u2013190 (1B exact)",
+      "xilinx": {
+        "luts_total": 194,
+        "luts_logic": 194,
+        "luts_ram": 0,
+        "ffs": 152,
+        "dsps": 8,
+        "carries": 11,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 260,
+        "luts_per_mac_cyc": 24.25,
+        "ffs_per_mac_cyc": 19.0,
+        "dsps_per_mac_cyc": 1.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 11,
+          "DSP48E2": 8,
+          "FDRE": 152,
+          "LUT2": 46,
+          "LUT3": 47,
+          "LUT4": 15,
+          "LUT5": 36,
+          "LUT6": 50
+        }
+      },
+      "cmos": {
+        "comb_gates": 11568,
+        "dffs": 152,
+        "comb_transistors": 42560,
+        "total_transistors": 46208,
+        "depth": 260,
+        "comb_gates_per_mac_cyc": 1446.0,
+        "comb_transistors_per_mac_cyc": 5320.0,
+        "total_transistors_per_mac_cyc": 5776.0,
+        "raw_cells": {
+          "$_NAND_": 3953,
+          "$_NOR_": 5759,
+          "$_NOT_": 1856,
+          "$_SDFF_PP0_": 152
+        }
+      },
+      "synth_sec": 7.1
+    },
+    {
+      "module": "bitplane_w4a6_64wide",
+      "label": "Bit-Plane W4A6 (64b pop, 0 mult)",
+      "category": "Bit-Plane",
+      "macs_per_cyc": 2.6667,
+      "eff_bpw": 4.125,
+      "snr_note": "~15\u201318 (exact W4A6)",
+      "xilinx": {
+        "luts_total": 200,
+        "luts_logic": 200,
+        "luts_ram": 0,
+        "ffs": 157,
+        "dsps": 0,
+        "carries": 13,
+        "muxes": 3,
+        "brams": 0,
+        "depth": 275,
+        "luts_per_mac_cyc": 75.0,
+        "ffs_per_mac_cyc": 58.88,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 13,
+          "FDRE": 157,
+          "LUT2": 52,
+          "LUT3": 25,
+          "LUT4": 43,
+          "LUT5": 37,
+          "LUT6": 43,
+          "MUXF7": 2,
+          "MUXF8": 1
+        }
+      },
+      "cmos": {
+        "comb_gates": 1719,
+        "dffs": 157,
+        "comb_transistors": 6336,
+        "total_transistors": 10104,
+        "depth": 275,
+        "comb_gates_per_mac_cyc": 644.6,
+        "comb_transistors_per_mac_cyc": 2376.0,
+        "total_transistors_per_mac_cyc": 3789.0,
+        "raw_cells": {
+          "$_NAND_": 666,
+          "$_NOR_": 783,
+          "$_NOT_": 270,
+          "$_SDFF_PP0_": 157
+        }
+      },
+      "synth_sec": 5.25
+    },
+    {
+      "module": "sf2d64_vq_lut_8lane",
+      "label": "SF-2D-64 VQ (LUT-only, sfvq.py)",
+      "category": "VQ / LUT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 4.125,
+      "snr_note": "beats W4A16 PPL",
+      "xilinx": {
+        "luts_total": 1870,
+        "luts_logic": 1870,
+        "luts_ram": 0,
+        "ffs": 152,
+        "dsps": 0,
+        "carries": 27,
+        "muxes": 8,
+        "brams": 0,
+        "depth": 286,
+        "luts_per_mac_cyc": 233.75,
+        "ffs_per_mac_cyc": 19.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 27,
+          "FDRE": 152,
+          "INV": 56,
+          "LUT2": 355,
+          "LUT3": 446,
+          "LUT4": 299,
+          "LUT5": 609,
+          "LUT6": 161,
+          "MUXF7": 8
+        }
+      },
+      "cmos": {
+        "comb_gates": 13968,
+        "dffs": 152,
+        "comb_transistors": 51298,
+        "total_transistors": 54946,
+        "depth": 286,
+        "comb_gates_per_mac_cyc": 1746.0,
+        "comb_transistors_per_mac_cyc": 6412.2,
+        "total_transistors_per_mac_cyc": 6868.2,
+        "raw_cells": {
+          "$_DFF_P_": 48,
+          "$_NAND_": 5114,
+          "$_NOR_": 6567,
+          "$_NOT_": 2287,
+          "$_SDFF_PN0_": 8,
+          "$_SDFF_PP0_": 96
+        }
+      },
+      "synth_sec": 17.26
+    },
+    {
+      "module": "sf2d64_vq_dsp_8lane",
+      "label": "SF-2D-64 VQ (DSP48E2, sfvq.py)",
+      "category": "VQ / LUT",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 4.125,
+      "snr_note": "beats W4A16 PPL",
+      "xilinx": {
+        "luts_total": 504,
+        "luts_logic": 504,
+        "luts_ram": 0,
+        "ffs": 152,
+        "dsps": 8,
+        "carries": 27,
+        "muxes": 13,
+        "brams": 0,
+        "depth": 286,
+        "luts_per_mac_cyc": 63.0,
+        "ffs_per_mac_cyc": 19.0,
+        "dsps_per_mac_cyc": 1.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 27,
+          "DSP48E2": 8,
+          "FDRE": 152,
+          "INV": 56,
+          "LUT2": 115,
+          "LUT3": 109,
+          "LUT4": 62,
+          "LUT5": 145,
+          "LUT6": 73,
+          "MUXF7": 13
+        }
+      },
+      "cmos": {
+        "comb_gates": 13968,
+        "dffs": 152,
+        "comb_transistors": 51298,
+        "total_transistors": 54946,
+        "depth": 286,
+        "comb_gates_per_mac_cyc": 1746.0,
+        "comb_transistors_per_mac_cyc": 6412.2,
+        "total_transistors_per_mac_cyc": 6868.2,
+        "raw_cells": {
+          "$_DFF_P_": 48,
+          "$_NAND_": 5114,
+          "$_NOR_": 6567,
+          "$_NOT_": 2287,
+          "$_SDFF_PN0_": 8,
+          "$_SDFF_PP0_": 96
+        }
+      },
+      "synth_sec": 8.92
+    },
+    {
+      "module": "ternary_1p58_8lane",
+      "label": "Ternary 1.58-bit BitNet (0 mult)",
+      "category": "Ultra-Low",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 1.625,
+      "snr_note": "needs QAT/BitNet",
+      "xilinx": {
+        "luts_total": 204,
+        "luts_logic": 204,
+        "luts_ram": 0,
+        "ffs": 104,
+        "dsps": 0,
+        "carries": 27,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 259,
+        "luts_per_mac_cyc": 25.5,
+        "ffs_per_mac_cyc": 13.0,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 27,
+          "FDRE": 104,
+          "INV": 56,
+          "LUT2": 44,
+          "LUT3": 24,
+          "LUT4": 65,
+          "LUT5": 47,
+          "LUT6": 24
+        }
+      },
+      "cmos": {
+        "comb_gates": 2218,
+        "dffs": 104,
+        "comb_transistors": 7992,
+        "total_transistors": 10488,
+        "depth": 259,
+        "comb_gates_per_mac_cyc": 277.2,
+        "comb_transistors_per_mac_cyc": 999.0,
+        "total_transistors_per_mac_cyc": 1311.0,
+        "raw_cells": {
+          "$_NAND_": 752,
+          "$_NOR_": 1026,
+          "$_NOT_": 440,
+          "$_SDFF_PP0_": 104
+        }
+      },
+      "synth_sec": 5.83
+    },
+    {
+      "module": "tmac_lut_4w_8lane",
+      "label": "T-MAC 4w LUTRAM (1.5b, 0 mult)",
+      "category": "Ultra-Low",
+      "macs_per_cyc": 8.0,
+      "eff_bpw": 1.625,
+      "snr_note": "needs QAT/2b-VQ",
+      "xilinx": {
+        "luts_total": 69,
+        "luts_logic": 37,
+        "luts_ram": 32,
+        "ffs": 36,
+        "dsps": 0,
+        "carries": 10,
+        "muxes": 0,
+        "brams": 0,
+        "depth": 245,
+        "luts_per_mac_cyc": 8.62,
+        "ffs_per_mac_cyc": 4.5,
+        "dsps_per_mac_cyc": 0.0,
+        "raw_cells": {
+          "BUFG": 1,
+          "CARRY4": 10,
+          "FDRE": 36,
+          "LUT2": 37,
+          "RAM64M8": 4
+        }
+      },
+      "cmos": {
+        "comb_gates": 7538,
+        "dffs": 1572,
+        "comb_transistors": 28606,
+        "total_transistors": 66334,
+        "depth": 245,
+        "comb_gates_per_mac_cyc": 942.2,
+        "comb_transistors_per_mac_cyc": 3575.8,
+        "total_transistors_per_mac_cyc": 8291.8,
+        "raw_cells": {
+          "$_DFFE_PP_": 1536,
+          "$_NAND_": 4816,
+          "$_NOR_": 1949,
+          "$_NOT_": 773,
+          "$_SDFF_PP0_": 36
+        }
+      },
+      "synth_sec": 4.37
+    }
+  ],
+  "rooflines": {
+    "Qwen2.5-1.5B": {
+      "gpus": [
+        {
+          "device": "AMD Radeon VII (OWNED, $0)",
+          "mem_gb": 16.0,
+          "peak_bw_gbs": 1024.0,
+          "tdp_w": 295,
+          "w4_4.125b": {
+            "model_gb": 0.91,
+            "fits": true,
+            "tok_s_sustained": 773.1,
+            "tok_s_peak": 1130.9
+          },
+          "w8_8.125b": {
+            "model_gb": 1.56,
+            "fits": true,
+            "tok_s_sustained": 448.6,
+            "tok_s_peak": 656.2
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.5,
+            "fits": true,
+            "tok_s_sustained": 1411.0,
+            "tok_s_peak": 2064.1
+          }
+        },
+        {
+          "device": "Used RTX 3090 (~$750)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 936.0,
+          "tdp_w": 350,
+          "w4_4.125b": {
+            "model_gb": 0.91,
+            "fits": true,
+            "tok_s_sustained": 828.3,
+            "tok_s_peak": 1033.7
+          },
+          "w8_8.125b": {
+            "model_gb": 1.56,
+            "fits": true,
+            "tok_s_sustained": 480.6,
+            "tok_s_peak": 599.8
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.5,
+            "fits": true,
+            "tok_s_sustained": 1511.8,
+            "tok_s_peak": 1886.7
+          }
+        },
+        {
+          "device": "RTX 4090 (~$1,800)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 1008.0,
+          "tdp_w": 450,
+          "w4_4.125b": {
+            "model_gb": 0.91,
+            "fits": true,
+            "tok_s_sustained": 905.6,
+            "tok_s_peak": 1113.2
+          },
+          "w8_8.125b": {
+            "model_gb": 1.56,
+            "fits": true,
+            "tok_s_sustained": 525.5,
+            "tok_s_peak": 646.0
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.5,
+            "fits": true,
+            "tok_s_sustained": 1652.9,
+            "tok_s_peak": 2031.9
+          }
+        }
+      ],
+      "fpgas": [
+        {
+          "device": "Kria KV260 / ZU5EV (~$250)",
+          "mem_gb": 4.0,
+          "sustained_bw_gbs": 14.5,
+          "tdp_w": 15,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 1.23,
+              "fits": true,
+              "max_macs_per_cyc": 498,
+              "gmacs_per_s": 109.8,
+              "bw_tok_s": 11.8,
+              "compute_tok_s": 71.3,
+              "decode_tok_s": 11.8,
+              "tok_per_watt": 0.78,
+              "prefill_tok_s": 71.3,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 789,
+              "gmacs_per_s": 173.7,
+              "bw_tok_s": 16.0,
+              "compute_tok_s": 112.8,
+              "decode_tok_s": 16.0,
+              "tok_per_watt": 1.07,
+              "prefill_tok_s": 112.8,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 16.0,
+              "compute_tok_s": 151.4,
+              "decode_tok_s": 16.0,
+              "tok_per_watt": 1.07,
+              "prefill_tok_s": 151.4,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 16.0,
+              "compute_tok_s": 151.4,
+              "decode_tok_s": 16.0,
+              "tok_per_watt": 1.07,
+              "prefill_tok_s": 151.4,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 2666,
+              "gmacs_per_s": 586.5,
+              "bw_tok_s": 29.2,
+              "compute_tok_s": 380.9,
+              "decode_tok_s": 29.2,
+              "tok_per_watt": 1.95,
+              "prefill_tok_s": 380.9,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 7886,
+              "gmacs_per_s": 1735.1,
+              "bw_tok_s": 29.2,
+              "compute_tok_s": 1126.7,
+              "decode_tok_s": 29.2,
+              "tok_per_watt": 1.95,
+              "prefill_tok_s": 1126.7,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Kintex US+ KU15P (~$2,000)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 29.0,
+          "tdp_w": 45,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 1.23,
+              "fits": true,
+              "max_macs_per_cyc": 2428,
+              "gmacs_per_s": 607.2,
+              "bw_tok_s": 23.5,
+              "compute_tok_s": 394.3,
+              "decode_tok_s": 23.5,
+              "tok_per_watt": 0.52,
+              "prefill_tok_s": 394.3,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 3842,
+              "gmacs_per_s": 960.6,
+              "bw_tok_s": 32.0,
+              "compute_tok_s": 623.8,
+              "decode_tok_s": 32.0,
+              "tok_per_watt": 0.71,
+              "prefill_tok_s": 623.8,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 32.0,
+              "compute_tok_s": 271.4,
+              "decode_tok_s": 32.0,
+              "tok_per_watt": 0.71,
+              "prefill_tok_s": 271.4,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 32.0,
+              "compute_tok_s": 271.4,
+              "decode_tok_s": 32.0,
+              "tok_per_watt": 0.71,
+              "prefill_tok_s": 271.4,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 12976,
+              "gmacs_per_s": 3244.2,
+              "bw_tok_s": 58.5,
+              "compute_tok_s": 2106.6,
+              "decode_tok_s": 58.5,
+              "tok_per_watt": 1.3,
+              "prefill_tok_s": 2106.6,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 38387,
+              "gmacs_per_s": 9597.0,
+              "bw_tok_s": 58.5,
+              "compute_tok_s": 6231.8,
+              "decode_tok_s": 58.5,
+              "tok_per_watt": 1.3,
+              "prefill_tok_s": 6231.8,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U50 used (~$1,500)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 190.0,
+          "tdp_w": 75,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 1.23,
+              "fits": true,
+              "max_macs_per_cyc": 3707,
+              "gmacs_per_s": 926.9,
+              "bw_tok_s": 154.1,
+              "compute_tok_s": 601.9,
+              "decode_tok_s": 154.1,
+              "tok_per_watt": 2.05,
+              "prefill_tok_s": 601.9,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 5865,
+              "gmacs_per_s": 1466.5,
+              "bw_tok_s": 209.8,
+              "compute_tok_s": 952.3,
+              "decode_tok_s": 209.8,
+              "tok_per_watt": 2.8,
+              "prefill_tok_s": 952.3,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 209.8,
+              "compute_tok_s": 821.3,
+              "decode_tok_s": 209.8,
+              "tok_per_watt": 2.8,
+              "prefill_tok_s": 821.3,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 209.8,
+              "compute_tok_s": 821.3,
+              "decode_tok_s": 209.8,
+              "tok_per_watt": 2.8,
+              "prefill_tok_s": 821.3,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 19810,
+              "gmacs_per_s": 4952.7,
+              "bw_tok_s": 383.0,
+              "compute_tok_s": 3216.0,
+              "decode_tok_s": 383.0,
+              "tok_per_watt": 5.11,
+              "prefill_tok_s": 3216.0,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 58604,
+              "gmacs_per_s": 14651.2,
+              "bw_tok_s": 383.0,
+              "compute_tok_s": 9513.8,
+              "decode_tok_s": 383.0,
+              "tok_per_watt": 5.11,
+              "prefill_tok_s": 9513.8,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U280 used (~$2,800)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 360.0,
+          "tdp_w": 225,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 1.23,
+              "fits": true,
+              "max_macs_per_cyc": 5773,
+              "gmacs_per_s": 1443.3,
+              "bw_tok_s": 292.0,
+              "compute_tok_s": 937.2,
+              "decode_tok_s": 292.0,
+              "tok_per_watt": 1.3,
+              "prefill_tok_s": 937.2,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 9133,
+              "gmacs_per_s": 2283.4,
+              "bw_tok_s": 397.6,
+              "compute_tok_s": 1482.7,
+              "decode_tok_s": 397.6,
+              "tok_per_watt": 1.77,
+              "prefill_tok_s": 1482.7,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 397.6,
+              "compute_tok_s": 1245.1,
+              "decode_tok_s": 397.6,
+              "tok_per_watt": 1.77,
+              "prefill_tok_s": 1245.1,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 397.6,
+              "compute_tok_s": 1245.1,
+              "decode_tok_s": 397.6,
+              "tok_per_watt": 1.77,
+              "prefill_tok_s": 1245.1,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 30846,
+              "gmacs_per_s": 7711.5,
+              "bw_tok_s": 725.7,
+              "compute_tok_s": 5007.5,
+              "decode_tok_s": 725.7,
+              "tok_per_watt": 3.23,
+              "prefill_tok_s": 5007.5,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 91250,
+              "gmacs_per_s": 22812.5,
+              "bw_tok_s": 725.7,
+              "compute_tok_s": 14813.3,
+              "decode_tok_s": 725.7,
+              "tok_per_watt": 3.23,
+              "prefill_tok_s": 14813.3,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo V80 new (~$10,000+)",
+          "mem_gb": 32.0,
+          "sustained_bw_gbs": 660.0,
+          "tdp_w": 300,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 1.23,
+              "fits": true,
+              "max_macs_per_cyc": 11939,
+              "gmacs_per_s": 3581.9,
+              "bw_tok_s": 535.3,
+              "compute_tok_s": 2325.9,
+              "decode_tok_s": 535.3,
+              "tok_per_watt": 1.78,
+              "prefill_tok_s": 2325.9,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 18889,
+              "gmacs_per_s": 5667.0,
+              "bw_tok_s": 728.9,
+              "compute_tok_s": 3679.9,
+              "decode_tok_s": 728.9,
+              "tok_per_watt": 2.43,
+              "prefill_tok_s": 3679.9,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 728.9,
+              "compute_tok_s": 1796.1,
+              "decode_tok_s": 728.9,
+              "tok_per_watt": 2.43,
+              "prefill_tok_s": 1796.1,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 0.91,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 728.9,
+              "compute_tok_s": 1796.1,
+              "decode_tok_s": 728.9,
+              "tok_per_watt": 2.43,
+              "prefill_tok_s": 1796.1,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 63796,
+              "gmacs_per_s": 19138.8,
+              "bw_tok_s": 1330.4,
+              "compute_tok_s": 12427.8,
+              "decode_tok_s": 1330.4,
+              "tok_per_watt": 4.43,
+              "prefill_tok_s": 12427.8,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.5,
+              "fits": true,
+              "max_macs_per_cyc": 188723,
+              "gmacs_per_s": 56617.2,
+              "bw_tok_s": 1330.4,
+              "compute_tok_s": 36764.4,
+              "decode_tok_s": 1330.4,
+              "tok_per_watt": 4.43,
+              "prefill_tok_s": 36764.4,
+              "regime": "MEM-BW"
+            }
+          }
+        }
+      ]
+    },
+    "Qwen2.5-3B": {
+      "gpus": [
+        {
+          "device": "AMD Radeon VII (OWNED, $0)",
+          "mem_gb": 16.0,
+          "peak_bw_gbs": 1024.0,
+          "tdp_w": 295,
+          "w4_4.125b": {
+            "model_gb": 1.74,
+            "fits": true,
+            "tok_s_sustained": 401.5,
+            "tok_s_peak": 587.3
+          },
+          "w8_8.125b": {
+            "model_gb": 3.13,
+            "fits": true,
+            "tok_s_sustained": 223.4,
+            "tok_s_peak": 326.8
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.87,
+            "fits": true,
+            "tok_s_sustained": 800.3,
+            "tok_s_peak": 1170.7
+          }
+        },
+        {
+          "device": "Used RTX 3090 (~$750)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 936.0,
+          "tdp_w": 350,
+          "w4_4.125b": {
+            "model_gb": 1.74,
+            "fits": true,
+            "tok_s_sustained": 430.2,
+            "tok_s_peak": 536.9
+          },
+          "w8_8.125b": {
+            "model_gb": 3.13,
+            "fits": true,
+            "tok_s_sustained": 239.4,
+            "tok_s_peak": 298.7
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.87,
+            "fits": true,
+            "tok_s_sustained": 857.4,
+            "tok_s_peak": 1070.1
+          }
+        },
+        {
+          "device": "RTX 4090 (~$1,800)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 1008.0,
+          "tdp_w": 450,
+          "w4_4.125b": {
+            "model_gb": 1.74,
+            "fits": true,
+            "tok_s_sustained": 470.3,
+            "tok_s_peak": 578.2
+          },
+          "w8_8.125b": {
+            "model_gb": 3.13,
+            "fits": true,
+            "tok_s_sustained": 261.7,
+            "tok_s_peak": 321.7
+          },
+          "ternary_1.625b": {
+            "model_gb": 0.87,
+            "fits": true,
+            "tok_s_sustained": 937.5,
+            "tok_s_peak": 1152.4
+          }
+        }
+      ],
+      "fpgas": [
+        {
+          "device": "Kria KV260 / ZU5EV (~$250)",
+          "mem_gb": 4.0,
+          "sustained_bw_gbs": 14.5,
+          "tdp_w": 15,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 2.44,
+              "fits": true,
+              "max_macs_per_cyc": 498,
+              "gmacs_per_s": 109.8,
+              "bw_tok_s": 5.9,
+              "compute_tok_s": 35.5,
+              "decode_tok_s": 5.9,
+              "tok_per_watt": 0.4,
+              "prefill_tok_s": 35.5,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 789,
+              "gmacs_per_s": 173.7,
+              "bw_tok_s": 8.3,
+              "compute_tok_s": 56.2,
+              "decode_tok_s": 8.3,
+              "tok_per_watt": 0.55,
+              "prefill_tok_s": 56.2,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 8.3,
+              "compute_tok_s": 75.5,
+              "decode_tok_s": 8.3,
+              "tok_per_watt": 0.55,
+              "prefill_tok_s": 75.5,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 8.3,
+              "compute_tok_s": 75.5,
+              "decode_tok_s": 8.3,
+              "tok_per_watt": 0.55,
+              "prefill_tok_s": 75.5,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 2666,
+              "gmacs_per_s": 586.5,
+              "bw_tok_s": 16.6,
+              "compute_tok_s": 189.8,
+              "decode_tok_s": 16.6,
+              "tok_per_watt": 1.11,
+              "prefill_tok_s": 189.8,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 7886,
+              "gmacs_per_s": 1735.1,
+              "bw_tok_s": 16.6,
+              "compute_tok_s": 561.5,
+              "decode_tok_s": 16.6,
+              "tok_per_watt": 1.11,
+              "prefill_tok_s": 561.5,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Kintex US+ KU15P (~$2,000)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 29.0,
+          "tdp_w": 45,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 2.44,
+              "fits": true,
+              "max_macs_per_cyc": 2428,
+              "gmacs_per_s": 607.2,
+              "bw_tok_s": 11.9,
+              "compute_tok_s": 196.5,
+              "decode_tok_s": 11.9,
+              "tok_per_watt": 0.26,
+              "prefill_tok_s": 196.5,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 3842,
+              "gmacs_per_s": 960.6,
+              "bw_tok_s": 16.6,
+              "compute_tok_s": 310.9,
+              "decode_tok_s": 16.6,
+              "tok_per_watt": 0.37,
+              "prefill_tok_s": 310.9,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 16.6,
+              "compute_tok_s": 135.3,
+              "decode_tok_s": 16.6,
+              "tok_per_watt": 0.37,
+              "prefill_tok_s": 135.3,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 16.6,
+              "compute_tok_s": 135.3,
+              "decode_tok_s": 16.6,
+              "tok_per_watt": 0.37,
+              "prefill_tok_s": 135.3,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 12976,
+              "gmacs_per_s": 3244.2,
+              "bw_tok_s": 33.2,
+              "compute_tok_s": 1049.9,
+              "decode_tok_s": 33.2,
+              "tok_per_watt": 0.74,
+              "prefill_tok_s": 1049.9,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 38387,
+              "gmacs_per_s": 9597.0,
+              "bw_tok_s": 33.2,
+              "compute_tok_s": 3105.8,
+              "decode_tok_s": 33.2,
+              "tok_per_watt": 0.74,
+              "prefill_tok_s": 3105.8,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U50 used (~$1,500)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 190.0,
+          "tdp_w": 75,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 2.44,
+              "fits": true,
+              "max_macs_per_cyc": 3707,
+              "gmacs_per_s": 926.9,
+              "bw_tok_s": 77.9,
+              "compute_tok_s": 300.0,
+              "decode_tok_s": 77.9,
+              "tok_per_watt": 1.04,
+              "prefill_tok_s": 300.0,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 5865,
+              "gmacs_per_s": 1466.5,
+              "bw_tok_s": 109.0,
+              "compute_tok_s": 474.6,
+              "decode_tok_s": 109.0,
+              "tok_per_watt": 1.45,
+              "prefill_tok_s": 474.6,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 109.0,
+              "compute_tok_s": 409.3,
+              "decode_tok_s": 109.0,
+              "tok_per_watt": 1.45,
+              "prefill_tok_s": 409.3,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 109.0,
+              "compute_tok_s": 409.3,
+              "decode_tok_s": 109.0,
+              "tok_per_watt": 1.45,
+              "prefill_tok_s": 409.3,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 19810,
+              "gmacs_per_s": 4952.7,
+              "bw_tok_s": 217.2,
+              "compute_tok_s": 1602.8,
+              "decode_tok_s": 217.2,
+              "tok_per_watt": 2.9,
+              "prefill_tok_s": 1602.8,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 58604,
+              "gmacs_per_s": 14651.2,
+              "bw_tok_s": 217.2,
+              "compute_tok_s": 4741.5,
+              "decode_tok_s": 217.2,
+              "tok_per_watt": 2.9,
+              "prefill_tok_s": 4741.5,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U280 used (~$2,800)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 360.0,
+          "tdp_w": 225,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 2.44,
+              "fits": true,
+              "max_macs_per_cyc": 5773,
+              "gmacs_per_s": 1443.3,
+              "bw_tok_s": 147.6,
+              "compute_tok_s": 467.1,
+              "decode_tok_s": 147.6,
+              "tok_per_watt": 0.66,
+              "prefill_tok_s": 467.1,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 9133,
+              "gmacs_per_s": 2283.4,
+              "bw_tok_s": 206.5,
+              "compute_tok_s": 739.0,
+              "decode_tok_s": 206.5,
+              "tok_per_watt": 0.92,
+              "prefill_tok_s": 739.0,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 206.5,
+              "compute_tok_s": 620.6,
+              "decode_tok_s": 206.5,
+              "tok_per_watt": 0.92,
+              "prefill_tok_s": 620.6,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 206.5,
+              "compute_tok_s": 620.6,
+              "decode_tok_s": 206.5,
+              "tok_per_watt": 0.92,
+              "prefill_tok_s": 620.6,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 30846,
+              "gmacs_per_s": 7711.5,
+              "bw_tok_s": 411.6,
+              "compute_tok_s": 2495.6,
+              "decode_tok_s": 411.6,
+              "tok_per_watt": 1.83,
+              "prefill_tok_s": 2495.6,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 91250,
+              "gmacs_per_s": 22812.5,
+              "bw_tok_s": 411.6,
+              "compute_tok_s": 7382.7,
+              "decode_tok_s": 411.6,
+              "tok_per_watt": 1.83,
+              "prefill_tok_s": 7382.7,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo V80 new (~$10,000+)",
+          "mem_gb": 32.0,
+          "sustained_bw_gbs": 660.0,
+          "tdp_w": 300,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 2.44,
+              "fits": true,
+              "max_macs_per_cyc": 11939,
+              "gmacs_per_s": 3581.9,
+              "bw_tok_s": 270.7,
+              "compute_tok_s": 1159.2,
+              "decode_tok_s": 270.7,
+              "tok_per_watt": 0.9,
+              "prefill_tok_s": 1159.2,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 18889,
+              "gmacs_per_s": 5667.0,
+              "bw_tok_s": 378.6,
+              "compute_tok_s": 1834.0,
+              "decode_tok_s": 378.6,
+              "tok_per_watt": 1.26,
+              "prefill_tok_s": 1834.0,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 378.6,
+              "compute_tok_s": 895.1,
+              "decode_tok_s": 378.6,
+              "tok_per_watt": 1.26,
+              "prefill_tok_s": 895.1,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 1.74,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 378.6,
+              "compute_tok_s": 895.1,
+              "decode_tok_s": 378.6,
+              "tok_per_watt": 1.26,
+              "prefill_tok_s": 895.1,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 63796,
+              "gmacs_per_s": 19138.8,
+              "bw_tok_s": 754.6,
+              "compute_tok_s": 6193.8,
+              "decode_tok_s": 754.6,
+              "tok_per_watt": 2.52,
+              "prefill_tok_s": 6193.8,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 0.87,
+              "fits": true,
+              "max_macs_per_cyc": 188723,
+              "gmacs_per_s": 56617.2,
+              "bw_tok_s": 754.6,
+              "compute_tok_s": 18322.7,
+              "decode_tok_s": 754.6,
+              "tok_per_watt": 2.52,
+              "prefill_tok_s": 18322.7,
+              "regime": "MEM-BW"
+            }
+          }
+        }
+      ]
+    },
+    "Qwen3-8B": {
+      "gpus": [
+        {
+          "device": "AMD Radeon VII (OWNED, $0)",
+          "mem_gb": 16.0,
+          "peak_bw_gbs": 1024.0,
+          "tdp_w": 295,
+          "w4_4.125b": {
+            "model_gb": 4.21,
+            "fits": true,
+            "tok_s_sustained": 166.3,
+            "tok_s_peak": 243.3
+          },
+          "w8_8.125b": {
+            "model_gb": 7.69,
+            "fits": true,
+            "tok_s_sustained": 91.0,
+            "tok_s_peak": 133.2
+          },
+          "ternary_1.625b": {
+            "model_gb": 2.03,
+            "fits": true,
+            "tok_s_sustained": 344.2,
+            "tok_s_peak": 503.5
+          }
+        },
+        {
+          "device": "Used RTX 3090 (~$750)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 936.0,
+          "tdp_w": 350,
+          "w4_4.125b": {
+            "model_gb": 4.21,
+            "fits": true,
+            "tok_s_sustained": 178.2,
+            "tok_s_peak": 222.4
+          },
+          "w8_8.125b": {
+            "model_gb": 7.69,
+            "fits": true,
+            "tok_s_sustained": 97.5,
+            "tok_s_peak": 121.7
+          },
+          "ternary_1.625b": {
+            "model_gb": 2.03,
+            "fits": true,
+            "tok_s_sustained": 368.8,
+            "tok_s_peak": 460.2
+          }
+        },
+        {
+          "device": "RTX 4090 (~$1,800)",
+          "mem_gb": 24.0,
+          "peak_bw_gbs": 1008.0,
+          "tdp_w": 450,
+          "w4_4.125b": {
+            "model_gb": 4.21,
+            "fits": true,
+            "tok_s_sustained": 194.8,
+            "tok_s_peak": 239.5
+          },
+          "w8_8.125b": {
+            "model_gb": 7.69,
+            "fits": true,
+            "tok_s_sustained": 106.6,
+            "tok_s_peak": 131.1
+          },
+          "ternary_1.625b": {
+            "model_gb": 2.03,
+            "fits": true,
+            "tok_s_sustained": 403.2,
+            "tok_s_peak": 495.6
+          }
+        }
+      ],
+      "fpgas": [
+        {
+          "device": "Kria KV260 / ZU5EV (~$250)",
+          "mem_gb": 4.0,
+          "sustained_bw_gbs": 14.5,
+          "tdp_w": 15,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 5.95,
+              "fits": false,
+              "max_macs_per_cyc": 498,
+              "gmacs_per_s": 109.8,
+              "bw_tok_s": 2.4,
+              "compute_tok_s": 14.5,
+              "decode_tok_s": 0.0,
+              "tok_per_watt": 0.0,
+              "prefill_tok_s": 0.0,
+              "regime": "OOM"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 4.21,
+              "fits": false,
+              "max_macs_per_cyc": 789,
+              "gmacs_per_s": 173.7,
+              "bw_tok_s": 3.4,
+              "compute_tok_s": 22.9,
+              "decode_tok_s": 0.0,
+              "tok_per_watt": 0.0,
+              "prefill_tok_s": 0.0,
+              "regime": "OOM"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 4.21,
+              "fits": false,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 3.4,
+              "compute_tok_s": 30.8,
+              "decode_tok_s": 0.0,
+              "tok_per_watt": 0.0,
+              "prefill_tok_s": 0.0,
+              "regime": "OOM"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 4.21,
+              "fits": false,
+              "max_macs_per_cyc": 1060,
+              "gmacs_per_s": 233.2,
+              "bw_tok_s": 3.4,
+              "compute_tok_s": 30.8,
+              "decode_tok_s": 0.0,
+              "tok_per_watt": 0.0,
+              "prefill_tok_s": 0.0,
+              "regime": "OOM"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 2666,
+              "gmacs_per_s": 586.5,
+              "bw_tok_s": 7.1,
+              "compute_tok_s": 77.4,
+              "decode_tok_s": 7.1,
+              "tok_per_watt": 0.48,
+              "prefill_tok_s": 77.4,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 7886,
+              "gmacs_per_s": 1735.1,
+              "bw_tok_s": 7.1,
+              "compute_tok_s": 228.9,
+              "decode_tok_s": 7.1,
+              "tok_per_watt": 0.48,
+              "prefill_tok_s": 228.9,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Kintex US+ KU15P (~$2,000)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 29.0,
+          "tdp_w": 45,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 5.95,
+              "fits": true,
+              "max_macs_per_cyc": 2428,
+              "gmacs_per_s": 607.2,
+              "bw_tok_s": 4.9,
+              "compute_tok_s": 80.1,
+              "decode_tok_s": 4.9,
+              "tok_per_watt": 0.11,
+              "prefill_tok_s": 80.1,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 3842,
+              "gmacs_per_s": 960.6,
+              "bw_tok_s": 6.9,
+              "compute_tok_s": 126.7,
+              "decode_tok_s": 6.9,
+              "tok_per_watt": 0.15,
+              "prefill_tok_s": 126.7,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 6.9,
+              "compute_tok_s": 55.1,
+              "decode_tok_s": 6.9,
+              "tok_per_watt": 0.15,
+              "prefill_tok_s": 55.1,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 1672,
+              "gmacs_per_s": 418.0,
+              "bw_tok_s": 6.9,
+              "compute_tok_s": 55.1,
+              "decode_tok_s": 6.9,
+              "tok_per_watt": 0.15,
+              "prefill_tok_s": 55.1,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 12976,
+              "gmacs_per_s": 3244.2,
+              "bw_tok_s": 14.3,
+              "compute_tok_s": 428.0,
+              "decode_tok_s": 14.3,
+              "tok_per_watt": 0.32,
+              "prefill_tok_s": 428.0,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 38387,
+              "gmacs_per_s": 9597.0,
+              "bw_tok_s": 14.3,
+              "compute_tok_s": 1266.1,
+              "decode_tok_s": 14.3,
+              "tok_per_watt": 0.32,
+              "prefill_tok_s": 1266.1,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U50 used (~$1,500)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 190.0,
+          "tdp_w": 75,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 5.95,
+              "fits": true,
+              "max_macs_per_cyc": 3707,
+              "gmacs_per_s": 926.9,
+              "bw_tok_s": 31.9,
+              "compute_tok_s": 122.3,
+              "decode_tok_s": 31.9,
+              "tok_per_watt": 0.43,
+              "prefill_tok_s": 122.3,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 5865,
+              "gmacs_per_s": 1466.5,
+              "bw_tok_s": 45.1,
+              "compute_tok_s": 193.5,
+              "decode_tok_s": 45.1,
+              "tok_per_watt": 0.6,
+              "prefill_tok_s": 193.5,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 45.1,
+              "compute_tok_s": 166.9,
+              "decode_tok_s": 45.1,
+              "tok_per_watt": 0.6,
+              "prefill_tok_s": 166.9,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 5059,
+              "gmacs_per_s": 1264.8,
+              "bw_tok_s": 45.1,
+              "compute_tok_s": 166.9,
+              "decode_tok_s": 45.1,
+              "tok_per_watt": 0.6,
+              "prefill_tok_s": 166.9,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 19810,
+              "gmacs_per_s": 4952.7,
+              "bw_tok_s": 93.4,
+              "compute_tok_s": 653.4,
+              "decode_tok_s": 93.4,
+              "tok_per_watt": 1.25,
+              "prefill_tok_s": 653.4,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 58604,
+              "gmacs_per_s": 14651.2,
+              "bw_tok_s": 93.4,
+              "compute_tok_s": 1932.9,
+              "decode_tok_s": 93.4,
+              "tok_per_watt": 1.25,
+              "prefill_tok_s": 1932.9,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo U280 used (~$2,800)",
+          "mem_gb": 8.0,
+          "sustained_bw_gbs": 360.0,
+          "tdp_w": 225,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 5.95,
+              "fits": true,
+              "max_macs_per_cyc": 5773,
+              "gmacs_per_s": 1443.3,
+              "bw_tok_s": 60.5,
+              "compute_tok_s": 190.4,
+              "decode_tok_s": 60.5,
+              "tok_per_watt": 0.27,
+              "prefill_tok_s": 190.4,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 9133,
+              "gmacs_per_s": 2283.4,
+              "bw_tok_s": 85.5,
+              "compute_tok_s": 301.2,
+              "decode_tok_s": 85.5,
+              "tok_per_watt": 0.38,
+              "prefill_tok_s": 301.2,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 85.5,
+              "compute_tok_s": 253.0,
+              "decode_tok_s": 85.5,
+              "tok_per_watt": 0.38,
+              "prefill_tok_s": 253.0,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 7670,
+              "gmacs_per_s": 1917.5,
+              "bw_tok_s": 85.5,
+              "compute_tok_s": 253.0,
+              "decode_tok_s": 85.5,
+              "tok_per_watt": 0.38,
+              "prefill_tok_s": 253.0,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 30846,
+              "gmacs_per_s": 7711.5,
+              "bw_tok_s": 177.0,
+              "compute_tok_s": 1017.4,
+              "decode_tok_s": 177.0,
+              "tok_per_watt": 0.79,
+              "prefill_tok_s": 1017.4,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 91250,
+              "gmacs_per_s": 22812.5,
+              "bw_tok_s": 177.0,
+              "compute_tok_s": 3009.6,
+              "decode_tok_s": 177.0,
+              "tok_per_watt": 0.79,
+              "prefill_tok_s": 3009.6,
+              "regime": "MEM-BW"
+            }
+          }
+        },
+        {
+          "device": "Alveo V80 new (~$10,000+)",
+          "mem_gb": 32.0,
+          "sustained_bw_gbs": 660.0,
+          "tdp_w": 300,
+          "schemes": {
+            "Sobol K=32 (6.1b)": {
+              "model_gb": 5.95,
+              "fits": true,
+              "max_macs_per_cyc": 11939,
+              "gmacs_per_s": 3581.9,
+              "bw_tok_s": 110.9,
+              "compute_tok_s": 472.6,
+              "decode_tok_s": 110.9,
+              "tok_per_watt": 0.37,
+              "prefill_tok_s": 472.6,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, LUT)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 18889,
+              "gmacs_per_s": 5667.0,
+              "bw_tok_s": 156.8,
+              "compute_tok_s": 747.6,
+              "decode_tok_s": 156.8,
+              "tok_per_watt": 0.52,
+              "prefill_tok_s": 747.6,
+              "regime": "MEM-BW"
+            },
+            "W4A8 INT4 (4.1b, DSP)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 156.8,
+              "compute_tok_s": 364.9,
+              "decode_tok_s": 156.8,
+              "tok_per_watt": 0.52,
+              "prefill_tok_s": 364.9,
+              "regime": "MEM-BW"
+            },
+            "SF-2D-64 VQ (4.1b)": {
+              "model_gb": 4.21,
+              "fits": true,
+              "max_macs_per_cyc": 9220,
+              "gmacs_per_s": 2766.0,
+              "bw_tok_s": 156.8,
+              "compute_tok_s": 364.9,
+              "decode_tok_s": 156.8,
+              "tok_per_watt": 0.52,
+              "prefill_tok_s": 364.9,
+              "regime": "MEM-BW"
+            },
+            "BitNet 1.58b (1.6b)": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 63796,
+              "gmacs_per_s": 19138.8,
+              "bw_tok_s": 324.5,
+              "compute_tok_s": 2524.9,
+              "decode_tok_s": 324.5,
+              "tok_per_watt": 1.08,
+              "prefill_tok_s": 2524.9,
+              "regime": "MEM-BW"
+            },
+            "T-MAC 1.5b LUTRAM": {
+              "model_gb": 2.03,
+              "fits": true,
+              "max_macs_per_cyc": 188723,
+              "gmacs_per_s": 56617.2,
+              "bw_tok_s": 324.5,
+              "compute_tok_s": 7469.3,
+              "decode_tok_s": 324.5,
+              "tok_per_watt": 1.08,
+              "prefill_tok_s": 7469.3,
+              "regime": "MEM-BW"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

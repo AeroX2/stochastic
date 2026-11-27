@@ -1,0 +1,6 @@
+# Local toolchains, venvs, and compiled Verilog simulation binaries
+.venv/
+debs/
+native_yosys/
+rtl_engine/*.vvp
+__pycache__/

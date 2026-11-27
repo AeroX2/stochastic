@@ -1,0 +1,206 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "elapsed_min": 67.69,
+  "runs": {
+    "Dense FP32": {
+      "ppl": 11.3925,
+      "ratio": 1.0,
+      "ci95": [
+        1.0,
+        1.0
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.0,
+      "weighted_active_frac": 1.0,
+      "family_sparsity": {
+        "attn": 0.0,
+        "attn_o": 0.0,
+        "mlp_down": 0.0,
+        "mlp_gu": 0.0
+      },
+      "window_nlls": [
+        1.987991,
+        1.65738,
+        2.641093,
+        2.754493,
+        3.254312,
+        2.302449
+      ]
+    },
+    "RandLH-SF2D-64 (4.125b, 0% sp)": {
+      "ppl": 11.812,
+      "ratio": 1.0368,
+      "ci95": [
+        1.0156,
+        1.0575
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.0,
+      "weighted_active_frac": 1.0,
+      "family_sparsity": {
+        "attn": 0.0,
+        "attn_o": 0.0,
+        "mlp_down": 0.0,
+        "mlp_gu": 0.0
+      },
+      "window_nlls": [
+        1.986841,
+        1.695616,
+        2.68327,
+        2.764863,
+        3.301806,
+        2.38232
+      ]
+    },
+    "V1: RandLH-SF2D + Sp-Cons (~39%)": {
+      "ppl": 12.2846,
+      "ratio": 1.0783,
+      "ci95": [
+        1.0594,
+        1.0968
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.3807,
+      "weighted_active_frac": 0.6193,
+      "family_sparsity": {
+        "attn": 0.1446,
+        "attn_o": 0.19,
+        "mlp_down": 0.6206,
+        "mlp_gu": 0.3074
+      },
+      "window_nlls": [
+        2.033318,
+        1.754292,
+        2.703893,
+        2.807416,
+        3.345704,
+        2.405435
+      ]
+    },
+    "RandLH-Mix (3.24b, 0% sp)": {
+      "ppl": 13.0961,
+      "ratio": 1.1495,
+      "ci95": [
+        1.1172,
+        1.1921
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.0,
+      "weighted_active_frac": 1.0,
+      "family_sparsity": {
+        "attn": 0.0,
+        "attn_o": 0.0,
+        "mlp_down": 0.0,
+        "mlp_gu": 0.0
+      },
+      "window_nlls": [
+        2.118938,
+        1.877699,
+        2.749383,
+        2.846197,
+        3.405254,
+        2.436413
+      ]
+    },
+    "V2: RandLH-Mix + Sp-Cons (~39%)": {
+      "ppl": 13.4844,
+      "ratio": 1.1836,
+      "ci95": [
+        1.1411,
+        1.2362
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.3769,
+      "weighted_active_frac": 0.6231,
+      "family_sparsity": {
+        "attn": 0.143,
+        "attn_o": 0.1793,
+        "mlp_down": 0.6156,
+        "mlp_gu": 0.3046
+      },
+      "window_nlls": [
+        2.176751,
+        1.922747,
+        2.802574,
+        2.858865,
+        3.40732,
+        2.440933
+      ]
+    },
+    "RandLH-SF4D-256 (3.125b, 0% sp)": {
+      "ppl": 13.0667,
+      "ratio": 1.147,
+      "ci95": [
+        1.1023,
+        1.1874
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.0,
+      "weighted_active_frac": 1.0,
+      "family_sparsity": {
+        "attn": 0.0,
+        "attn_o": 0.0,
+        "mlp_down": 0.0,
+        "mlp_gu": 0.0
+      },
+      "window_nlls": [
+        2.102326,
+        1.864934,
+        2.797804,
+        2.810543,
+        3.39964,
+        2.445151
+      ]
+    },
+    "V3: RandLH-SF4D + Sp-Safe (~45%)": {
+      "ppl": 13.6804,
+      "ratio": 1.2008,
+      "ci95": [
+        1.1277,
+        1.2752
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.4266,
+      "weighted_active_frac": 0.5734,
+      "family_sparsity": {
+        "attn": 0.1891,
+        "attn_o": 0.2199,
+        "mlp_down": 0.6471,
+        "mlp_gu": 0.3647
+      },
+      "window_nlls": [
+        2.171625,
+        1.940814,
+        2.903243,
+        2.819128,
+        3.371721,
+        2.489257
+      ]
+    },
+    "GPU Block-16 (50% sp, FP32)": {
+      "ppl": 2431.6934,
+      "ratio": 213.4473,
+      "ci95": [
+        161.3905,
+        273.6385
+      ],
+      "tokens": 3066,
+      "weighted_sparsity": 0.5,
+      "weighted_active_frac": 0.5,
+      "family_sparsity": {
+        "attn": 0.5,
+        "attn_o": 0.5,
+        "mlp_down": 0.5,
+        "mlp_gu": 0.5
+      },
+      "window_nlls": [
+        7.399744,
+        6.429416,
+        8.302816,
+        8.116542,
+        8.43669,
+        8.092851
+      ]
+    }
+  }
+}

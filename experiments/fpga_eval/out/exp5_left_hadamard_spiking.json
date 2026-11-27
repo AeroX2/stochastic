@@ -1,0 +1,130 @@
+{
+  "qwen7b_l12_audit": {
+    "Unrot-W3": 3.33,
+    "LeftH-W3-MSE": 4.63,
+    "LeftH-SF4D-256 (3.125b)": 6.17,
+    "LeftH-W4-MSE": 9.38,
+    "LeftH-SF2D-64 (4.125b)": 11.22,
+    "LeftH-W3-MSE_vlc_bpw": 2.9791
+  },
+  "qwen15b_runs": [
+    {
+      "label": "Dense BF16",
+      "ppl": 12.8751,
+      "ppl_ratio": 1.0,
+      "stored_bpw": 16.0,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 16.0
+    },
+    {
+      "label": "Sp-Safe only (FP16 weights, ~44% sp)",
+      "ppl": 14.2078,
+      "ppl_ratio": 1.1035,
+      "stored_bpw": 16.0,
+      "act_sparsity": 0.4442,
+      "eff_read_bpw": 8.8928,
+      "bw_reduction_vs_q4_4p25": 0.48,
+      "sec": 146.7
+    },
+    {
+      "label": "Sp-Bal  only (FP16 weights, ~52% sp)",
+      "ppl": 15.3812,
+      "ppl_ratio": 1.1946,
+      "stored_bpw": 16.0,
+      "act_sparsity": 0.5118,
+      "eff_read_bpw": 7.8112,
+      "bw_reduction_vs_q4_4p25": 0.54,
+      "sec": 143.6
+    },
+    {
+      "label": "LeftH-W4-MSE (4.125b, 0% sp)",
+      "ppl": 17.0138,
+      "ppl_ratio": 1.3214,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 4.125,
+      "bw_reduction_vs_q4_4p25": 1.03,
+      "sec": 248.3
+    },
+    {
+      "label": "LeftH-SF2D-64 (4.125b fixed VQ, 0% sp)",
+      "ppl": 18443.6109,
+      "ppl_ratio": 1432.5023,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 4.125,
+      "bw_reduction_vs_q4_4p25": 1.03,
+      "sec": 298.5
+    },
+    {
+      "label": "LeftH-W3-MSE (3.125b/VLC, 0% sp)",
+      "ppl": 32.3268,
+      "ppl_ratio": 2.5108,
+      "stored_bpw": 2.9763,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 2.9763,
+      "bw_reduction_vs_q4_4p25": 1.43,
+      "sec": 262.8
+    },
+    {
+      "label": "LeftH-SF4D-256 (3.125b fixed VQ, 0% sp)",
+      "ppl": 43157.5786,
+      "ppl_ratio": 3352.0189,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.125,
+      "bw_reduction_vs_q4_4p25": 1.36,
+      "sec": 377.4
+    },
+    {
+      "label": "LeftH-Mix SF2D-Attn/SF4D-MLP (3.32b, 0% sp)",
+      "ppl": 44270.7059,
+      "ppl_ratio": 3438.4747,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.2426,
+      "bw_reduction_vs_q4_4p25": 1.31,
+      "sec": 392.5
+    },
+    {
+      "label": "JOINT: LeftH-SF2D (4.125b) + Sp-Safe (~44%)",
+      "ppl": 16743.1297,
+      "ppl_ratio": 1300.4272,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.3747,
+      "eff_read_bpw": 2.5794,
+      "bw_reduction_vs_q4_4p25": 1.65,
+      "sec": 332.1
+    },
+    {
+      "label": "JOINT: LeftH-Mix (3.32b) + Sp-Safe (~44%)",
+      "ppl": 37397.6135,
+      "ppl_ratio": 2904.6464,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.3659,
+      "eff_read_bpw": 2.0562,
+      "bw_reduction_vs_q4_4p25": 2.07,
+      "sec": 395.5
+    },
+    {
+      "label": "JOINT: LeftH-SF4D (3.125b) + Sp-Safe (~44%)",
+      "ppl": 48984.0335,
+      "ppl_ratio": 3804.5556,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.3679,
+      "eff_read_bpw": 1.9753,
+      "bw_reduction_vs_q4_4p25": 2.15,
+      "sec": 401.8
+    },
+    {
+      "label": "JOINT: LeftH-SF4D (3.125b) + Sp-Bal (~52%)",
+      "ppl": 55342.5348,
+      "ppl_ratio": 4298.4159,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.4275,
+      "eff_read_bpw": 1.7891,
+      "bw_reduction_vs_q4_4p25": 2.38,
+      "sec": 412.7
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "vlc_dec1_compact": {
+    "luts": 195,
+    "ffs": 44,
+    "bits_per_cyc": 3.25,
+    "luts_per_bit_cyc": 60.0,
+    "u280_360gbs_decoders": 3545,
+    "u280_luts": 691275,
+    "u280_lut_pct": 61.5,
+    "v80_660gbs_decoders": 5416,
+    "v80_luts": 1056120,
+    "v80_lut_pct": 45.4
+  },
+  "vlc_dec2_compact": {
+    "luts": 464,
+    "ffs": 82,
+    "bits_per_cyc": 6.5,
+    "luts_per_bit_cyc": 71.38,
+    "u280_360gbs_decoders": 1773,
+    "u280_luts": 822672,
+    "u280_lut_pct": 73.2,
+    "v80_660gbs_decoders": 2708,
+    "v80_luts": 1256512,
+    "v80_lut_pct": 54.1
+  },
+  "vlc_dec2_w3_compact": {
+    "luts": 257,
+    "ffs": 47,
+    "bits_per_cyc": 5.5,
+    "luts_per_bit_cyc": 46.73,
+    "u280_360gbs_decoders": 2095,
+    "u280_luts": 538415,
+    "u280_lut_pct": 47.9,
+    "v80_660gbs_decoders": 3200,
+    "v80_luts": 822400,
+    "v80_lut_pct": 35.4
+  },
+  "dec1_sim": "DEC1_SIM errs=279 weights=512 cycles=372 bits=1078\n/home/james/stochastic/experiments/fpga_eval/rtl_engine/tb_dec1.v:618: $finish called at 1498000 (1ps)"
+}

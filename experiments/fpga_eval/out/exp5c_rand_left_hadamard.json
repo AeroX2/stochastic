@@ -1,0 +1,112 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B",
+  "runs": [
+    {
+      "label": "Dense BF16",
+      "ppl": 12.8751,
+      "ppl_ratio": 1.0,
+      "stored_bpw": 16.0,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 16.0
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + 0% sp",
+      "ppl": 13.6909,
+      "ppl_ratio": 1.0634,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 4.125,
+      "bw_reduction_vs_q4_4p25": 1.03,
+      "quant_sec": 153.8,
+      "eval_sec": 74.9
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + Sp-Cons (~39%)",
+      "ppl": 14.6005,
+      "ppl_ratio": 1.134,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.3938,
+      "eff_read_bpw": 2.5006,
+      "bw_reduction_vs_q4_4p25": 1.7,
+      "quant_sec": 153.8,
+      "eval_sec": 78.3
+    },
+    {
+      "label": "RandLH-SF2D-64 (4.125b fixed VQ) + Sp-Safe (~44%)",
+      "ppl": 15.3816,
+      "ppl_ratio": 1.1947,
+      "stored_bpw": 4.125,
+      "act_sparsity": 0.4454,
+      "eff_read_bpw": 2.2877,
+      "bw_reduction_vs_q4_4p25": 1.86,
+      "quant_sec": 153.8,
+      "eval_sec": 78.3
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + 0% sp",
+      "ppl": 15.8301,
+      "ppl_ratio": 1.2295,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.2426,
+      "bw_reduction_vs_q4_4p25": 1.31,
+      "quant_sec": 242.3,
+      "eval_sec": 74.4
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + Sp-Cons (~39%)",
+      "ppl": 17.1192,
+      "ppl_ratio": 1.3296,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.3971,
+      "eff_read_bpw": 1.955,
+      "bw_reduction_vs_q4_4p25": 2.17,
+      "quant_sec": 242.3,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-Mix SF2D-Attn/SF4D-MLP (3.24b) + Sp-Safe (~44%)",
+      "ppl": 18.0762,
+      "ppl_ratio": 1.404,
+      "stored_bpw": 3.2426,
+      "act_sparsity": 0.4488,
+      "eff_read_bpw": 1.7873,
+      "bw_reduction_vs_q4_4p25": 2.38,
+      "quant_sec": 242.3,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + 0% sp",
+      "ppl": 16.2179,
+      "ppl_ratio": 1.2596,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.0,
+      "eff_read_bpw": 3.125,
+      "bw_reduction_vs_q4_4p25": 1.36,
+      "quant_sec": 254.1,
+      "eval_sec": 74.4
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + Sp-Cons (~39%)",
+      "ppl": 17.8197,
+      "ppl_ratio": 1.384,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.3967,
+      "eff_read_bpw": 1.8853,
+      "bw_reduction_vs_q4_4p25": 2.25,
+      "quant_sec": 254.1,
+      "eval_sec": 78.5
+    },
+    {
+      "label": "RandLH-SF4D-256 (3.125b fixed VQ) + Sp-Safe (~44%)",
+      "ppl": 18.6335,
+      "ppl_ratio": 1.4473,
+      "stored_bpw": 3.125,
+      "act_sparsity": 0.4482,
+      "eff_read_bpw": 1.7244,
+      "bw_reduction_vs_q4_4p25": 2.46,
+      "quant_sec": 254.1,
+      "eval_sec": 78.4
+    }
+  ]
+}
