@@ -503,5 +503,106 @@
     ],
     "dense_ppl": 12.58227666842826,
     "elapsed_min": 39.31
+  },
+  "Qwen3.8-27B": {
+    "model_id": "Qwen/Qwen3.8-27B",
+    "num_layers": 64,
+    "hidden_size": 5120,
+    "intermediate_size": 17408,
+    "n_batches": 4,
+    "batch_size": 2,
+    "seq_len": 512,
+    "runs": [
+      {
+        "label": "Dense FP32",
+        "kind": "dense",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 8.1343,
+        "ratio": 1.0
+      },
+      {
+        "label": "ALL H-W4A4 INT4",
+        "kind": "h_int4",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 8.4372,
+        "ratio": 1.0372
+      },
+      {
+        "label": "ALL H-W5A5 INT5",
+        "kind": "h_int5",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 8.226,
+        "ratio": 1.0113
+      },
+      {
+        "label": "ALL H-W6A6 INT6",
+        "kind": "h_int6",
+        "K": 1,
+        "sparsity": 0.0,
+        "ppl": 8.1558,
+        "ratio": 1.0026
+      },
+      {
+        "label": "ALL HS-Sobol K=16",
+        "kind": "h_sobol_sm",
+        "K": 16,
+        "sparsity": 0.0,
+        "ppl": 9.2757,
+        "ratio": 1.1403
+      },
+      {
+        "label": "ALL HS-Sobol K=32",
+        "kind": "h_sobol_sm",
+        "K": 32,
+        "sparsity": 0.0,
+        "ppl": 8.3349,
+        "ratio": 1.0247
+      },
+      {
+        "label": "ALL HS-Sobol K=64",
+        "kind": "h_sobol_sm",
+        "K": 64,
+        "sparsity": 0.0,
+        "ppl": 8.2269,
+        "ratio": 1.0114
+      },
+      {
+        "label": "Bi-Spike 50% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.5,
+        "ppl": 8.2259,
+        "ratio": 1.0113
+      },
+      {
+        "label": "Bi-Spike 70% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.7,
+        "ppl": 8.6122,
+        "ratio": 1.0587
+      },
+      {
+        "label": "Bi-Spike 80% (0-shot)",
+        "kind": "bispike",
+        "K": 0,
+        "sparsity": 0.8,
+        "ppl": 9.3242,
+        "ratio": 1.1463
+      },
+      {
+        "label": "One-Sided 0.0 (0-shot)",
+        "kind": "onesided",
+        "K": 0,
+        "sparsity": 0.0,
+        "ppl": 7448.692,
+        "ratio": 915.7098
+      }
+    ],
+    "dense_ppl": 8.13433701673661,
+    "elapsed_min": 60.61
   }
 }

@@ -1,8 +1,8 @@
 # Stochastic Spiking LLMs (`HS-Sobol-SC` & Magnitude Bi-Spiking)
 
 **Two Companion Guides (Broad & Accessible):**
-1. **Paper 1 — Multiplier-Free Stochastic Computing:** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — *Multiplier-Free LLMs with Hadamard Sign-Magnitude Sobol Stochastic Computing (`HS-Sobol-SC`)* (124M → 14B/27B scaling, native AMD `gfx906` HIP & AVX-512 kernels, `1.81–1.83×` end-to-end GPU decode speedup, MMLU-Pro / HumanEval / GSM8K / LiveBench).
-2. **Paper 2 — Spiking SwiGLU Sparsity:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — *Fixing Spiking SwiGLU LLMs: Two-Sided Magnitude Bi-Spiking (`Bi-Spike`)* (negative-lobe diagnosis, `14.5×` smaller spiking PPL tax, 0.5B → 14B/27B zero-shot scaling, real CPU/GPU column-skipping speedups & honest Amdahl's Law analysis, and `13.7×` bit-switching synergy with `HS-Sobol-SC`).
+1. **Paper 1 — Multiplier-Free Stochastic Computing:** [experiments/sc_snn/PAPER_HS_SOBOL.md](experiments/sc_snn/PAPER_HS_SOBOL.md) — *Multiplier-Free LLMs with Hadamard Sign-Magnitude Sobol Stochastic Computing (`HS-Sobol-SC`)* (10-model `124M → 27B` scaling including 64-layer hybrid `Qwen3.8-27B`, native AMD `gfx906` HIP & AVX-512 kernels, `1.81–1.83×` end-to-end GPU decode speedup, MMLU-Pro / HumanEval / GSM8K / LiveBench).
+2. **Paper 2 — Spiking SwiGLU Sparsity:** [experiments/sc_snn/PAPER_BISPIKE.md](experiments/sc_snn/PAPER_BISPIKE.md) — *Fixing Spiking SwiGLU LLMs: Two-Sided Magnitude Bi-Spiking (`Bi-Spike`)* (negative-lobe diagnosis, `14.5×` smaller spiking PPL tax, `0.5B → 27B` zero-shot scaling, real CPU/GPU column-skipping speedups & honest Amdahl's Law analysis, and `13.7×` bit-switching synergy with `HS-Sobol-SC`).
 
 *(The earlier combined draft is retained at [experiments/sc_snn/PAPER.md](experiments/sc_snn/PAPER.md); exploratory phases are preserved at commit `efed1a5`.)*
 

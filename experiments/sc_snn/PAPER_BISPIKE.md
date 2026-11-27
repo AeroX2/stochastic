@@ -70,9 +70,9 @@ In practice, we test two variants ([ops.py](file:///home/james/stochastic/experi
 
 ---
 
-## 2. Experimental Proof #1: Zero-Shot Scaling Across 6 Modern Models (0.5B → 27B)
+## 2. Experimental Proof #1: Zero-Shot Scaling Across 7 Modern Models (0.5B → 27B)
 
-First, what happens if you turn on `Bi-Spike` **completely zero-shot** (no fine-tuning at all!) on pretrained SwiGLU models from `0.5B` up to `14B+` ([large_models_suite.json](file:///home/james/stochastic/experiments/sc_snn/results/large_models_suite.json))?
+First, what happens if you turn on `Bi-Spike` **completely zero-shot** (no fine-tuning at all!) on pretrained SwiGLU models from `0.5B` up to 64-layer `Qwen3.8-27B` ([large_models_suite.json](file:///home/james/stochastic/experiments/sc_snn/results/large_models_suite.json))?
 
 | Model | Params | Dense FP32 | **One-Sided (`h > 0`)** | **Bi-Spike 50% (0-shot)** | **Bi-Spike 70% (0-shot)** | **Bi-Spike 80% (0-shot)** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -82,7 +82,7 @@ First, what happens if you turn on `Bi-Spike` **completely zero-shot** (no fine-
 | Qwen2.5-7B | 7.62B | `10.91` | `6,802` (`624×`) | `11.02` (`+1.1%`) | `11.53` (`+5.7%`) | `12.61` (`+15.7%`) |
 | **Qwen3-8B** | **8.19B** | `13.51` | `782,117` (`57,891×`) | **`13.61` (`+0.7%`)** | **`13.93` (`+3.1%`)** | **`14.36` (`+6.3%`)** |
 | **Qwen3-14B** | **14.8B** | `12.58` | `236,644` (`18,808×`) | **`12.65` (`+0.5%`)** | **`12.77` (`+1.5%`)** | **`13.30` (`+5.7%`)** |
-| *Qwen3.8-27B* | *27B* | *TBD* | *TBD* | *TBD* | *TBD* | *TBD* |
+| **Qwen3.8-27B** *(64L hybrid)* | **27B** | `8.13` | `7,449` (`916×`) | **`8.23` (`+1.1%`)** | **`8.61` (`+5.9%`)** | **`9.32` (`+14.6%`)** |
 
 **Look at that scaling trend!**
 1. One-sided spiking (`h > 0`) **collapses every single model** (`6,800` to `1,539,115` PPL!).
