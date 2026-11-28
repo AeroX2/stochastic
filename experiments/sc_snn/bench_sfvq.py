@@ -28,10 +28,11 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 from experiments.sc_snn.hip_sobol import HipW8A8Linear
 from experiments.sc_snn.ops import block_fwht, get_transformer_blocks
 from experiments.sc_snn.sfvq import (
+    HipNF4LutLinear,
     HipSF2DLinear,
     HipSF4DLinear,
-    HipSparseSF2DDown,
     HipW4A16Linear,
+    HipW4SymLutLinear,
     _get_lib,
     _get_xrot_buf,
     _make_sign,

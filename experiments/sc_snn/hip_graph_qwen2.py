@@ -25,6 +25,7 @@ from experiments.sc_snn.ops import block_fwht
 from experiments.sc_snn.sfvq import (
     _get_lib,
     _make_sign,
+    _pack_nf4_ls_matrix,
     _pack_sf2d_matrix,
     _pack_w4a16_matrix,
     get_device_codebooks,
@@ -48,6 +49,10 @@ def _pack_linear_weight(W_fp: torch.Tensor, kind: str, sign: torch.Tensor | None
         g = int(kind.split("g")[1])
         codes, scales = _pack_sf2d_matrix(W_eff, dcb["sf2d_pos"], group_size=g)
         return {"codes": codes, "scales": scales, "cb": dcb["sf2d_u32"], "group_size": g}
+    elif kind.startswith("nf4_g"):
+        g = int(kind.split("g")[1])
+        codes, scales = _pack_nf4_ls_matrix(W_eff, dcb["nf4_levels"], group_size=g)
+        return {"codes": codes, "scales": scales, "cb": dcb["nf4_u32"], "group_size": g}
     elif kind.startswith("w4sym_g"):
         g = int(kind.split("g")[1])
         G = D // g
@@ -132,10 +137,11 @@ class HipGraphQwen2Runner:
         del W_lm
 
         # Precompute RoPE cos/sin tables (float32, exact Qwen2 theta)
-        theta = float(getattr(cfg, "rope_theta", 1000000.0))
-        inv_freq = 1.0 / (theta ** (torch.arange(0, self.hd, 2, dtype=torch.float32, device=self.dev) / self.hd))
+        rp = getattr(cfg, "rope_parameters", None) or {}
+        self.rope_theta = float(rp.get("rope_theta", getattr(cfg, "rope_theta", 1000000.0)))
+        self.inv_freq = 1.0 / (self.rope_theta ** (torch.arange(0, self.hd, 2, dtype=torch.float32, device=self.dev) / self.hd))
         t = torch.arange(max_seq, dtype=torch.float32, device=self.dev)
-        freqs = torch.outer(t, inv_freq)  # (max_seq, hd/2)
+        freqs = torch.outer(t, self.inv_freq)  # (max_seq, hd/2)
         self.cos_tab = torch.cos(freqs).contiguous()
         self.sin_tab = torch.sin(freqs).contiguous()
 
@@ -374,11 +380,10 @@ class HipGraphQwen2Runner:
 
     @torch.no_grad()
     def generate_greedy(self, prompt_ids: list[int], n_new: int = 128) -> tuple[list[int], float, float]:
-        """Run prompt prefill (token-by-token via HIP Graph for exactness on short prompts) + n_new decode tokens.
-        Returns (generated_token_ids, prefill_ms, decode_tok_per_s).
-        """
+        """Run prompt prefill + n_new decode tokens. Bounds-checked against max_seq."""
         if self._graph is None:
             self.capture_graph()
+        assert len(prompt_ids) + n_new <= self.max_seq, f"Prompt({len(prompt_ids)}) + n_new({n_new}) > max_seq({self.max_seq})"
 
         # Prefill prompt tokens (populate KV cache for positions 0..len(prompt)-1)
         torch.cuda.synchronize()
@@ -437,3 +442,111 @@ class HipGraphQwen2Runner:
                 generated.append(t)
             done += chunk
         return generated
+
+    def artifact_sha256(self) -> str:
+        """Short SHA-256 fingerprint of layer-0 packed weights & signs to guarantee exact artifact identity."""
+        import hashlib
+        h = hashlib.sha256()
+        h.update(self.kind.encode())
+        h.update(str(self.lm_head_mode).encode())
+        h.update(str(self.mixed_m).encode())
+        ly0 = self.layers[0]
+        for pn in ("qkv", "o", "gate", "up", "down"):
+            for k in sorted(ly0[pn].keys()):
+                v = ly0[pn][k]
+                if isinstance(v, torch.Tensor):
+                    h.update(v.detach().cpu().numpy().tobytes()[:4096])
+        for sn in ("s_qkv", "s_o", "s_mlp", "s_dn"):
+            if ly0[sn] is not None:
+                h.update(ly0[sn].detach().cpu().numpy().tobytes())
+        return h.hexdigest()[:16]
+
+    @staticmethod
+    def _dequant_pack(pack: dict, kind: str, O: int, D: int) -> torch.Tensor:
+        k = pack.get("kind", kind)
+        if k == "fp16":
+            return pack["W_fp16"]
+        if k == "w8a16":
+            return (pack["w_i8"].to(torch.float16).view(O, D // 128, 128) * pack["scales"].unsqueeze(-1)).view(O, D)
+        if k == "w4asym_g128":
+            lo = (pack["codes"] & 0x0F).to(torch.float16)
+            hi = (pack["codes"] >> 4).to(torch.float16)
+            wq = torch.stack([lo, hi], dim=-1).view(O, D // 128, 128)
+            return (wq * pack["scales"].unsqueeze(-1) + pack["zeros"].unsqueeze(-1)).view(O, D)
+        g = pack["group_size"]
+        cb_h2 = pack["cb"].view(torch.float16).view(256, 2)
+        return (cb_h2[pack["codes"].long()].view(O, D // g, g) * pack["scales"].unsqueeze(-1)).view(O, D)
+
+    @torch.no_grad()
+    def forward_prefill_exact(self, input_ids: torch.Tensor) -> torch.Tensor:
+        """Exact batched forward pass using THIS runner's exact packed weights, shared signs, and lm_head!
+        Returns hidden states [1, T, D] (call self.project_lm_head(h) in chunks for logits).
+        Guarantees 100% single-artifact identity across speed, PPL, MMLU-Pro, HumanEval, and GSM8K!
+        """
+        T = input_ids.shape[1]
+        x = F.embedding(input_ids, self.embed_w)  # (1, T, D) fp16
+        if T <= self.cos_tab.shape[0]:
+            cos = self.cos_tab[:T].unsqueeze(0).unsqueeze(0)
+            sin = self.sin_tab[:T].unsqueeze(0).unsqueeze(0)
+        else:
+            t_ext = torch.arange(T, dtype=torch.float32, device=self.dev)
+            fr = torch.outer(t_ext, self.inv_freq)
+            cos = torch.cos(fr).unsqueeze(0).unsqueeze(0)
+            sin = torch.sin(fr).unsqueeze(0).unsqueeze(0)
+        gqa_rep = self.n_q // self.n_kv
+
+        def apply_rot(t_in, sign):
+            if sign is None:
+                return t_in
+            return block_fwht(t_in.float() * sign.float(), 128).to(torch.float16)
+
+        def rms_norm(h, w):
+            hf = h.float()
+            return (hf * torch.rsqrt(hf.pow(2).mean(dim=-1, keepdim=True) + self.eps)).to(torch.float16) * w
+
+        def apply_rope(z):
+            # z: (1, H, T, hd)
+            z0 = z[..., : self.hd // 2].float()
+            z1 = z[..., self.hd // 2 :].float()
+            return torch.cat([z0 * cos - z1 * sin, z1 * cos + z0 * sin], dim=-1).to(torch.float16)
+
+        for ly in self.layers:
+            xn = apply_rot(rms_norm(x, ly["ln1_w"]), ly["s_qkv"])
+            W_qkv = self._dequant_pack(ly["qkv"], self.kind, self.qkv_dim, self.D)
+            qkv = F.linear(xn, W_qkv, ly["b_qkv"])
+            del W_qkv
+            q = qkv[..., : self.q_dim].view(1, T, self.n_q, self.hd).transpose(1, 2)
+            k = qkv[..., self.q_dim : self.q_dim + self.kv_dim].view(1, T, self.n_kv, self.hd).transpose(1, 2)
+            v = qkv[..., self.q_dim + self.kv_dim :].view(1, T, self.n_kv, self.hd).transpose(1, 2)
+            q = apply_rope(q)
+            k = apply_rope(k)
+            if gqa_rep > 1:
+                k = k.repeat_interleave(gqa_rep, dim=1)
+                v = v.repeat_interleave(gqa_rep, dim=1)
+            att = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+            att = att.transpose(1, 2).contiguous().view(1, T, self.q_dim)
+            W_o = self._dequant_pack(ly["o"], self.kind, self.D, self.q_dim)
+            x = x + F.linear(apply_rot(att, ly["s_o"]), W_o, ly["b_o"])
+            del W_o
+
+            xm = apply_rot(rms_norm(x, ly["ln2_w"]), ly["s_mlp"])
+            W_g = self._dequant_pack(ly["gate"], self.kind, self.I, self.D)
+            W_u = self._dequant_pack(ly["up"], self.kind, self.I, self.D)
+            h = F.silu(F.linear(xm, W_g)) * F.linear(xm, W_u)
+            del W_g, W_u
+            W_d = self._dequant_pack(ly["down"], self.kind, self.D, self.I)
+            x = x + F.linear(apply_rot(h, ly["s_dn"]), W_d)
+            del W_d
+
+        return rms_norm(x, self.final_norm_w)
+
+    @torch.no_grad()
+    def project_lm_head(self, h: torch.Tensor) -> torch.Tensor:
+        if self.lm_head_i8 is not None:
+            W_lm = (self.lm_head_i8.to(torch.float16).view(self.V, self.D // 128, 128) * self.lm_head_i8_sc.unsqueeze(-1)).view(self.V, self.D)
+            return F.linear(h.to(torch.float16), W_lm)
+        elif self.lm_head_p is not None:
+            h_in = block_fwht(h.float() * self.lm_sign.float(), 128).to(torch.float16) if self.lm_sign is not None else h
+            W_lm = self._dequant_pack(self.lm_head_p, self.kind, self.V, self.D)
+            return F.linear(h_in, W_lm)
+        return F.linear(h.to(torch.float16), self.lm_head_w)

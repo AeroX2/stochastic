@@ -893,7 +893,7 @@ __global__ void residual_add_fp16_kernel(__half* __restrict__ dst, const __half*
     if (i < D) dst[i] = __hadd(dst[i], src[i]);
 }
 
-// Greedy argmax + embedding fetch + pos increment (100% on-device for zero-sync HIP-Graph decode!)
+// Greedy argmax (deterministic lowest-index tie-breaking!) + embedding fetch + pos increment
 __global__ void argmax_and_step_kernel(
     const __half* __restrict__ logits,
     const __half* __restrict__ embed_weight,
@@ -907,19 +907,21 @@ __global__ void argmax_and_step_kernel(
     __shared__ int   s_idx[256];
     const int tid = threadIdx.x;
     float best_v = -1e30f;
-    int best_i = 0;
+    int best_i = V;
     for (int i = tid; i < V; i += 256) {
         float v = __half2float(logits[i]);
-        if (v > best_v) { best_v = v; best_i = i; }
+        if (v > best_v || (v == best_v && i < best_i)) { best_v = v; best_i = i; }
     }
     s_val[tid] = best_v;
     s_idx[tid] = best_i;
     __syncthreads();
     for (int s = 128; s > 0; s >>= 1) {
         if (tid < s) {
-            if (s_val[tid + s] > s_val[tid]) {
-                s_val[tid] = s_val[tid + s];
-                s_idx[tid] = s_idx[tid + s];
+            float ov = s_val[tid + s];
+            int   oi = s_idx[tid + s];
+            if (ov > s_val[tid] || (ov == s_val[tid] && oi < s_idx[tid])) {
+                s_val[tid] = ov;
+                s_idx[tid] = oi;
             }
         }
         __syncthreads();

@@ -1,0 +1,74 @@
+{
+  "HIP-Graph SF-2D-64 g=128 (4.125b)": {
+    "artifact_sha256": "089e430eb481aa30",
+    "humaneval_164_pass1": 60.37,
+    "humaneval_passed": 99,
+    "humaneval_sec": 308.1,
+    "humaneval_tok_s": 38.4,
+    "gsm8k_150_acc": 84.67,
+    "gsm8k_correct": 127,
+    "gsm8k_sec": 526.0,
+    "gsm8k_tok_s": 74.7,
+    "total_sec": 861.7
+  },
+  "HIP-Graph SF-2D-64 g=32 (4.500b)": {
+    "artifact_sha256": "d158448d8fbf6c0e",
+    "humaneval_164_pass1": 65.24,
+    "humaneval_passed": 107,
+    "humaneval_sec": 323.7,
+    "humaneval_tok_s": 36.0,
+    "gsm8k_150_acc": 84.67,
+    "gsm8k_correct": 127,
+    "gsm8k_sec": 545.7,
+    "gsm8k_tok_s": 72.5,
+    "total_sec": 896.7
+  },
+  "HIP-Graph H-NF4+LS g=128 (4.125b)": {
+    "artifact_sha256": "898726616da635c2",
+    "humaneval_164_pass1": 60.98,
+    "humaneval_passed": 100,
+    "humaneval_sec": 305.2,
+    "humaneval_tok_s": 34.6,
+    "gsm8k_150_acc": 87.33,
+    "gsm8k_correct": 131,
+    "gsm8k_sec": 489.3,
+    "gsm8k_tok_s": 72.8,
+    "total_sec": 805.5
+  },
+  "HIP-Graph Q4_0 (4.500b, w8)": {
+    "artifact_sha256": "cc56c926262aed9f",
+    "humaneval_164_pass1": 56.1,
+    "humaneval_passed": 92,
+    "humaneval_sec": 319.7,
+    "humaneval_tok_s": 37.3,
+    "gsm8k_150_acc": 83.33,
+    "gsm8k_correct": 125,
+    "gsm8k_sec": 519.7,
+    "gsm8k_tok_s": 73.7,
+    "total_sec": 849.5
+  },
+  "HIP-Graph H-W4A16-ASYM g=128 (4.25b)": {
+    "artifact_sha256": "f0dc2ea1e7490113",
+    "humaneval_164_pass1": 54.88,
+    "humaneval_passed": 90,
+    "humaneval_sec": 347.4,
+    "humaneval_tok_s": 32.7,
+    "gsm8k_150_acc": 84.0,
+    "gsm8k_correct": 126,
+    "gsm8k_sec": 590.6,
+    "gsm8k_tok_s": 67.3,
+    "total_sec": 949.3
+  },
+  "HIP-Graph W8A16 (8.125b, w8)": {
+    "artifact_sha256": "67787481305bf866",
+    "humaneval_164_pass1": 64.63,
+    "humaneval_passed": 106,
+    "humaneval_sec": 510.5,
+    "humaneval_tok_s": 23.6,
+    "gsm8k_150_acc": 84.67,
+    "gsm8k_correct": 127,
+    "gsm8k_sec": 822.9,
+    "gsm8k_tok_s": 46.2,
+    "total_sec": 1343.7
+  }
+}

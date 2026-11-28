@@ -80,10 +80,26 @@ def get_device_codebooks(device):
                 cb_w4sym[code, 1] = float(hi - 8)
         cb_w4sym_u32 = torch.from_numpy(cb_w4sym.view(np.int32).reshape(256).copy()).to(device)
 
+        # Pack 16-level optimal 1D Gaussian Lloyd-Max scalar codebook (Max 1960, exact N(0,1) 4-bit scalar!)
+        # Gives the strongest possible separable 1D Gaussian scalar control (H-NF4+LS) inside the EXACT SAME 1 KB LUT kernel!
+        lloyd16 = np.array([
+            -2.7326, -2.0690, -1.6180, -1.2562, -0.9423, -0.6568, -0.3880, -0.1284,
+             0.1284,  0.3880,  0.6568,  0.9423,  1.2562,  1.6180,  2.0690,  2.7326,
+        ], dtype=np.float32)
+        cb_nf4 = np.zeros((256, 2), dtype=np.float16)
+        for lo in range(16):
+            for hi in range(16):
+                code = (hi << 4) | lo
+                cb_nf4[code, 0] = lloyd16[lo]
+                cb_nf4[code, 1] = lloyd16[hi]
+        cb_nf4_u32 = torch.from_numpy(cb_nf4.view(np.int32).reshape(256).copy()).to(device)
+
         _CB_DEV_CACHE[device] = {
             "sf2d_pos": cbs["sf2d_64"].to(device=device, dtype=torch.float32),
             "sf2d_u32": cb256_u32,
             "w4sym_u32": cb_w4sym_u32,
+            "nf4_levels": torch.from_numpy(lloyd16).to(device=device, dtype=torch.float32),
+            "nf4_u32": cb_nf4_u32,
             "sf4d_pos": cbs["sf4d_256"].to(device=device, dtype=torch.float32),
             "sf4d_u64": cb4_u64,
         }
@@ -91,10 +107,11 @@ def get_device_codebooks(device):
 
 
 def _get_xrot_buf(device, need):
-    buf = _SCRATCH_X.get(device)
+    key = (device, torch.cuda.current_stream(device).cuda_stream)
+    buf = _SCRATCH_X.get(key)
     if buf is None or buf.numel() < need:
         buf = torch.empty(max(need, buf.numel() if buf is not None else 0), dtype=torch.float16, device=device)
-        _SCRATCH_X[device] = buf
+        _SCRATCH_X[key] = buf
     return buf
 
 
@@ -132,6 +149,27 @@ def _pack_sf2d_matrix(W_fp: torch.Tensor, c2_pos: torch.Tensor, group_size: int 
     codes = ((idx << 2) | (s1 << 1) | s0).view(O, D // 2).contiguous()
     scales = sc_opt.to(torch.float16).contiguous()
     return codes, scales
+
+
+def _pack_nf4_ls_matrix(W_fp: torch.Tensor, levels16: torch.Tensor, group_size: int = 128):
+    """16-level optimal 1D Gaussian Lloyd-Max scalar quantization + 1-step exact LS scale refinement!
+    Exact same bit budget (4.125 bpw g=128 / 4.500 bpw g=32) and exact same 1 KB half2 LUT kernel as SF-2D-64.
+    Isolates the pure 2D joint vector quantization gain cleanly!
+    """
+    O, D = W_fp.shape
+    assert D % group_size == 0 and group_size in (128, 64, 32)
+    G = D // group_size
+    Wg = W_fp.float().view(O, G, group_size)
+    sc = Wg.pow(2).mean(dim=-1, keepdim=True).sqrt().clamp(min=1e-8)
+    Wn = (Wg / sc).reshape(-1)
+    # Nearest 1D Lloyd-Max centroid via midpoints (fast & exact)
+    mids = 0.5 * (levels16[:-1] + levels16[1:])
+    idx = torch.bucketize(Wn, mids).to(torch.uint8)
+    q = levels16[idx.long()].view(O, G, group_size)
+    sc_opt = (Wg * q).sum(dim=-1) / q.pow(2).sum(dim=-1).clamp(min=1e-8)
+    idx2 = idx.view(O, D // 2, 2)
+    codes = (idx2[..., 0] | (idx2[..., 1] << 4)).contiguous()
+    return codes, sc_opt.to(torch.float16).contiguous()
 
 
 def _pack_sf4d_matrix(W_fp: torch.Tensor, c4_pos: torch.Tensor):
@@ -192,7 +230,7 @@ class HipSF2DLinear(nn.Module):
         codes, scales = _pack_sf2d_matrix(W_rot, dcb["sf2d_pos"], group_size=self.group_size)
         self.register_buffer("W_codes", codes)
         self.register_buffer("W_scales", scales)
-        self._cb256 = dcb["sf2d_u32"]
+        self.register_buffer("_cb256", dcb["sf2d_u32"].clone())
 
     @torch.no_grad()
     def forward(self, x: torch.Tensor) -> torch.Tensor:
@@ -262,7 +300,29 @@ class HipW4SymLutLinear(HipSF2DLinear):
         codes = (q2[..., 0] | (q2[..., 1] << 4)).contiguous()
         self.register_buffer("W_codes", codes)
         self.register_buffer("W_scales", sc.squeeze(-1).to(torch.float16).contiguous())
-        self._cb256 = get_device_codebooks(dev)["w4sym_u32"]
+        self.register_buffer("_cb256", get_device_codebooks(dev)["w4sym_u32"].clone())
+
+
+class HipNF4LutLinear(HipSF2DLinear):
+    """Bit-matched & kernel-matched 16-level 1D Gaussian Lloyd-Max scalar + LS scale control!
+    Executes the EXACT SAME 1 KB half2 LUT HIP kernel as HipSF2DLinear (isolates pure 2D VQ gain)."""
+
+    def __init__(self, base: nn.Linear, seed: int = 42, group_size: int = 128, pre_rotated_input: bool = False):
+        nn.Module.__init__(self)
+        W = base.weight.detach().contiguous()
+        self.out_features, self.in_features = W.shape
+        self.group_size = int(group_size)
+        self.pre_rotated_input = pre_rotated_input
+        dev = W.device
+        self.register_buffer("bias", base.bias.detach().to(torch.float16).contiguous() if base.bias is not None else None)
+        sign = _make_sign(self.in_features, seed, dev)
+        self.register_buffer("sign", sign)
+        W_rot = block_fwht(W.float() * sign.float(), 128)
+        dcb = get_device_codebooks(dev)
+        codes, scales = _pack_nf4_ls_matrix(W_rot, dcb["nf4_levels"], group_size=self.group_size)
+        self.register_buffer("W_codes", codes)
+        self.register_buffer("W_scales", scales)
+        self.register_buffer("_cb256", dcb["nf4_u32"].clone())
 
 
 class HipSF4DLinear(nn.Module):

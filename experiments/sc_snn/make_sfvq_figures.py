@@ -1,5 +1,12 @@
-"""Generate publication-quality 300 DPI figures for the SF-2D-64 breakthrough + HS-Sobol post-mortem.
-Reads exclusively from verified JSON artifacts in experiments/sc_snn/results/.
+"""Generate publication-quality 300 DPI figures from strictly verified single-artifact JSONs.
+
+Zero hardcoded arrays. Every point traces directly to:
+  - experiments/sc_snn/results/unified_qwen7b.json
+  - experiments/sc_snn/results/unified_qwen15b.json
+  - experiments/sc_snn/results/unified_qwen7b_gen.json
+  - experiments/sc_snn/results/real_weight_microbench.json
+  - experiments/sc_snn/results/llama_bench_15b_7b.json
+  - experiments/sc_snn/results/gpu_same_code_control.json
 """
 
 import json
@@ -11,10 +18,10 @@ import matplotlib.pyplot as plt
 
 plt.rcParams.update({
     "font.family": "DejaVu Sans",
-    "font.size": 10.5,
-    "axes.titlesize": 12,
+    "font.size": 10.2,
+    "axes.titlesize": 11.8,
     "axes.titleweight": "bold",
-    "axes.labelsize": 10.5,
+    "axes.labelsize": 10.2,
     "axes.grid": True,
     "grid.alpha": 0.25,
     "grid.linestyle": "--",
@@ -26,163 +33,150 @@ plt.rcParams.update({
 os.makedirs("figures", exist_ok=True)
 
 
+def compute_pareto_frontier(points):
+    """Exact non-dominated frontier: maximize x (tok/s), minimize y (PPL)."""
+    # Sort descending by speed x, then ascending by PPL y
+    srt = sorted(points, key=lambda p: (-p[0], p[1]))
+    front = []
+    best_y = float("inf")
+    for x, y in srt:
+        if y < best_y - 1e-9:
+            front.append((x, y))
+            best_y = y
+    front.sort(key=lambda p: p[0])
+    return [p[0] for p in front], [p[1] for p in front]
+
+
 def fig10_pareto():
-    e2e = json.load(open("experiments/sc_snn/results/hip_graph_e2e_15b_7b.json"))
+    u7  = json.load(open("experiments/sc_snn/results/unified_qwen7b.json"))
+    u15 = json.load(open("experiments/sc_snn/results/unified_qwen15b.json"))
     lb  = json.load(open("experiments/sc_snn/results/llama_bench_15b_7b.json"))
-    p15 = json.load(open("experiments/sc_snn/results/qwen15b_100k_ppl_ablation.json"))
-    p7  = json.load(open("experiments/sc_snn/results/qwen7b_ppl_mmlu.json"))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.4))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 5.6))
 
-    # --- Panel A: Qwen2.5-7B-Instruct ---
+    # --- Panel A: Qwen2.5-7B-Instruct (strictly non-overlapping 102,300 unique tokens, depth-0 tg128) ---
+    d7 = u7["Dense FP16 (HF)"]["ppl_100k"]
     pts7 = [
-        ("llama.cpp Q4_K_M\n(~4.85b)",     lb["Qwen2.5-7B-Instruct"]["llama.cpp Q4_K_M"]["tg128_tok_s"],
-         p7["llama.cpp Q4_K_M GGUF (~4.85b)"]["ppl_100k"], p7["llama.cpp Q4_K_M GGUF (~4.85b)"]["ci95"], "#5C6BC0", "s", (-10, 12)),
-        ("llama.cpp Q4_0\n(4.50b)",        lb["Qwen2.5-7B-Instruct"]["llama.cpp Q4_0"]["tg128_tok_s"],
-         p7["llama.cpp Q4_0 GGUF (4.50b)"]["ppl_100k"],    p7["llama.cpp Q4_0 GGUF (4.50b)"]["ci95"],    "#7E57C2", "s", (-12, 12)),
-        ("H-W4A16-ASYM\n(4.25b)",          e2e["Qwen2.5-7B-Instruct"]["HIP-Graph H-W4A16-ASYM (4.250b, w8 lmh)"]["tg128_tok_s"],
-         p7["H-W4A16-ASYM g=128 (4.250b, w8)"]["ppl_100k"], p7["H-W4A16-ASYM g=128 (4.250b, w8)"]["ci95"], "#E67E22", "^", (-14, 12)),
-        ("H-W4A16-SYM\n(4.125b, ctrl)",    e2e["Qwen2.5-7B-Instruct"]["HIP-Graph H-W4A16-SYM (4.125b, w8 lmh)"]["tg128_tok_s"],
-         p7["H-W4A16-SYM g=128 (4.125b, w8)"]["ppl_100k"], p7["H-W4A16-SYM g=128 (4.125b, w8)"]["ci95"], "#D32F2F", "v", (-32, 14)),
-        ("SF-2D-64 g=128\n(4.125b, Ours)", e2e["Qwen2.5-7B-Instruct"]["HIP-Graph SF-2D-64 g=128 (4.125b, w8)"]["tg128_tok_s"],
-         p7["SF-2D-64 g=128 (4.125b, w8 lmh)"]["ppl_100k"], p7["SF-2D-64 g=128 (4.125b, w8 lmh)"]["ci95"], "#00897B", "*", (8, 12)),
-        ("SF-2D-64 g=32\n(4.50b, Ours)",   e2e["Qwen2.5-7B-Instruct"]["HIP-Graph SF-2D-64 g=32  (4.500b, w8)"]["tg128_tok_s"],
-         p7["SF-2D-64 g=32  (4.500b, w8 lmh)"]["ppl_100k"], p7["SF-2D-64 g=32  (4.500b, w8 lmh)"]["ci95"], "#00ACC1", "D", (-86, 10)),
+        ("llama.cpp Q4_K_M\n(~4.85b)",      lb["Qwen2.5-7B-Instruct"]["llama.cpp Q4_K_M"]["tg128_tok_s"], u7["llama.cpp Q4_K_M GGUF"]["ppl_100k"], u7["llama.cpp Q4_K_M GGUF"]["ci95"], "#5C6BC0", "s", (6, 12)),
+        ("llama.cpp Q4_0\n(4.50b)",         lb["Qwen2.5-7B-Instruct"]["llama.cpp Q4_0"]["tg128_tok_s"],   u7["llama.cpp Q4_0 GGUF"]["ppl_100k"],   u7["llama.cpp Q4_0 GGUF"]["ci95"],   "#7E57C2", "s", (-48, 22)),
+        ("HIP-Graph H-W4A16-ASYM\n(4.25b)", u7["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["ppl_100k"], u7["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["ci95"], "#E67E22", "^", (-44, 24)),
+        ("HIP-Graph H-W4A16-SYM\n(4.125b)", u7["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["ppl_100k"], u7["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["ci95"], "#D32F2F", "v", (-76, -26)),
+        ("HIP-Graph H-NF4+LS\n(4.125b, 1D)",u7["HIP-Graph H-NF4+LS g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph H-NF4+LS g=128 (4.125b)"]["ppl_100k"], u7["HIP-Graph H-NF4+LS g=128 (4.125b)"]["ci95"], "#8D6E63", "o", (-86, 22)),
+        ("HIP-Graph Q4_0\n(4.50b)",         u7["HIP-Graph Q4_0 (4.500b, w8)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph Q4_0 (4.500b, w8)"]["ppl_100k"], u7["HIP-Graph Q4_0 (4.500b, w8)"]["ci95"], "#AB47BC", "s", (10, 18)),
+        ("SF-2D-64 g=128\n(4.125b, Ours)",  u7["HIP-Graph SF-2D-64 g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph SF-2D-64 g=128 (4.125b)"]["ppl_100k"], u7["HIP-Graph SF-2D-64 g=128 (4.125b)"]["ci95"], "#00897B", "*", (10, -32)),
+        ("SF-2D-64 g=32\n(4.50b, Ours)",    u7["HIP-Graph SF-2D-64 g=32 (4.500b)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph SF-2D-64 g=32 (4.500b)"]["ppl_100k"], u7["HIP-Graph SF-2D-64 g=32 (4.500b)"]["ci95"], "#00ACC1", "D", (-14, -40)),
+        ("SF-2D-64-M\n(4.46b, Ours)",       u7["HIP-Graph SF-2D-64-M (4.46b, w8)"]["speed"]["tg128_depth0_tok_s"], u7["HIP-Graph SF-2D-64-M (4.46b, w8)"]["ppl_100k"], u7["HIP-Graph SF-2D-64-M (4.46b, w8)"]["ci95"], "#2E7D32", "P", (-82, -32)),
     ]
-    if "HIP-Graph SF-2D-64-M mixed (~4.55b, w8)" in e2e["Qwen2.5-7B-Instruct"]:
-        pts7.append((
-            "SF-2D-64-M\n(~4.55b, Ours)",
-            e2e["Qwen2.5-7B-Instruct"]["HIP-Graph SF-2D-64-M mixed (~4.55b, w8)"]["tg128_tok_s"],
-            p7["SF-2D-64-M mixed (~4.55b, w8 lmh)"]["ppl_100k"],
-            p7["SF-2D-64-M mixed (~4.55b, w8 lmh)"]["ci95"],
-            "#2E7D32", "P", (-24, -38)
-        ))
-
-    dense7 = p7["Dense FP16 (16.00 bpw)"]["ppl_100k"]
-    ax1.axhline(dense7, color="#37474F", linestyle=":", linewidth=1.3, label=f"Dense FP16 PPL = {dense7:.3f}")
+    ax1.axhline(d7, color="#37474F", linestyle=":", linewidth=1.3, label=f"Dense FP16 PPL = {d7:.3f}")
     for lbl, x, y, ci, col, mk, off in pts7:
-        sz = 230 if mk == "*" else 110
-        yerr = [[y - dense7 * ci[0]], [dense7 * ci[1] - y]]
-        ax1.errorbar(x, y, yerr=yerr, fmt=mk, color=col, markersize=13 if mk == "*" else 8.5,
-                     ecolor=col, elinewidth=1.4, capsize=3.5, zorder=5)
-        ax1.annotate(lbl, (x, y), xytext=off, textcoords="offset points", fontsize=8.5,
+        yerr = [[max(0.0, y - d7 * ci[0])], [max(0.0, d7 * ci[1] - y)]]
+        ax1.errorbar(x, y, yerr=yerr, fmt=mk, color=col, markersize=12.5 if mk == "*" else 7.8,
+                     ecolor=col, elinewidth=1.2, capsize=3, zorder=5)
+        ax1.annotate(lbl, (x, y), xytext=off, textcoords="offset points", fontsize=7.8,
                      fontweight="bold" if "Ours" in lbl else "normal", color=col,
                      arrowprops=dict(arrowstyle="-", color=col, alpha=0.45, lw=0.8))
-    # Draw Pareto frontier connecting Q4_K_M -> SF-2D-64-M -> SF-2D-64 g=128
-    px = [pts7[0][1]]
-    py = [pts7[0][2]]
-    if len(pts7) == 7:
-        px.append(pts7[6][1]); py.append(pts7[6][2])
-    px.append(pts7[4][1]); py.append(pts7[4][2])
-    ax1.plot(px, py, color="#00897B", linestyle="--", alpha=0.55, linewidth=1.5, label="Pareto Frontier (lower PPL, higher tok/s)")
-    ax1.set_title("Qwen2.5-7B-Instruct (7.6B): Speed vs. 102k-Token PPL")
-    ax1.set_xlabel("Full-Model Decode Throughput (tok/s, tg128 on Radeon VII) →")
-    ax1.set_ylabel("← 102,300-Token Held-Out Perplexity (lower is better)")
+    fx, fy = compute_pareto_frontier([(p[1], p[2]) for p in pts7])
+    ax1.plot(fx, fy, color="#00897B", linestyle="--", alpha=0.6, linewidth=1.5, label="Exact Pareto Frontier (computed)")
+    ax1.set_title("Qwen2.5-7B-Instruct: Single-Artifact Speed vs. Non-Overlap PPL")
+    ax1.set_xlabel("Depth-0 Decode Throughput (tok/s, tg128 on Radeon VII) →")
+    ax1.set_ylabel("← 102,300 Unique-Token Perplexity (lower is better)")
     ax1.set_xlim(82, 134)
-    ax1.set_ylim(9.72, 10.36)
-    ax1.legend(loc="upper left", fontsize=8.5)
+    ax1.set_ylim(10.05, 10.86)
+    ax1.legend(loc="upper left", fontsize=8.2)
 
     # --- Panel B: Qwen2.5-1.5B ---
-    dense15 = p15["Dense FP16 (16.00 bpw)"]["ppl"]
+    d15 = u15["Dense FP16 (HF)"]["ppl_100k"]
     pts15 = [
-        ("llama.cpp Q4_K_M\n(~4.85b)", lb["Qwen2.5-1.5B"]["llama.cpp Q4_K_M"]["tg128_tok_s"],
-         p15["llama.cpp Q4_K_M GGUF (~4.8b)"]["ppl"], p15["llama.cpp Q4_K_M GGUF (~4.8b)"]["ci95"], "#5C6BC0", "s", (6, 8)),
-        ("llama.cpp Q4_0\n(4.50b)",    lb["Qwen2.5-1.5B"]["llama.cpp Q4_0"]["tg128_tok_s"],
-         p15["llama.cpp Q4_0 GGUF (4.50b)"]["ppl"], p15["llama.cpp Q4_0 GGUF (4.50b)"]["ci95"], "#7E57C2", "s", (-16, 12)),
-        ("H-W4A16-ASYM\n(4.25b)",      e2e["Qwen2.5-1.5B"]["HIP-Graph H-W4A16-ASYM (4.250b, w8 lmh)"]["tg128_tok_s"],
-         p15["H-W4A16-ASYM g=128 (4.250 bpw)"]["ppl"], p15["H-W4A16-ASYM g=128 (4.250 bpw)"]["ci95"], "#E67E22", "^", (-22, 12)),
-        ("H-W4A16-SYM\n(4.125b, ctrl)",e2e["Qwen2.5-1.5B"]["HIP-Graph H-W4A16-SYM (4.125b, w8 lmh)"]["tg128_tok_s"],
-         p15["H-W4A16-SYM g=128 (4.125 bpw)"]["ppl"], p15["H-W4A16-SYM g=128 (4.125 bpw)"]["ci95"], "#D32F2F", "v", (-55, -24)),
-        ("SF-2D-64 g=128\n(4.125b, Ours)", e2e["Qwen2.5-1.5B"]["HIP-Graph SF-2D-64 g=128 (4.125b, w8)"]["tg128_tok_s"],
-         p15["SF-2D-64 g=128 (4.125 bpw)"]["ppl"], p15["SF-2D-64 g=128 (4.125 bpw)"]["ci95"], "#00897B", "*", (-72, 12)),
-        ("SF-2D-64 g=32\n(4.50b, Ours)", e2e["Qwen2.5-1.5B"]["HIP-Graph SF-2D-64 g=32  (4.500b, w8)"]["tg128_tok_s"],
-         p15["SF-2D-64 g=32  (4.500 bpw)"]["ppl"], p15["SF-2D-64 g=32  (4.500 bpw)"]["ci95"], "#00ACC1", "D", (-64, -34)),
+        ("llama.cpp Q4_K_M\n(~4.85b)",      lb["Qwen2.5-1.5B"]["llama.cpp Q4_K_M"]["tg128_tok_s"], u15["llama.cpp Q4_K_M GGUF"]["ppl_100k"], u15["llama.cpp Q4_K_M GGUF"]["ci95"], "#5C6BC0", "s", (6, 10)),
+        ("llama.cpp Q4_0\n(4.50b)",         lb["Qwen2.5-1.5B"]["llama.cpp Q4_0"]["tg128_tok_s"],   u15["llama.cpp Q4_0 GGUF"]["ppl_100k"],   u15["llama.cpp Q4_0 GGUF"]["ci95"],   "#7E57C2", "s", (-16, 20)),
+        ("HIP-Graph H-W4A16-ASYM\n(4.25b)", u15["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["ppl_100k"], u15["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["ci95"], "#E67E22", "^", (-72, 24)),
+        ("HIP-Graph H-W4A16-SYM\n(4.125b)", u15["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["ppl_100k"], u15["HIP-Graph H-W4A16-SYM g=128 (4.125b)"]["ci95"], "#D32F2F", "v", (-76, -24)),
+        ("HIP-Graph H-NF4+LS\n(4.125b, 1D)",u15["HIP-Graph H-NF4+LS g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph H-NF4+LS g=128 (4.125b)"]["ppl_100k"], u15["HIP-Graph H-NF4+LS g=128 (4.125b)"]["ci95"], "#8D6E63", "o", (10, 20)),
+        ("HIP-Graph Q4_0\n(4.50b)",         u15["HIP-Graph Q4_0 (4.500b, w8)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph Q4_0 (4.500b, w8)"]["ppl_100k"], u15["HIP-Graph Q4_0 (4.500b, w8)"]["ci95"], "#AB47BC", "s", (6, 18)),
+        ("SF-2D-64 g=128\n(4.125b, Ours)",  u15["HIP-Graph SF-2D-64 g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph SF-2D-64 g=128 (4.125b)"]["ppl_100k"], u15["HIP-Graph SF-2D-64 g=128 (4.125b)"]["ci95"], "#00897B", "*", (6, -38)),
+        ("SF-2D-64 g=32\n(4.50b, Ours)",    u15["HIP-Graph SF-2D-64 g=32 (4.500b)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph SF-2D-64 g=32 (4.500b)"]["ppl_100k"], u15["HIP-Graph SF-2D-64 g=32 (4.500b)"]["ci95"], "#00ACC1", "D", (-82, -10)),
+        ("SF-2D-64-M\n(4.46b, Ours)",       u15["HIP-Graph SF-2D-64-M (4.46b, w8)"]["speed"]["tg128_depth0_tok_s"], u15["HIP-Graph SF-2D-64-M (4.46b, w8)"]["ppl_100k"], u15["HIP-Graph SF-2D-64-M (4.46b, w8)"]["ci95"], "#2E7D32", "P", (-72, -34)),
     ]
-    ax2.axhline(dense15, color="#37474F", linestyle=":", linewidth=1.3, label=f"Dense FP16 PPL = {dense15:.3f}")
+    ax2.axhline(d15, color="#37474F", linestyle=":", linewidth=1.3, label=f"Dense FP16 PPL = {d15:.3f}")
     for lbl, x, y, ci, col, mk, off in pts15:
-        yerr = [[y - dense15 * ci[0]], [dense15 * ci[1] - y]]
-        ax2.errorbar(x, y, yerr=yerr, fmt=mk, color=col, markersize=13 if mk == "*" else 8.5,
-                     ecolor=col, elinewidth=1.4, capsize=3.5, zorder=5)
-        ax2.annotate(lbl, (x, y), xytext=off, textcoords="offset points", fontsize=8.5,
+        yerr = [[max(0.0, y - d15 * ci[0])], [max(0.0, d15 * ci[1] - y)]]
+        ax2.errorbar(x, y, yerr=yerr, fmt=mk, color=col, markersize=12.5 if mk == "*" else 7.8,
+                     ecolor=col, elinewidth=1.2, capsize=3, zorder=5)
+        ax2.annotate(lbl, (x, y), xytext=off, textcoords="offset points", fontsize=7.8,
                      fontweight="bold" if "Ours" in lbl else "normal", color=col,
                      arrowprops=dict(arrowstyle="-", color=col, alpha=0.45, lw=0.8))
-    ax2.plot([pts15[0][1], pts15[5][1], pts15[4][1]], [pts15[0][2], pts15[5][2], pts15[4][2]],
-             color="#00897B", linestyle="--", alpha=0.55, linewidth=1.5, label="Pareto Frontier")
-    ax2.set_title("Qwen2.5-1.5B (1.5B): Speed vs. 102k-Token PPL")
-    ax2.set_xlabel("Full-Model Decode Throughput (tok/s, tg128 on Radeon VII) →")
-    ax2.set_ylabel("← 102,300-Token Held-Out Perplexity (lower is better)")
-    ax2.set_xlim(220, 336)
-    ax2.set_ylim(10.50, 12.25)
-    ax2.legend(loc="upper left", fontsize=8.5)
+    fx2, fy2 = compute_pareto_frontier([(p[1], p[2]) for p in pts15])
+    ax2.plot(fx2, fy2, color="#00897B", linestyle="--", alpha=0.6, linewidth=1.5, label="Exact Pareto Frontier (computed)")
+    ax2.set_title("Qwen2.5-1.5B: Single-Artifact Speed vs. Non-Overlap PPL")
+    ax2.set_xlabel("Depth-0 Decode Throughput (tok/s, tg128 on Radeon VII) →")
+    ax2.set_ylabel("← 102,300 Unique-Token Perplexity (lower is better)")
+    ax2.set_xlim(220, 365)
+    ax2.set_ylim(11.25, 13.05)
+    ax2.legend(loc="upper left", fontsize=8.2)
 
-    fig.suptitle("Zero-Data Hadamard SF-2D-64 Advances the Speed–Quality Frontier on AMD Radeon VII (gfx906)",
-                 fontsize=13, fontweight="bold", y=1.01)
+    fig.suptitle("Single-Artifact Speed–Quality Trade-off on AMD Radeon VII (Including Same-Runtime Q4_0 & 1D H-NF4+LS)",
+                 fontsize=12.6, fontweight="bold", y=1.01)
     fig.tight_layout()
     fig.savefig("figures/fig10_sfvq_pareto.png", dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
 def fig11_speed_and_bw():
-    e2e = json.load(open("experiments/sc_snn/results/hip_graph_e2e_15b_7b.json"))
+    rm  = json.load(open("experiments/sc_snn/results/real_weight_microbench.json"))
+    u7  = json.load(open("experiments/sc_snn/results/unified_qwen7b.json"))
     lb  = json.load(open("experiments/sc_snn/results/llama_bench_15b_7b.json"))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.4))
 
-    # Left: Single-layer N=1 HBM2 Bandwidth (from verified bench_tune2 on Radeon VII)
-    shapes = ["1.5B\n8960×1536", "3B\n11008×2048", "7B\n18944×3584", "8B\n12288×4096", "14B\n17408×5120"]
-    bw_sf128 = [446, 478, 689, 481, 661]
-    bw_sf64  = [478, 488, 674, 485, 667]
-    bw_w4    = [434, 450, 561, 451, 570]
-    bw_fus   = [552, 543, 656, 559, 638]
-    x = np.arange(len(shapes))
-    w = 0.20
-    ax1.bar(x - 1.5*w, bw_w4,    w, label="H-W4A16-ASYM (tuned)", color="#E67E22")
-    ax1.bar(x - 0.5*w, bw_sf128, w, label="SF-2D-64 g=128 (4.125b)", color="#00897B")
-    ax1.bar(x + 0.5*w, bw_sf64,  w, label="SF-2D-64 g=64 (4.25b)", color="#26A69A")
-    ax1.bar(x + 1.5*w, bw_fus,   w, label="Fused SF-2D Gate+Up+SiLU", color="#004D40")
-    ax1.axhline(444, color="#5C6BC0", linestyle="--", linewidth=1.4, label="llama.cpp Radeon VII sustained (~444 GB/s)")
-    ax1.set_xticks(x); ax1.set_xticklabels(shapes, fontsize=8.4)
-    ax1.set_ylabel("Effective HBM2 Bandwidth (GB/s)")
-    ax1.set_title("Single-Layer N=1 Decode Bandwidth (1 TB/s Peak HBM2)")
-    ax1.set_ylim(0, 880)
-    for i in range(len(shapes)):
-        ax1.text(x[i] - 0.5*w, bw_sf128[i] + 12, str(bw_sf128[i]), ha="center", va="bottom", fontsize=8.2, fontweight="bold", color="#00695C")
-    ax1.legend(loc="upper left", fontsize=8.1, ncol=2)
+    # Left: Real packed-weight single-layer N=1 effective bandwidth (100% from real_weight_microbench.json!)
+    layer_keys = [
+        ("1.5B gate\n8960×1536",  "1.5B L12 gate (8960x1536)"),
+        ("1.5B down\n1536×8960",  "1.5B L12 down (1536x8960)"),
+        ("7B q_proj\n3584×3584",  "7B L14 q_proj (3584x3584)"),
+        ("7B gate\n18944×3584",   "7B L14 gate (18944x3584)"),
+        ("7B down\n3584×18944",   "7B L14 down (3584x18944)"),
+    ]
+    x = np.arange(len(layer_keys))
+    w = 0.18
+    for idx, (lbl, mkey, col) in enumerate([
+        ("H-W4A16-ASYM (4.25b)",   "H-W4A16-ASYM (4.250b, real wts)",    "#E67E22"),
+        ("H-NF4+LS (4.125b, 1D)",  "H-NF4+LS (4.125b, real wts)",        "#8D6E63"),
+        ("SF-2D-64 g=128 (4.125b)","SF-2D-64 g=128 (4.125b, real wts)",  "#00897B"),
+        ("SF-2D-64 g=32 (4.50b)",  "SF-2D-64 g=32 (4.500b, real wts)",   "#00ACC1"),
+    ]):
+        vals = [rm["layers"][lk][mkey]["gbs"] for _, lk in layer_keys]
+        off = (idx - 1.5) * w
+        bars = ax1.bar(x + off, vals, w, label=lbl, color=col)
+        if "SF-2D-64 g=32" in lbl:
+            for b, v in zip(bars, vals):
+                ax1.text(b.get_x() + b.get_width()/2, v + 8, f"{v:.0f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold", color="#006064")
+    ax1.set_xticks(x); ax1.set_xticklabels([n for n, _ in layer_keys], fontsize=8.4)
+    ax1.set_ylabel("Effective Weight Bandwidth (GB/s, real packed weights)")
+    ax1.set_title("Single-Layer N=1 Bandwidth on Real Packed Qwen2.5 Weights")
+    ax1.set_ylim(0, 740)
+    ax1.legend(loc="upper left", fontsize=8.2, ncol=2)
 
-    # Right: Full-Model E2E tok/s on Qwen2.5-7B-Instruct (bar chart with exact speedups)
-    d7 = e2e["Qwen2.5-7B-Instruct"]
+    # Right: Full-Model Single-Artifact E2E tg128 (honestly showing HIP-Graph Q4_0 alongside SF-2D-64 & llama.cpp!)
     l7 = lb["Qwen2.5-7B-Instruct"]
-    labels = [
-        "llama.cpp\nQ8_0",
-        "llama.cpp\nQ4_K_M",
-        "llama.cpp\nQ4_0",
-        "HIP-Graph\nH-W4A16-ASYM",
-        "HIP-Graph\nSF-2D-64-M\n(Ours)",
-        "HIP-Graph\nSF-2D-64 g=32\n(Ours)",
-        "HIP-Graph\nSF-2D-64 g=128\n(Ours)",
+    rows = [
+        ("llama.cpp Q8_0",           l7["llama.cpp Q8_0"]["tg128_tok_s"], "#90A4AE"),
+        ("llama.cpp Q4_K_M",         l7["llama.cpp Q4_K_M"]["tg128_tok_s"], "#5C6BC0"),
+        ("llama.cpp Q4_0",           l7["llama.cpp Q4_0"]["tg128_tok_s"], "#7E57C2"),
+        ("HIP-Graph H-W4A16-ASYM",   u7["HIP-Graph H-W4A16-ASYM g=128 (4.25b)"]["speed"]["tg128_depth0_tok_s"], "#E67E22"),
+        ("HIP-Graph SF-2D-64-M",     u7["HIP-Graph SF-2D-64-M (4.46b, w8)"]["speed"]["tg128_depth0_tok_s"], "#2E7D32"),
+        ("HIP-Graph SF-2D-64 g=32",  u7["HIP-Graph SF-2D-64 g=32 (4.500b)"]["speed"]["tg128_depth0_tok_s"], "#00ACC1"),
+        ("HIP-Graph H-NF4+LS g=128", u7["HIP-Graph H-NF4+LS g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], "#8D6E63"),
+        ("HIP-Graph SF-2D-64 g=128", u7["HIP-Graph SF-2D-64 g=128 (4.125b)"]["speed"]["tg128_depth0_tok_s"], "#00897B"),
+        ("HIP-Graph Q4_0 (same rt)", u7["HIP-Graph Q4_0 (4.500b, w8)"]["speed"]["tg128_depth0_tok_s"], "#AB47BC"),
     ]
-    vals = [
-        l7["llama.cpp Q8_0"]["tg128_tok_s"],
-        l7["llama.cpp Q4_K_M"]["tg128_tok_s"],
-        l7["llama.cpp Q4_0"]["tg128_tok_s"],
-        d7["HIP-Graph H-W4A16-ASYM (4.250b, w8 lmh)"]["tg128_tok_s"],
-        d7.get("HIP-Graph SF-2D-64-M mixed (~4.55b, w8)", {}).get("tg128_tok_s", 114.0),
-        d7["HIP-Graph SF-2D-64 g=32  (4.500b, w8)"]["tg128_tok_s"],
-        d7["HIP-Graph SF-2D-64 g=128 (4.125b, w8)"]["tg128_tok_s"],
-    ]
-    cols = ["#90A4AE", "#5C6BC0", "#7E57C2", "#E67E22", "#2E7D32", "#00ACC1", "#00897B"]
-    y_pos = np.arange(len(labels))
-    bars = ax2.barh(y_pos, vals, color=cols, height=0.62)
-    ax2.set_yticks(y_pos); ax2.set_yticklabels(labels, fontsize=8.8)
-    ax2.set_xlabel("Full 28-Layer End-to-End Decode Speed (tok/s, tg128)")
-    ax2.set_title("Qwen2.5-7B-Instruct Full-Model E2E Throughput (Radeon VII)")
-    ax2.set_xlim(0, 168)
-    q4_0_base = l7["llama.cpp Q4_0"]["tg128_tok_s"]
-    for bar, v in zip(bars, vals):
-        pct = (v / q4_0_base - 1.0) * 100.0
-        tag = f" ({pct:+.1f}% vs Q4_0)" if v > q4_0_base + 1 else ""
-        ax2.text(v + 1.5, bar.get_y() + bar.get_height()/2, f"{v:.1f} tok/s{tag}",
-                 va="center", fontsize=8.5, fontweight="bold" if v > 110 else "normal")
+    y_pos = np.arange(len(rows))
+    bars2 = ax2.barh(y_pos, [r[1] for r in rows], color=[r[2] for r in rows], height=0.64)
+    ax2.set_yticks(y_pos); ax2.set_yticklabels([r[0] for r in rows], fontsize=8.5)
+    ax2.set_xlabel("Depth-0 Decode Throughput (tok/s, tg128 on Radeon VII)")
+    ax2.set_title("Qwen2.5-7B-Instruct E2E Speed: Separating Runtime vs Quantizer")
+    ax2.set_xlim(0, 148)
+    for bar, (_, v, _) in zip(bars2, rows):
+        ax2.text(v + 1.5, bar.get_y() + bar.get_height()/2, f"{v:.1f} tok/s", va="center", fontsize=8.4)
 
     fig.tight_layout()
     fig.savefig("figures/fig11_sfvq_speed_and_bw.png", dpi=300, bbox_inches="tight")
@@ -190,81 +184,57 @@ def fig11_speed_and_bw():
 
 
 def fig12_quality_bars():
-    p7 = json.load(open("experiments/sc_snn/results/qwen7b_ppl_mmlu.json"))
-    g7 = json.load(open("experiments/sc_snn/results/qwen7b_hipgraph_gen.json"))
+    u7 = json.load(open("experiments/sc_snn/results/unified_qwen7b.json"))
+    g7 = json.load(open("experiments/sc_snn/results/unified_qwen7b_gen.json"))
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.2))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 5.4))
 
-    # Left: 102,300-token PPL degradation (% over Dense FP16) with 95% paired CI
     items = [
-        ("H-W4A16-SYM\n(4.125b, ctrl)", "H-W4A16-SYM g=128 (4.125b, w8)", "#D32F2F"),
-        ("H-W4A16-ASYM\n(4.250b)",      "H-W4A16-ASYM g=128 (4.250b, w8)", "#E67E22"),
-        ("llama.cpp Q4_0\n(4.500b)",    "llama.cpp Q4_0 GGUF (4.50b)", "#7E57C2"),
-        ("SF-2D-64 g=128\n(4.125b, Ours)", "SF-2D-64 g=128 (4.125b, w8 lmh)", "#00897B"),
-        ("SF-2D-64 g=32\n(4.500b, Ours)",  "SF-2D-64 g=32  (4.500b, w8 lmh)", "#00ACC1"),
-        ("SF-2D-64-M\n(~4.55b, Ours)",     "SF-2D-64-M mixed (~4.55b, w8 lmh)", "#2E7D32"),
-        ("llama.cpp Q4_K_M\n(~4.85b)",     "llama.cpp Q4_K_M GGUF (~4.85b)", "#5C6BC0"),
+        ("H-W4A16-SYM\n(4.125b)",      "HIP-Graph H-W4A16-SYM g=128 (4.125b)", "#D32F2F"),
+        ("H-W4A16-ASYM\n(4.250b)",     "HIP-Graph H-W4A16-ASYM g=128 (4.25b)", "#E67E22"),
+        ("H-NF4+LS\n(4.125b, 1D)",     "HIP-Graph H-NF4+LS g=128 (4.125b)",    "#8D6E63"),
+        ("HIP-Graph Q4_0\n(4.500b)",   "HIP-Graph Q4_0 (4.500b, w8)",          "#AB47BC"),
+        ("SF-2D g=128\n(4.125b, Ours)","HIP-Graph SF-2D-64 g=128 (4.125b)",    "#00897B"),
+        ("SF-2D g=32\n(4.500b, Ours)", "HIP-Graph SF-2D-64 g=32 (4.500b)",     "#00ACC1"),
+        ("SF-2D-M\n(4.46b, Ours)",     "HIP-Graph SF-2D-64-M (4.46b, w8)",     "#2E7D32"),
+        ("llama.cpp Q4_K_M\n(~4.85b)", "llama.cpp Q4_K_M GGUF",                "#5C6BC0"),
     ]
     xs = np.arange(len(items))
-    taxes = [(p7[k]["ratio_vs_dense"] - 1.0) * 100.0 for _, k, _ in items]
-    lo_e  = [(p7[k]["ratio_vs_dense"] - p7[k]["ci95"][0]) * 100.0 for _, k, _ in items]
-    hi_e  = [(p7[k]["ci95"][1] - p7[k]["ratio_vs_dense"]) * 100.0 for _, k, _ in items]
-    cols  = [c for _, _, c in items]
-    bars = ax1.bar(xs, taxes, yerr=[lo_e, hi_e], capsize=4, color=cols, width=0.58, edgecolor="#222222", linewidth=0.5)
-    ax1.set_xticks(xs); ax1.set_xticklabels([n for n, _, _ in items], fontsize=7.9, rotation=16, ha="right")
-    ax1.set_ylabel("← 102,300-Token PPL Increase vs Dense FP16 (%)")
-    ax1.set_title("Qwen2.5-7B-Instruct: Quantization PPL Tax (95% Paired CI)")
-    ax1.set_ylim(0, 6.0)
+    taxes = [(u7[k]["ratio_vs_dense"] - 1.0) * 100.0 for _, k, _ in items]
+    lo_e  = [max(0.0, (u7[k]["ratio_vs_dense"] - u7[k]["ci95"][0]) * 100.0) for _, k, _ in items]
+    hi_e  = [max(0.0, (u7[k]["ci95"][1] - u7[k]["ratio_vs_dense"]) * 100.0) for _, k, _ in items]
+    bars = ax1.bar(xs, taxes, yerr=[lo_e, hi_e], capsize=3.5, color=[c for _, _, c in items], width=0.58, edgecolor="#222", linewidth=0.5)
+    ax1.set_xticks(xs); ax1.set_xticklabels([n for n, _, _ in items], fontsize=7.8, rotation=16, ha="right")
+    ax1.set_ylabel("← 102,300 Unique-Token PPL Increase vs FP16 (%)")
+    ax1.set_title("Qwen2.5-7B-Instruct: Non-Overlap PPL Tax (95% Paired CI)")
+    ax1.set_ylim(0, 8.2)
     for b, t, he in zip(bars, taxes, hi_e):
-        ax1.text(b.get_x() + b.get_width()/2, t + he + 0.14, f"+{t:.2f}%", ha="center", va="bottom", fontsize=8.4, fontweight="bold")
+        ax1.text(b.get_x() + b.get_width()/2, t + he + 0.14, f"+{t:.2f}%", ha="center", va="bottom", fontsize=8.0, fontweight="bold")
 
-    # Right: Downstream Reasoning & Coding Accuracy (MMLU-Pro 300, HumanEval 164, GSM8K 150)
-    benches = ["MMLU-Pro\n(300, 10-choice)", "HumanEval\n(164, live HIP-Graph)", "GSM8K\n(150, live HIP-Graph)"]
+    benches = ["MMLU-Pro\n(420, 14 subjects)", "HumanEval\n(164, live HIP-Graph)", "GSM8K\n(150, numeric Decimal)"]
     series = [
-        ("FP16 / W8 Ref", [
-            p7["Dense FP16 (16.00 bpw)"]["mmlu_pro_300"],
-            g7["W8A16 Ref (8.125b, w8 lmh)"]["humaneval_164_pass1"],
-            g7["W8A16 Ref (8.125b, w8 lmh)"]["gsm8k_150_acc"],
-        ], "#455A64"),
-        ("H-W4A16-SYM (4.125b)", [
-            p7["H-W4A16-SYM g=128 (4.125b, w8)"]["mmlu_pro_300"],
-            g7["H-W4A16-SYM g=128 (4.125b, w8)"]["humaneval_164_pass1"],
-            g7["H-W4A16-SYM g=128 (4.125b, w8)"]["gsm8k_150_acc"],
-        ], "#D32F2F"),
-        ("H-W4A16-ASYM (4.25b)", [
-            p7["H-W4A16-ASYM g=128 (4.250b, w8)"]["mmlu_pro_300"],
-            g7["H-W4A16-ASYM g=128 (4.250b, w8)"]["humaneval_164_pass1"],
-            g7["H-W4A16-ASYM g=128 (4.250b, w8)"]["gsm8k_150_acc"],
-        ], "#E67E22"),
-        ("Q4_0 (4.50b)", [
-            p7["llama.cpp Q4_0 GGUF (4.50b)"]["mmlu_pro_300"],
-            g7["Q4_0 unrot (4.500b, w8 lmh)"]["humaneval_164_pass1"],
-            g7["Q4_0 unrot (4.500b, w8 lmh)"]["gsm8k_150_acc"],
-        ], "#7E57C2"),
-        ("SF-2D-64 g=128 (4.125b, Ours)", [
-            p7["SF-2D-64 g=128 (4.125b, w8 lmh)"]["mmlu_pro_300"],
-            g7["SF-2D-64 g=128 (4.125b, w8)"]["humaneval_164_pass1"],
-            g7["SF-2D-64 g=128 (4.125b, w8)"]["gsm8k_150_acc"],
-        ], "#00897B"),
-        ("SF-2D-64 g=32 (4.50b, Ours)", [
-            p7["SF-2D-64 g=32  (4.500b, w8 lmh)"]["mmlu_pro_300"],
-            g7["SF-2D-64 g=32  (4.500b, w8)"]["humaneval_164_pass1"],
-            g7["SF-2D-64 g=32  (4.500b, w8)"]["gsm8k_150_acc"],
-        ], "#00ACC1"),
+        ("W8A16 Ref (8.125b)",       "HIP-Graph W8A16 (8.125b, w8)",          "#455A64"),
+        ("H-W4A16-ASYM (4.25b)",     "HIP-Graph H-W4A16-ASYM g=128 (4.25b)",  "#E67E22"),
+        ("HIP-Graph Q4_0 (4.50b)",   "HIP-Graph Q4_0 (4.500b, w8)",           "#AB47BC"),
+        ("H-NF4+LS (4.125b, 1D)",    "HIP-Graph H-NF4+LS g=128 (4.125b)",     "#8D6E63"),
+        ("SF-2D g=128 (4.125b, Ours)","HIP-Graph SF-2D-64 g=128 (4.125b)",    "#00897B"),
+        ("SF-2D g=32 (4.50b, Ours)", "HIP-Graph SF-2D-64 g=32 (4.500b)",      "#00ACC1"),
     ]
     bx = np.arange(len(benches))
     bw = 0.13
-    for idx, (lbl, ys, col) in enumerate(series):
-        offset = (idx - (len(series) - 1) / 2) * bw
-        bs = ax2.bar(bx + offset, ys, bw, label=lbl, color=col)
+    for idx, (lbl, k, col) in enumerate(series):
+        ys = [u7[k]["mmlu_pro_420"], g7[k]["humaneval_164_pass1"], g7[k]["gsm8k_150_acc"]]
+        off = (idx - (len(series) - 1) / 2) * bw
+        bs = ax2.bar(bx + off, ys, bw, label=lbl, color=col)
         if "Ours" in lbl:
+            y_bump = 0.9 if "g=128" in lbl else 3.6
             for b, v in zip(bs, ys):
-                ax2.text(b.get_x() + b.get_width()/2, v + 0.8, f"{v:.1f}", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=col)
+                ax2.text(b.get_x() + b.get_width()/2, v + y_bump, f"{v:.1f}", ha="center", va="bottom", fontsize=7.4, fontweight="bold", color=col)
     ax2.set_xticks(bx); ax2.set_xticklabels(benches)
     ax2.set_ylabel("Accuracy / Pass@1 (%) →")
-    ax2.set_title("Qwen2.5-7B-Instruct: Hard Benchmarks (Zero Calibration)")
-    ax2.set_ylim(0, 102)
-    ax2.legend(loc="upper left", fontsize=7.8, ncol=2)
+    ax2.set_title("Qwen2.5-7B-Instruct: Single-Artifact Downstream Benchmarks")
+    ax2.set_ylim(0, 104)
+    ax2.legend(loc="upper left", fontsize=7.7, ncol=2)
 
     fig.tight_layout()
     fig.savefig("figures/fig12_sfvq_quality_bars.png", dpi=300, bbox_inches="tight")
@@ -274,8 +244,6 @@ def fig12_quality_bars():
 def fig13_sobol_postmortem():
     d = json.load(open("experiments/sc_snn/results/gpu_same_code_control.json"))
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.8, 4.8))
-
-    # Left: Single-layer N=1 latency (us) & SNR on Qwen2.5-1.5B L12 gate_proj (exact same 1-byte codes!)
     cats = ["Sobol SC\nK=32", "SameCode Int\nK=32", "Sobol SC\nK=64", "SameCode Int\nK=64", "HIP-W8A8\n(INT8)"]
     s = d["part1_layers"]["Qwen2.5-1.5B L12 gate_proj (real, 8960x1536)"]
     lats = [s["HIP-Sobol K=32"]["us"], s["HIP-SameCode-Int K=32"]["us"],
@@ -292,7 +260,6 @@ def fig13_sobol_postmortem():
     ax1.set_title("GPU Same-Code Integer Control (L12 gate_proj, 1 Byte/Wt)")
     ax1.set_ylim(0, 118)
 
-    # Right: 65,472-token PPL degradation (% over Dense FP16)
     p = d["part3_ppl_65k"]
     dense = p["Dense FP16"]["ppl"]
     pkeys = ["HIP-Sobol K=32", "HIP-SameCode-Int K=32", "HIP-Sobol K=64", "HIP-SameCode-Int K=64", "HIP-W8A8 (1B int8)"]
@@ -317,4 +284,4 @@ if __name__ == "__main__":
     fig11_speed_and_bw()
     fig12_quality_bars()
     fig13_sobol_postmortem()
-    print("Generated fig10, fig11, fig12, fig13 cleanly!")
+    print("Generated all 4 audit-clean figures (fig10..fig13)!")
