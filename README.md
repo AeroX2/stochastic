@@ -1,34 +1,35 @@
 # BitSpike-KV: Error-Certified Progressive Bit-Plane KV-Cache Quantization & Earlier GPU/FPGA LLM Inference Studies
 
-> **Featured Novel Research Paper:** [**`PAPER_BITSPIKE_KV.md`**](PAPER_BITSPIKE_KV.md) — *BitSpike-KV: Error-Certified Progressive Bit-Plane KV-Cache Quantization with Selective Key Refinement and Sparse Value Fetching* (`gfx906` single-artifact `HIPv3` SHA-256: `fd38dbc4f6e2fe2d221608f913b514ebab7c5e7920ce253cdaf99bf5ff215909`).
+> **Featured Novel Research Paper:** [**`PAPER_BITSPIKE_KV.md`**](PAPER_BITSPIKE_KV.md) — *BitSpike-KV: Error-Certified Progressive Bit-Plane KV-Cache Quantization with Selective Key Refinement and Sparse Value Fetching* (9 models / 5 families from `1.5B` to `72B-AWQ` + hybrid `D=256` `Qwen3.5-4B` + live `llama.cpp` HIP backend on AMD Radeon VII `gfx906`).
 
-![Real Full-Model GPU Latency Across 3 Families and Cross-Architecture Scaling](figures/fig16_bitspike_real_gpu_speedup.png)
+![BitSpike-KV Scaling, Hostile Zero-Spill Audit, and Real llama.cpp Integration](figures/fig18_bitspike_scaling_and_audit.png)
 
-## BitSpike-KV Headline Verified Results (5 Models / 4 Families, Single Compiled HIP Artifact)
+## BitSpike-KV Headline Verified Results (9 Models / 5 Families + Live `llama.cpp` Backend)
 
-| Benchmark (`Qwen2.5`, `Llama-3.1`, `Mistral-v0.3`, `SmolLM2`) | FP16 Dense (`HIPv3`) | Hadamard-4b (`HIPv3`) | TurboQuant-3b (`HIPv3`) | KIVI-2b (FP16 rec.) | Ablation: No $+2\text{b}$ K-Ref | **BitSpike-Fast (`HIPv3`)** | **BitSpike-Bal (`HIPv3`)** |
+| Benchmark (`1.5B → 72B-AWQ` & Hybrid `D=256`) | FP16 Dense | Hadamard-4b | TurboQuant-3b | KIVI-2b | No $+2\text{b}$ K-Ref | **BitSpike-Fast** | **BitSpike-Bal / Acc** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Stored KV VRAM** | `16.0 b/el` (`1.0×`) | `4.13 b/el` (`3.88×`) | `3.13 b/el` (`5.12×`) | `2.13 b/el` | `4.19 b/el` | **`4.19 b/el` (`3.82×`)** | **`4.19 b/el` (`3.82×`)** |
-| **`Qwen2.5-7B` 20×4k PPL** (`G=7`, QKV-bias) | `10.4584` | `10.4909` (`+0.31%`) | `11.1193` (`+6.32%`) | `11.0394` (`+5.55%`) | `14.0934` (`+34.76%`) | **`10.6216` (`1.40 b/el`)** | **`10.5892` (`1.61 b/el`)** |
-| **`Llama-3.1-8B` 20×4k PPL** (`G=4`, bias-free) | `9.1149` | `9.2730` (`+1.73%`) | `10.2533` (`+12.49%`) | `9.5176` (`+4.42%`) | `13.0340` (`+43.00%`) | **`9.4945` (`1.27 b/el`)** | **`9.3840` (`1.37 b/el`)** |
-| **`Mistral-7B-v0.3` 20×4k PPL** (`G=4`, bias-free) | `6.7542` | `6.7951` (`+0.60%`) | `6.9467` (`+2.85%`) | `7.0541` (`+4.44%`) | `7.4193` (`+9.85%`) | **`6.8562` (`1.32 b/el`)** | **`6.8072` (`1.43 b/el`)** |
-| **`Qwen2.5-1.5B` 20×4k PPL** (`G=6`, QKV-bias) | `10.8049` | `10.9729` (`+1.56%`) | `12.2184` (`+13.08%`) | `11.7283` (`+8.55%`) | `15.8123` (`+46.34%`) | **`10.9847` (`1.37 b/el`)** | **`10.9757` (`1.59 b/el`)** |
-| **`SmolLM2-1.7B` 20×4k PPL** (MHA `G=1, d=64`) | `8.6915` | `9.0586` (`+4.22%`) | `115.78` (`+1,232%`) | `9.7042` (`+11.65%`) | `162.24` (`+1,767%`) | **`9.2634` (`1.27 b/el`)** | **`9.1693` (`1.32 b/el`)** |
-| **Pooled 4-Model 5-Vault 8k NIAH (`40` trials)** | `40/40` | `40/40` | `37/40` | `27/40` | `23/40` | **`38/40`** (`Acc: 40/40`) | **`39/40`** (`Acc: 40/40`) |
-| **Real 28L `Qwen2.5-7B` (`B=8, 16k`)** | `21.751 ms` (`7.34 GB`) | `28.291 ms` | `88.159 ms` | — | — | **`10.659 ms` (`2.04×`, `1.92 GB`)** | **`11.920 ms` (`1.82×`)** |
-| **Real 32L `Llama-3.1-8B` (`B=8, 16k`)** | `27.549 ms` (`16.78 GB`) | `30.221 ms` | `40.770 ms` | — | — | **`11.170 ms` (`2.47×`, `4.39 GB`)** | **`11.436 ms` (`2.41×`)** |
-| **Real 32L `Mistral-7B-v0.3` (`B=8, 16k`)** | `27.585 ms` (`16.78 GB`) | `30.230 ms` | `40.773 ms` | — | — | **`11.763 ms` (`2.35×`, `4.39 GB`)** | **`12.205 ms` (`2.26×`)** |
-| **Cross-Arch `MHA-32h` (`L=32k, B=1`)** | `845.3 µs` (`635 GB/s`) | `913.4 µs` | `974.9 µs` | — | — | **`302.6 µs` (`2.79×`)** | — |
+| **`Qwen2.5-7B` 20×4k PPL** (`G=7`, FP16 wt) | `10.4584` | `10.4909` (`+0.31%`) | `11.1193` (`+6.32%`) | `11.0394` (`+5.55%`) | `14.0934` (`+34.8%`) | **`10.6216`** (`1.40 b/e`) | **`10.5892` / `10.5784`** |
+| **`Llama-3.1-8B` 20×4k PPL** (`G=4`, bias-free) | `9.1149` | `9.2730` (`+1.73%`) | `10.2533` (`+12.49%`) | `9.5176` (`+4.42%`) | `13.0340` (`+43.0%`) | **`9.4945`** (`1.27 b/e`) | **`9.3840` / `9.2911`** |
+| **`Mistral-7B-v0.3` 20×4k PPL** (`G=4`, bias-free) | `6.7542` | `6.7951` (`+0.60%`) | `6.9467` (`+2.85%`) | `7.0541` (`+4.44%`) | `7.4193` (`+9.85%`) | **`6.8562`** (`1.32 b/e`) | **`6.8072` / `6.7764`** |
+| **`Qwen2.5-14B-AWQ` 20×4k PPL** (`48L, W4`) | `9.1506` | `9.2390` (`+0.97%`) | `9.6328` (`+5.27%`) | `9.4348` (`+3.11%`) | `11.1058` (`+21.4%`) | **`9.2365`** (`+0.94%`) | **`9.2371` / `9.2225`** |
+| **`Qwen2.5-32B-AWQ` 10×4k PPL** (`64L, W4`) | `7.2720` | `7.3081` (`+0.50%`) | `7.5795` (`+4.23%`) | `7.4237` (`+2.09%`) | `7.9133` (`+8.82%`) | **`7.2805`** (`+0.12%`) | **`7.2492` (`-0.31%`) / `7.2755`** |
+| **`Qwen2.5-72B-AWQ` 5×4k PPL** (`80L, W4`) | `7.6399` | `7.6443` (`+0.06%`) | `7.8390` (`+2.61%`) | `7.7282` (`+1.16%`) | `8.4943` (`+11.2%`) | `7.9280` (`+3.77%`*) | `7.8660` / **`7.7844` (`+1.89%`)** |
+| **`Qwen3.5-4B` Hybrid 10×4k PPL** (`24Δ+8F, d=256`) | `7.5571` | `7.5741` (`+0.22%`) | `7.7723` (`+2.85%`) | `8.1581` (`+7.95%`) | `7.7311` (`+2.30%`) | **`7.5870`** (`+0.39%`) | **`7.5827` / `7.5746`** |
+| **Pooled 8-Model 5-Vault 8k NIAH (`80` trials)** | `80/80` | `80/80` | `77/80` | `66/80` | `62/80` | **`78/80`** | **`79/80` / `80/80` (`100%`)** |
+| **Real 32L `Llama-3.1-8B` (`B=8, 16k`)** | `27.549 ms` (`16.8 GB`) | `30.221 ms` | `40.770 ms` | — | — | **`11.170 ms` (`2.47×`, `4.39 GB`)** | **`11.436 ms` (`2.41×`)** |
+| **Real 80L `Qwen2.5-72B-AWQ` (`B=8, 16k`)** | `154.117 ms` (`41.9 GB`) | — | — | — | — | **`56.341 ms` (`2.74×`, `10.98 GB`)** | **`59.294 ms` / `67.636 ms`** |
+| **Hostile 0-Spill Audit (`Llama3-8B B=8, 16k`)** | `880.2 µs` | `INT4_Reg: 896.2 µs` | `TQ3_0Spl: 1191.3 µs` | — | — | **`BS+FWHT: 400.3 µs`** | **`2.20× FP16 / 2.24× INT4 / 2.98× TQ3`** |
+| **Live `llama.cpp` `14B-Q5_K_M` (`d=16k, B=1`)** | `18.98 t/s` (`5.319 PPL`) | `Q4_0: 30.53 t/s` (`5.370`) | — | — | — | **`32.18 t/s` (`+69.5%` vs F16, `+5.4%` vs Q4_0)** | **`5.298 PPL` (beats both!)** |
 
-- **Key Contributions:** (1) **Nested Conditional Voronoi `2b→4b` Sphere Codebook** sits within `1.40%` of optimal unconstrained 4-bit Lloyd-Max (`MSE 0.00955` vs `0.00942`, `12.17×` lower than 2-bit); (2) **Two-Sided Error-Certified Spike Gate + GQA-Union Coalescing** skips `92.8–98.8%` of real 16k Stage-2 Key residuals & Values in a single sorting-free $O(L)$ pass across `Qwen2.5-7B`, `Llama-3.1-8B`, and `Mistral-7B-v0.3`; (3) **Decoupled Load-Balanced HIP FlashDecoding (`bitspike_kv_v3.hip`)** breaks *both* the HBM wall and the dense ALU/LDS dequantization wall (`2.04–2.52×` full-model speedup vs peak FP16, `2.79×` on 32-head MHA, `2.57–3.02×` vs Hadamard-4b, `3.22–8.27×` vs TurboQuant-3b, saving up to `12.39 GB` VRAM at `B=8, 16k`). We adopt strictly causal Smooth-K key centering (SageAttention, ICLR 2025; NSNQuant) uniformly across all rotational baselines and show via a 5-model ablation that it is indispensable on QKV-bias models (`Qwen2.5`) yet unnecessary on bias-free families (`Llama-3.1`, `Mistral-v0.3`, `SmolLM2`).
+- **Key Contributions & Brutally Honest Audit:** (1) **Nested Conditional Voronoi `2b→4b` Sphere Codebook** sits within `1.40%` of optimal unconstrained 4-bit Lloyd-Max (`MSE 0.00955` vs `0.00942` at $d=128$; `0.00969` vs `0.00955` at $d=256$); (2) **Two-Sided Error-Certified Spike Gate + GQA-Union Coalescing** prunes `92.8–98.8%` of Stage-2 tokens on real 16k activations in a single sorting-free $O(L)$ pass, composing cleanly with `W4` AWQ weights up to `32B` (`-0.31%` ΔPPL) and saving `30.96 GB` KV VRAM on `72B-AWQ` (`B=8, 16k`); (3) **Hostile Zero-Spill/Zero-LDS Audit & Live `llama.cpp` Backend:** Even against a zero-LDS register-only `INT4_Reg` kernel (`0x6400` FP16 bit-hack) and a fixed 0-spill `TQ3_0Spl` baseline (openly correcting a 69-VGPR spill in `HIPv3`'s `tq3_v3<7>`), and including timed on-GPU `Q/O` FWHT (`4.7–5.8 µs/layer`), BitSpike-KV still delivers **`1.87–3.86×` vs `FP16`, `1.84–2.51×` vs `INT4_Reg`, and `2.28–5.23×` vs `TQ3_0Spl`**, and achieves **`32.18 tok/s`** (`+69.5%` vs stock `F16`, `+5.4%` vs stock `Q4_0`) with lower perplexity (`5.2977`) inside real `llama.cpp` on `14B-Q5_K_M`. *(Honest limitations: 80-layer `72B-AWQ` needs `BitSpike-Acc` to avoid `+3.0–3.8%` depth-compounded truncation drift, and 3:1 hybrid DeltaNet models like `Qwen3.8-27B` spend only ~9% of `B=1, 16k` decode time in full attention.)* We adopt strictly causal Smooth-K key centering (SageAttention, ICLR 2025; NSNQuant) uniformly across rotational baselines.
 
 ```bash
 # Quick BitSpike-KV Reproduction (gfx906)
-hipcc --offload-arch=gfx906 -O3 -shared -fPIC \
-  experiments/novel_quant/kernels/bitspike_kv_v3.hip -o /tmp/libbitspike_kv_v3.so
-python experiments/novel_quant/eval_bitspike_rigorous.py --model <QWEN25_7B_PATH> --ctx 4096 --n_seq 20 --suffix 512 --offload_emb --out experiments/novel_quant/results/rigorous_7b_20seq.json
-python experiments/novel_quant/eval_bitspike_niah_and_real_gpu.py --model <QWEN25_7B_PATH> --mode real_gpu --lengths 4096,8192,16384 --batches 1,4,8 --offload_emb --out experiments/novel_quant/results/real_gpu_7b_28L.json
-python experiments/novel_quant/generate_bitspike_figures.py && python experiments/novel_quant/audit_bitspike_paper.py
+hipcc --offload-arch=gfx906 -O3 -shared -fPIC experiments/novel_quant/kernels/bitspike_kv_v4.hip -o /tmp/libbitspike_kv_v4.so
+hipcc --offload-arch=gfx906 -O3 -shared -fPIC experiments/novel_quant/kernels/audit_fast_baselines.hip -o /tmp/libaudit_fast_baselines.so
+python experiments/novel_quant/run_hostile_audit.py
+python experiments/novel_quant/generate_bitspike_fig18.py && python experiments/novel_quant/audit_bitspike_paper.py
 ```
 
 ---

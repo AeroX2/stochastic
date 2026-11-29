@@ -129,9 +129,89 @@ for fn in [
     assert data[fn]["unique_target_tokens"] == 10220, f"Wrong token count in {fn}"
 print("[PASS] 6. 20 strictly non-overlapping 4k windows (10,220 unique target tokens/model) confirmed across all 5 models")
 
-# 7. Verify honest prior-art attribution for Smooth-K / SageAttention
+# 7. Verify honest prior-art attribution for Smooth-K / SageAttention & tq3_v3<7> spill disclosure
 assert "SageAttention" in PAPER and "Smooth K" in PAPER and "NSNQuant" in PAPER
 assert "SageAttention" in README
-print("[PASS] 7. Honest prior-art attribution (SageAttention Smooth-K / NSNQuant) verified in PAPER & README")
+assert "69 VGPR" in PAPER and "69-VGPR" in README
+print("[PASS] 7. Honest prior-art attribution (SageAttention Smooth-K) & 69-VGPR TQ3 spill disclosure verified in PAPER & README")
 
-print("\nALL 7 AUDIT CHECKS PASSED 100%!")
+# 8. Verify ALL 14 new scaling, hybrid D=256, hostile audit, and live llama.cpp JSONs!
+v4_files = [
+    "rigorous_qwen25_14b_awq_20seq.json",
+    "niah_hard_qwen25_14b_awq_8k.json",
+    "real_gpu_qwen25_14b_awq_48L.json",
+    "rigorous_qwen25_32b_awq_10seq.json",
+    "niah_hard_qwen25_32b_awq_8k.json",
+    "real_gpu_qwen25_32b_awq_64L.json",
+    "rigorous_qwen25_72b_awq_5seq.json",
+    "niah_hard_qwen25_72b_awq_8k.json",
+    "real_gpu_qwen25_72b_awq_80L.json",
+    "rigorous_qwen35_4b_hybrid_10seq.json",
+    "niah_hard_qwen35_4b_hybrid_8k.json",
+    "real_gpu_qwen35_4b_8L_d256.json",
+]
+v4_data = {fn: json.load(open(RES / fn)) for fn in v4_files}
+hostile = json.load(open(RES / "hostile_baseline_audit.json"))
+lb = json.load(open(RES / "llamacpp_bitspike_bench.json"))
+
+assert hostile["v4_so_sha256"] in PAPER, "Paper missing v4 SHA-256"
+assert hostile["audit_so_sha256"] in PAPER, "Paper missing hostile audit SHA-256"
+
+new_checks = []
+for fn in [
+    "rigorous_qwen25_14b_awq_20seq.json",
+    "rigorous_qwen25_32b_awq_10seq.json",
+    "rigorous_qwen25_72b_awq_5seq.json",
+    "rigorous_qwen35_4b_hybrid_10seq.json",
+]:
+    m = v4_data[fn]["methods"]
+    for k in ["fp16_hip", "had4_hip", "had4_hip_UNCENTERED", "kivi_2b", "abl_NO_KREF",
+              "bitspike_hip_fast", "bitspike_hip_bal", "bitspike_hip_acc"]:
+        new_checks.append(f"{m[k]['ppl']:.4f}")
+    tq_k = "tq3_hip" if "tq3_hip" in m else "tq3_pyt"
+    new_checks.append(f"{m[tq_k]['ppl']:.4f}")
+
+for fn in [
+    "real_gpu_qwen25_14b_awq_48L.json",
+    "real_gpu_qwen25_32b_awq_64L.json",
+    "real_gpu_qwen25_72b_awq_80L.json",
+    "real_gpu_qwen35_4b_8L_d256.json",
+]:
+    rg = v4_data[fn]["real_gpu"]
+    for cfg in ["B=1_L=16384", "B=8_L=16384"]:
+        e = rg[cfg]
+        new_checks.extend([
+            f"{e['fp16_total_ms']:.3f}",
+            f"{e['had4_total_ms']:.3f}",
+            f"{e['bitspike']['fast']['total_ms']:.3f}",
+            f"{e['bitspike']['bal']['total_ms']:.3f}",
+            f"{e['bitspike']['acc']['total_ms']:.3f}",
+        ])
+
+for c in hostile["cases"]:
+    new_checks.extend([
+        f"{c['fp16_us']:.1f}",
+        f"{c['int4_reg_us']:.1f}",
+        f"{c['tq3_nospill_us']:.1f}",
+        f"{c['bitspike_plus_fwht_us']:.1f}",
+    ])
+
+ppl_lb = lb["perplexity_14b_c1024_b1_ub1"]
+new_checks.extend([
+    f"{ppl_lb['f16_kv']['ppl']:.4f}",
+    f"{ppl_lb['q4_0_kv']['ppl']:.4f}",
+    f"{ppl_lb['bitspike_kv_k15_t45']['ppl']:.4f}",
+])
+for meth in ["f16_kv", "q4_0_kv", "bitspike_kv"]:
+    for r in lb["qwen25_coder_14b_q5km"][meth]:
+        if r["n_depth"] in (0, 4096, 8192, 16384):
+            new_checks.append(f"{r['avg_ts']:.2f}")
+    for r in lb["qwen38_27b_q3km"][meth]:
+        if r["n_depth"] in (0, 16384):
+            new_checks.append(f"{r['avg_ts']:.2f}")
+
+missing_new = [tok for tok in new_checks if tok not in PAPER]
+assert not missing_new, f"Paper missing verified scaling/audit/llama.cpp numbers: {missing_new}"
+print(f"[PASS] 8. All {len(new_checks)}/{len(new_checks)} scaling (14B->72B), hybrid D=256, hostile 0-spill audit & llama.cpp entries match JSONs exactly!")
+
+print("\nALL 8 AUDIT CHECKS ACROSS 27 JSON ARTIFACTS PASSED 100%!")
