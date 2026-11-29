@@ -1,6 +1,38 @@
-# Zero-Data Hadamard 2D-Gaussian Vector Quantization (`SF-2D-64`) & Single-HIP-Graph Decode on AMD Radeon VII
+# BitSpike-KV: Error-Certified Progressive Bit-Plane KV-Cache Quantization & Earlier GPU/FPGA LLM Inference Studies
 
-> **Audit-Clean Single-Artifact Paper:** [**`PAPER_SF2D_VQ.md`**](PAPER_SF2D_VQ.md) — *Zero-Data Hadamard Sign-Factored 2D-Gaussian Vector Quantization (`SF-2D-64`) and Single-HIP-Graph Decode on AMD Radeon VII (`gfx906`)*.
+> **Featured Novel Research Paper:** [**`PAPER_BITSPIKE_KV.md`**](PAPER_BITSPIKE_KV.md) — *BitSpike-KV: Error-Certified Progressive Bit-Plane KV-Cache Quantization with Selective Key Refinement and Sparse Value Fetching* (`gfx906` single-artifact `HIPv3` SHA-256: `fd38dbc4f6e2fe2d221608f913b514ebab7c5e7920ce253cdaf99bf5ff215909`).
+
+![Real 28-Layer Qwen2.5-7B GPU Latency and Cross-Architecture Scaling](figures/fig16_bitspike_real_gpu_speedup.png)
+
+## BitSpike-KV Headline Verified Results (Single Compiled HIP Artifact)
+
+| Benchmark (`Qwen2.5-7B-Instruct` & `1.5B`) | FP16 Dense (`HIPv3`) | Hadamard-4b (`HIPv3`) | TurboQuant-3b (`HIPv3`) | KIVI-2b (FP16 rec.) | Ablation: No $+2\text{b}$ K-Ref | **BitSpike-Fast (`HIPv3`)** | **BitSpike-Bal (`HIPv3`)** |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Stored KV VRAM** | `16.0 b/el` (`1.0×`) | `4.13 b/el` (`3.88×`) | `3.13 b/el` (`5.12×`) | `2.13 b/el` | `4.19 b/el` | **`4.19 b/el` (`3.82×`)** | **`4.19 b/el` (`3.82×`)** |
+| **Active KV BW (`7B` 4k)** | `16.0 b/el` | `4.125 b/el` | `3.125 b/el` | `2.125 b/el` | `1.420 b/el` | **`1.398 b/el` (`11.4×`)** | **`1.611 b/el` (`9.9×`)** |
+| **`7B` 20×4k PPL** (`10,220` tok) | `10.4584` | `10.4909` (`+0.31%`) | `11.1193` (`+6.32%`) | `11.0394` (`+5.55%`) | `14.0934` (`+34.76%`) | **`10.6216` (`+1.56%`)** | **`10.5892` (`+1.25%`)** |
+| **`1.5B` 20×4k PPL** (`10,220` tok) | `10.8049` | `10.9729` (`+1.56%`) | `12.2184` (`+13.08%`) | `11.7283` (`+8.55%`) | `15.8123` (`+46.34%`) | **`10.9847` (`+1.66%`)** | **`10.9757` (`+1.58%`)** |
+| **Hard 5-Vault 8k NIAH (`1.5B / 7B`)** | `10/10` / `10/10` | `10/10` / `10/10` | `8/10` / `10/10` | `3/10` / `10/10` | `5/10` / `5/10` | **`10/10` / `10/10`** | **`10/10` / `10/10`** |
+| **Real 28L `7B` GPU Latency (`B=1, 16k`)** | `5.782 ms` | `5.629 ms` | `14.393 ms` | — | — | **`3.064 ms` (`1.89×`)** | **`3.259 ms` (`1.77×`)** |
+| **Real 28L `7B` GPU Latency (`B=8, 16k`)** | `21.751 ms` (`7.34 GB`) | `28.291 ms` | `88.159 ms` | — | — | **`10.659 ms` (`2.04×`, `1.92 GB`)** | **`11.920 ms` (`1.82×`)** |
+| **Cross-Arch `MHA-32h` (`L=32k, B=1`)** | `845.3 µs` (`635 GB/s`) | `913.4 µs` | `974.9 µs` | — | — | **`302.6 µs` (`2.79×`)** | — |
+
+- **Key Contributions:** (1) **Shift-Invariant Key Centering** eliminates the `7,739–16,881` PPL collapse of rotational KV quantizers on QKV-bias models (`Qwen2.5`) with zero extra storage; (2) **Nested Conditional Voronoi `2b→4b` Sphere Codebook** sits within `1.40%` of optimal unconstrained 4-bit Lloyd-Max (`MSE 0.00955` vs `0.00942`, `12.17×` lower than 2-bit); (3) **Two-Sided Error-Certified Spike Gate + GQA-Union Coalescing** skips `92.9–96.5%` of real 16k `Qwen2.5-7B` Stage-2 Key residuals & Values in a single $O(L)$ pass; (4) **Decoupled Load-Balanced HIP FlashDecoding (`bitspike_kv_v3.hip`)** breaks *both* the HBM wall and the dense ALU/LDS dequantization wall (`2.04–2.79×` faster than peak FP16, `2.34–3.02×` faster than Hadamard-4b, `3.22–8.27×` faster than TurboQuant-3b).
+
+```bash
+# Quick BitSpike-KV Reproduction (gfx906)
+hipcc --offload-arch=gfx906 -O3 -shared -fPIC \
+  experiments/novel_quant/kernels/bitspike_kv_v3.hip -o /tmp/libbitspike_kv_v3.so
+python experiments/novel_quant/eval_bitspike_rigorous.py --model <QWEN25_7B_PATH> --ctx 4096 --n_seq 20 --suffix 512 --offload_emb --out experiments/novel_quant/results/rigorous_7b_20seq.json
+python experiments/novel_quant/eval_bitspike_niah_and_real_gpu.py --model <QWEN25_7B_PATH> --mode real_gpu --lengths 4096,8192,16384 --batches 1,4,8 --offload_emb --out experiments/novel_quant/results/real_gpu_7b_28L.json
+python experiments/novel_quant/generate_bitspike_figures.py && python experiments/novel_quant/audit_bitspike_paper.py
+```
+
+---
+
+## Previous Study: Zero-Data Hadamard 2D-Gaussian Vector Quantization (`SF-2D-64`) & Single-HIP-Graph Decode on AMD Radeon VII
+
+> **Audit-Clean Single-Artifact Paper:** [**`PAPER_SF2D_VQ.md`**](PAPER_SF2D_VQ.md) — *Zero-Data Hadamard Sign-Factored 2D-Gaussian Vector Quantization (`SF-2D-64`) and Single-HIP-Graph Decode on AMD Radeon VII (`gfx906`)*. *(Note: independently preceded in 2D-Gaussian weight VQ by HIGGS, NAACL 2025.)*
 
 ![Single-Artifact Speed-Quality Trade-off on AMD Radeon VII](figures/fig10_sfvq_pareto.png)
 
