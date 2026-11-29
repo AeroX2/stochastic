@@ -49,6 +49,7 @@ from experiments.novel_quant.bench_bitspike_v2 import pack_bitspike_v2_tensors
 from experiments.novel_quant.eval_bitspike_rigorous import (
     PackedKernelRunner,
     compute_prefill_kv_cache,
+    load_eval_tokens_for_model,
     load_v3,
     sha256_file,
 )
@@ -119,8 +120,13 @@ def run_hard_multi_needle(model, tokenizer, runner: PackedKernelRunner, val_toke
         for (vname, depth), pk in zip(vaults, keys):
             q_str = f"\n\nQuestion: Look back through the archive records. What is the exact 7-digit secret passkey for vault {vname}?\nAnswer: The secret passkey for vault {vname} is "
             q_ids = tokenizer.encode(q_str, add_special_tokens=False)
-            pk_ids = tokenizer.encode(pk, add_special_tokens=False)
-            suf_ids = torch.tensor(q_ids + pk_ids, dtype=torch.long)
+            full_ids = tokenizer.encode(q_str + pk, add_special_tokens=False)
+            if full_ids[: len(q_ids)] == q_ids:
+                pk_ids = full_ids[len(q_ids) :]
+            else:
+                pk_ids = tokenizer.encode(pk, add_special_tokens=False)
+                full_ids = q_ids + pk_ids
+            suf_ids = torch.tensor(full_ids, dtype=torch.long)
             T_q = len(q_ids)
             T_full = suf_ids.numel()
 
@@ -407,10 +413,7 @@ def main():
     gqa = n_q // n_kv
     cbs = build_codebooks(d=d, seed=0)
 
-    val_tokens = torch.load(os.path.expanduser("~/.cache/qwen_swap/val.pt"), map_location="cpu")
-    if isinstance(val_tokens, dict):
-        val_tokens = val_tokens["input_ids"]
-    val_tokens = val_tokens.view(-1).long()
+    val_tokens = load_eval_tokens_for_model(args.model, n_needed=350000)
 
     if args.mode == "niah":
         runner = PackedKernelRunner(lib, n_kv, gqa, d, args.ctx + 256, cbs)

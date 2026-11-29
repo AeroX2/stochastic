@@ -24,7 +24,7 @@ import numpy as np
 from scipy import stats
 import torch
 import torch.nn.functional as F
-from transformers import AutoModelForCausalLM
+from transformers import AutoModelForCausalLM, AutoTokenizer
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from experiments.novel_quant.screen_bitspike_kv import (
@@ -35,6 +35,42 @@ from experiments.novel_quant.screen_bitspike_kv import (
     quantize_kivi_2b,
     quantize_per_token_int4,
 )
+
+
+def load_eval_tokens_for_model(model_path: str, n_needed: int = 120000) -> torch.Tensor:
+    """
+    Loads held-out validation tokens from ~/.cache/qwen_swap/val.pt.
+    If target model is NOT Qwen2.5, decodes raw text with Qwen2.5 tokenizer and re-tokenizes
+    cleanly with the target model's tokenizer (caching to ~/.cache/qwen_swap/val_<name>.pt)
+    so cross-family models (e.g. Llama-3.1-8B) are evaluated on the EXACT SAME held-out prose!
+    """
+    raw_pt = os.path.expanduser("~/.cache/qwen_swap/val.pt")
+    val_qwen = torch.load(raw_pt, map_location="cpu")
+    if isinstance(val_qwen, dict):
+        val_qwen = val_qwen["input_ids"]
+    val_qwen = val_qwen.view(-1).long()
+
+    if "Qwen2.5" in model_path or "qwen2.5" in model_path.lower():
+        return val_qwen
+
+    tag = Path(model_path).parent.parent.name if "snapshots" in model_path else Path(model_path).name
+    cache_pt = Path(os.path.expanduser(f"~/.cache/qwen_swap/val_{tag}.pt"))
+    if cache_pt.exists():
+        t = torch.load(cache_pt, map_location="cpu").view(-1).long()
+        if t.numel() >= n_needed:
+            return t
+
+    print(f"[Tokenizer] Re-tokenizing held-out validation prose for {tag} ...")
+    qwen_tok_path = "/home/james/.cache/huggingface/hub/models--Qwen--Qwen2.5-1.5B/snapshots/8faed761d45a263340a0528343f099c05c9a4323"
+    qtok = AutoTokenizer.from_pretrained(qwen_tok_path)
+    mtok = AutoTokenizer.from_pretrained(model_path)
+    # Decode enough Qwen tokens (~500k) to cover both 20x4k PPL + 8k NIAH + 16k real_gpu cleanly!
+    chunk_ids = val_qwen[:500000].tolist()
+    text = qtok.decode(chunk_ids, skip_special_tokens=True)
+    m_ids = torch.tensor(mtok.encode(text, add_special_tokens=False), dtype=torch.long)
+    torch.save(m_ids, cache_pt)
+    print(f"[Tokenizer] Cached {m_ids.numel():,} tokens to {cache_pt}")
+    return m_ids
 from experiments.novel_quant.screen_bitspike_7b import (
     chunked_causal_sdpa,
     quantize_nested_2_3,
@@ -223,7 +259,9 @@ class PackedKernelRunner:
             Kc = K_full
 
         # Pre-quantize K, V once
-        if mode == "int4_dense":
+        if mode == "fp16_pyt":
+            Kq, Vq = K_full, V_full
+        elif mode == "int4_dense":
             Kq = quantize_per_token_int4(Kc)
             Vq = quantize_per_token_int4(V_full)
         elif mode == "kivi_2b":
@@ -236,7 +274,20 @@ class PackedKernelRunner:
             Kqr, _ = quantize_hadamard_lm(Kc, self.H_k, self.cb3_g, self.cbs["b3"].cuda())
             Vqr, _ = quantize_hadamard_lm(V_full, self.H_v, self.cb3_g, self.cbs["b3"].cuda())
             Vq = torch.matmul(Vqr, self.H_v)
-        elif mode in ("ablation_no_kref", "ablation_fixed_topk", "bitspike_3b_nested"):
+        elif mode == "hadamard_4b":
+            Kqr, _ = quantize_hadamard_lm(Kc, self.H_k, self.cb4_g, self.cbs["b4"].cuda())
+            Vqr, _ = quantize_hadamard_lm(V_full, self.H_v, self.cb4_g, self.cbs["b4"].cuda())
+            Vq = torch.matmul(Vqr, self.H_v)
+        elif mode == "tq3_pyt":
+            Kqr, _ = quantize_hadamard_lm(Kc, self.H_k, self.cb2_g, self.cbs["b2"].cuda())
+            res_k = torch.matmul(Kc, self.H_k.t()) - Kqr
+            rn_k = res_k.norm(dim=-1, keepdim=True)
+            res_qjl = torch.matmul(res_k, self.H_qjl.t())
+            qjl_sgn = torch.where(res_qjl >= 0, 1.0, -1.0)
+            qjl_scale = rn_k * math.sqrt(math.pi / 2.0) / float(self.d)
+            Vqr, _ = quantize_hadamard_lm(V_full, self.H_v, self.cb3_g, self.cbs["b3"].cuda())
+            Vq = torch.matmul(Vqr, self.H_v)
+        elif mode in ("ablation_no_kref", "ablation_fixed_topk", "bitspike_3b_nested", "bitspike_4b_pyt"):
             if mode == "bitspike_3b_nested":
                 K2r, Kfr, rn = quantize_nested_2_3(Kc, self.H_k, self.cbs)
                 Vqr, _ = quantize_hadamard_lm(V_full, self.H_v, self.cb3_g, self.cbs["b3"].cuda())
@@ -260,7 +311,7 @@ class PackedKernelRunner:
             causal = k_pos <= q_pos
             always = (k_pos < S_sink) | ((q_pos - k_pos >= 0) & (q_pos - k_pos < W_recent))
 
-            if mode == "int4_dense":
+            if mode in ("fp16_pyt", "int4_dense"):
                 s = torch.matmul(qc, Kq.repeat_interleave(self.G, dim=0).transpose(-1, -2)) * inv_sqrt_d
                 s = s.masked_fill(~causal.unsqueeze(0), -1e9)
                 outs.append(torch.matmul(F.softmax(s, dim=-1), Vq.repeat_interleave(self.G, dim=0)))
@@ -273,10 +324,17 @@ class PackedKernelRunner:
                     torch.matmul(torch.where(always.unsqueeze(0), a, 0.0), V_full.repeat_interleave(self.G, dim=0))
                     + torch.matmul(torch.where(always.unsqueeze(0), 0.0, a), Vq.repeat_interleave(self.G, dim=0))
                 )
-            elif mode in ("hadamard_2b", "hadamard_3b"):
+            elif mode in ("hadamard_2b", "hadamard_3b", "hadamard_4b"):
                 qcr = torch.matmul(qc, self.H_k.t())
                 s = torch.matmul(qcr, Kqr.repeat_interleave(self.G, dim=0).transpose(-1, -2)) * inv_sqrt_d
                 s = s.masked_fill(~causal.unsqueeze(0), -1e9)
+                outs.append(torch.matmul(F.softmax(s, dim=-1), Vq.repeat_interleave(self.G, dim=0)))
+            elif mode == "tq3_pyt":
+                qcr = torch.matmul(qc, self.H_k.t())
+                qj = torch.matmul(qcr, self.H_qjl.t())
+                s_base = torch.matmul(qcr, Kqr.repeat_interleave(self.G, dim=0).transpose(-1, -2))
+                s_qjl = torch.matmul(qj, (qjl_sgn * qjl_scale).repeat_interleave(self.G, dim=0).transpose(-1, -2))
+                s = ((s_base + s_qjl) * inv_sqrt_d).masked_fill(~causal.unsqueeze(0), -1e9)
                 outs.append(torch.matmul(F.softmax(s, dim=-1), Vq.repeat_interleave(self.G, dim=0)))
             else:
                 qcr = torch.matmul(qc, self.H_k.t())
@@ -332,9 +390,9 @@ def compute_prefill_kv_cache(model, seq_prefix: torch.Tensor, n_q: int, n_kv: in
         v = attn.v_proj(h).view(1, L_pre, n_kv, d).transpose(1, 2)
         q, k = apply_rotary_pos_emb(q, k, cos, sin)
         kv_cache.append((k[0].cpu(), v[0].cpu()))
-        out = chunked_causal_sdpa(q, k, v, gqa, q_chunk=128)
+        out = chunked_causal_sdpa(q, k, v, gqa, q_chunk=64)
         hidden = res + attn.o_proj(out.transpose(1, 2).contiguous().view(1, L_pre, n_q * d))
-        hidden = hidden + run_mlp_chunked(layer, hidden, chunk=1024)
+        hidden = hidden + run_mlp_chunked(layer, hidden, chunk=512)
         del q, k, v, out
     del hidden
     return kv_cache
@@ -462,22 +520,25 @@ def main():
     cbs = build_codebooks(d=d, seed=0)
     runner = PackedKernelRunner(lib, n_kv, gqa, d, args.ctx, cbs)
 
-    val_tokens = torch.load(os.path.expanduser("~/.cache/qwen_swap/val.pt"), map_location="cpu")
-    if isinstance(val_tokens, dict):
-        val_tokens = val_tokens["input_ids"]
-    val_tokens = val_tokens.view(-1).long()
+    val_tokens = load_eval_tokens_for_model(args.model, n_needed=args.ctx * args.n_seq + 1024)
 
     # Strictly non-overlapping 4096-token sequences!
     eval_start = args.ctx - args.suffix
     sequences = [val_tokens[i * args.ctx : (i + 1) * args.ctx].clone() for i in range(args.n_seq)]
 
+    use_hip = (d == 128) and (gqa in (1, 4, 6, 7))
+    m_fp16 = "hip_fp16" if use_hip else "fp16_pyt"
+    m_had4 = "hip_had4" if use_hip else "hadamard_4b"
+    m_tq3 = "hip_tq3" if use_hip else "tq3_pyt"
+    m_bs = "hip_bitspike" if use_hip else "bitspike_4b_pyt"
+
     methods = [
-        ("fp16_hip", "hip_fp16", {}, 16.0),
-        ("had4_hip", "hip_had4", {"center_k": True}, 4.125),
-        ("had4_hip_UNCENTERED", "hip_had4", {"center_k": False}, 4.125),
+        ("fp16_hip", m_fp16, {}, 16.0),
+        ("had4_hip", m_had4, {"center_k": True}, 4.125),
+        ("had4_hip_UNCENTERED", m_had4, {"center_k": False}, 4.125),
         ("int4_dense", "int4_dense", {"center_k": True}, 4.125),
         ("had3_dense", "hadamard_3b", {"center_k": True}, 3.125),
-        ("tq3_hip", "hip_tq3", {"center_k": True}, 3.125),
+        ("tq3_hip", m_tq3, {"center_k": True}, 3.125),
         ("kivi_2b", "kivi_2b", {"recent_w": 64, "sink_s": 4}, 2.125),
         ("had2_dense", "hadamard_2b", {"center_k": True}, 2.125),
         # Ablations
@@ -486,10 +547,10 @@ def main():
         ("abl_fixed_topk6", "ablation_fixed_topk", {"k_frac": 0.06, "recent_w": 64, "sink_s": 4}, 4.19),
         # BitSpike-KV 3-bit stored (2b+1b Nested K + 3b V -> 3.19 b/el VRAM!)
         ("bitspike_3b_bal", "bitspike_3b_nested", {"kappa": 1.5, "tau": 4.5, "recent_w": 64, "sink_s": 4}, 3.19),
-        # BitSpike-KV 4-bit stored — EXECUTING ACTUAL PACKED HIP KERNEL libbitspike_kv_v3.so!
-        ("bitspike_hip_fast", "hip_bitspike", {"kappa": 1.2, "tau": 3.5, "recent_w": 64, "sink_s": 4}, 4.19),
-        ("bitspike_hip_bal",  "hip_bitspike", {"kappa": 1.5, "tau": 4.5, "recent_w": 64, "sink_s": 4}, 4.19),
-        ("bitspike_hip_acc",  "hip_bitspike", {"kappa": 2.0, "tau": 5.5, "recent_w": 64, "sink_s": 4}, 4.19),
+        # BitSpike-KV 4-bit stored — EXECUTING ACTUAL PACKED HIP KERNEL libbitspike_kv_v3.so when d=128!
+        ("bitspike_hip_fast", m_bs, {"kappa": 1.2, "tau": 3.5, "recent_w": 64, "sink_s": 4}, 4.19),
+        ("bitspike_hip_bal",  m_bs, {"kappa": 1.5, "tau": 4.5, "recent_w": 64, "sink_s": 4}, 4.19),
+        ("bitspike_hip_acc",  m_bs, {"kappa": 2.0, "tau": 5.5, "recent_w": 64, "sink_s": 4}, 4.19),
     ]
 
     per_method_nlls = {m[0]: [] for m in methods}
@@ -539,7 +600,7 @@ def main():
         layer_mean = np.mean(np.array(per_method_layer_survs[name]), axis=0).tolist()
         mean_u = float(np.mean(layer_mean))
 
-        if mode == "hip_bitspike":
+        if mode in ("hip_bitspike", "bitspike_4b_pyt"):
             bw = 0.5 * (2.25 + mean_u * (2.0 + 4.125))
         elif mode == "bitspike_3b_nested":
             bw = 0.5 * (2.25 + mean_u * (1.0 + 3.125))
