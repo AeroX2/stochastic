@@ -188,7 +188,10 @@ __global__ void bs_pack_kv_f16_kernel(
     int tid = threadIdx.x; // 0..D-1
     if (t >= t_end || h >= H_kv) return;
     if (mask_ptr && __half2float(mask_ptr[t]) < -1e4f) return;
-    if (packed_flag[t] != 0) return;
+    // Always re-pack the newest frontier decode token (immediately followed by masked padding or t_end)
+    // so sequence-state resets (e.g. llama-bench repetitions) never skip packing newly generated tokens.
+    bool is_frontier = (t + 1 == t_end) || (mask_ptr && __half2float(mask_ptr[t + 1]) < -1e4f);
+    if (packed_flag[t] != 0 && !is_frontier) return;
 
     __shared__ float s_x[D];
     __shared__ float s_sq[D];
@@ -278,8 +281,9 @@ __global__ void bs_pack_kv_f16_kernel(
 
 __global__ void bs_mark_packed_kernel(const half* __restrict__ mask_ptr, uint8_t* __restrict__ packed_flag, int t_start, int t_end) {
     int t = t_start + blockIdx.x * blockDim.x + threadIdx.x;
-    if (t < t_end && (!mask_ptr || __half2float(mask_ptr[t]) > -1e4f)) {
-        packed_flag[t] = 1;
+    if (t < t_end) {
+        // Clear packed_flag for masked-out slots so llama-bench sequence rewinds always re-pack cleanly!
+        packed_flag[t] = (!mask_ptr || __half2float(mask_ptr[t]) > -1e4f) ? 1 : 0;
     }
 }
 
@@ -714,7 +718,8 @@ struct LayerCache {
         if (H_kv == h_kv && D == d && L_cap >= l_need) return;
         free_all();
         H_kv = h_kv; D = d;
-        L_cap = std::max(l_need, 4096);
+        // Pre-allocate generous rounded headroom (+2048) so decode padding never reallocs mid-generation!
+        L_cap = ((l_need + 2048 + 4095) / 4096) * 4096;
         size_t n_tok = (size_t)H_kv * L_cap;
         CUDA_CHECK(cudaMalloc(&K2_sm,  n_tok * (D / 16) * sizeof(uint32_t)));
         CUDA_CHECK(cudaMalloc(&K_meta, n_tok * sizeof(half2)));
@@ -853,7 +858,7 @@ static bool try_launch_bitspike_fattn(ggml_backend_cuda_context & ctx, ggml_tens
     // For prefill (N_q > 1), use row 0 of mask as nullptr (pack all tokens up to L cleanly during prefill!)
     // so steady-state decode (N_q == 1) pays ONLY 1-token append cost!
     const bool is_prefill = (Q->ne[1] > 1);
-    int pack_from = (lc.n_packed == 0) ? 0 : std::max(0, lc.n_packed - 256);
+    int pack_from = (lc.n_packed == 0) ? 0 : std::max(0, lc.n_packed - 512);
     const half* mask_ptr = (!is_prefill && mask) ? reinterpret_cast<const half*>(mask->data) : nullptr;
 
     if (lc.n_packed == 0) {

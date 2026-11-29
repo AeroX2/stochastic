@@ -50,6 +50,7 @@ def load_libs(v4_so: str, audit_so: str):
 
     au = ctypes.CDLL(audit_so)
     au.launch_int4_reg.argtypes = [ctypes.c_void_p] * 9 + [ctypes.c_int] * 6 + [ctypes.c_float]
+    au.launch_int4_skipv.argtypes = [ctypes.c_void_p] * 9 + [ctypes.c_int] * 6 + [ctypes.c_float]
     au.launch_tq3_nospill.argtypes = [ctypes.c_void_p] * 13 + [ctypes.c_int] * 6 + [ctypes.c_float]
     au.launch_bs_reg_s1.argtypes = (
         [ctypes.c_void_p] * 6
@@ -90,10 +91,16 @@ def run_case(v4, au, cbs, name: str, H_kv: int, G: int, B: int, L: int, surv_tar
     K2_sm, K_meta, K_res, V4_bs, Vs_bs, _, _, _, _ = pack_bitspike_v2_tensors(K_fp, V_fp, H_k, H_v, cbs)
     K_fp_h, V_fp_h = K_fp.half().contiguous(), V_fp.half().contiguous()
 
-    # Packed tensors for dense baselines (exact bit widths & shapes)
-    K4 = torch.randint(0, 2**31 - 1, (B, H_kv, L, D // 8), device="cuda", dtype=torch.int32)
+    # Pack actual peaked K_fp into uniform signed 4-bit (-8..+7) so INT4_SkipV sees realistic peaked logits!
+    k_absmax = K_fp.abs().amax(dim=-1, keepdim=True).clamp(min=1e-6)
+    Ks = (k_absmax.squeeze(-1) / 7.0).half().contiguous()
+    kq = torch.clamp(torch.round(K_fp / (k_absmax / 7.0)), -8, 7).to(torch.int32) + 8  # 0..15
+    kq8 = kq.view(B, H_kv, L, D // 8, 8)
+    K4 = torch.zeros((B, H_kv, L, D // 8), device="cuda", dtype=torch.int32)
+    for bit_k in range(8):
+        K4 |= (kq8[..., bit_k] << (4 * bit_k))
+    K4 = K4.contiguous()
     V4 = V4_bs
-    Ks = torch.ones((B, H_kv, L), device="cuda", dtype=torch.float16) * 0.5
     Vs = Vs_bs
 
     K2_tq = torch.randint(0, 32767, (B, H_kv, L, D // 8), device="cuda", dtype=torch.int16)
@@ -133,9 +140,25 @@ def run_case(v4, au, cbs, name: str, H_kv: int, G: int, B: int, L: int, surv_tar
             break
     surv_rate = float(scnt.float().mean().item()) / float(L)
 
-    def bus(fn):
-        r = bench_kernel(fn)
-        return float(r[0]) if isinstance(r, (tuple, list)) else float(r)
+    # Explicit 32 MB L2 flush buffer (8x Radeon VII's 4 MB L2) — guarantees 100% cold HBM!
+    flush_buf = torch.empty(8 * 1024 * 1024, dtype=torch.int32, device="cuda")
+
+    def bus(fn, warmup=5, iters=25):
+        for _ in range(warmup):
+            flush_buf.zero_()
+            fn()
+        torch.cuda.synchronize()
+        times_us = []
+        for _ in range(iters):
+            flush_buf.zero_()
+            s_ev = torch.cuda.Event(enable_timing=True)
+            e_ev = torch.cuda.Event(enable_timing=True)
+            s_ev.record()
+            fn()
+            e_ev.record()
+            torch.cuda.synchronize()
+            times_us.append(s_ev.elapsed_time(e_ev) * 1000.0)
+        return float(np.median(times_us))
 
     t_fp16 = bus(
         lambda: v4.launch_fp16_v4(
@@ -146,6 +169,13 @@ def run_case(v4, au, cbs, name: str, H_kv: int, G: int, B: int, L: int, surv_tar
     )
     t_int4_reg = bus(
         lambda: au.launch_int4_reg(
+            Q.data_ptr(), K4.data_ptr(), Ks.data_ptr(), V4.data_ptr(), Vs.data_ptr(),
+            pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(),
+            B, H_kv, G, L, L, S, inv_sqrt_d,
+        )
+    )
+    t_int4_skipv = bus(
+        lambda: au.launch_int4_skipv(
             Q.data_ptr(), K4.data_ptr(), Ks.data_ptr(), V4.data_ptr(), Vs.data_ptr(),
             pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(),
             B, H_kv, G, L, L, S, inv_sqrt_d,
@@ -195,9 +225,11 @@ def run_case(v4, au, cbs, name: str, H_kv: int, G: int, B: int, L: int, surv_tar
         "G": G,
         "B": B,
         "L": L,
+        "cold_l2_flush_mb": 32,
         "surv_rate": surv_rate,
         "fp16_us": t_fp16,
         "int4_reg_us": t_int4_reg,
+        "int4_skipv_us": t_int4_skipv,
         "tq3_nospill_us": t_tq3_nospill,
         "had4_lut_us": t_had4,
         "bitspike_us": t_bs_only,
@@ -205,15 +237,17 @@ def run_case(v4, au, cbs, name: str, H_kv: int, G: int, B: int, L: int, surv_tar
         "fwht_overhead_us": t_bs_plus_fwht - t_bs_only,
         "speedup_vs_fp16": t_fp16 / t_bs_plus_fwht,
         "speedup_vs_int4_reg": t_int4_reg / t_bs_plus_fwht,
+        "speedup_vs_int4_skipv": t_int4_skipv / t_bs_plus_fwht,
         "speedup_vs_tq3_nospill": t_tq3_nospill / t_bs_plus_fwht,
         "speedup_vs_had4_lut": t_had4 / t_bs_plus_fwht,
     }
     print(
-        f"  {name:24s} (surv={surv_rate*100:4.1f}%) | "
+        f"  {name:24s} (surv={surv_rate*100:4.1f}%, coldL2) | "
         f"FP16={rec['fp16_us']:6.1f}us  INT4_Reg={rec['int4_reg_us']:6.1f}us  "
-        f"TQ3_0Spl={rec['tq3_nospill_us']:6.1f}us  BS+FWHT={rec['bitspike_plus_fwht_us']:6.1f}us | "
+        f"INT4_SkipV={rec['int4_skipv_us']:6.1f}us  TQ3_0Spl={rec['tq3_nospill_us']:6.1f}us  "
+        f"BS+FWHT={rec['bitspike_plus_fwht_us']:6.1f}us | "
         f"vs FP16={rec['speedup_vs_fp16']:.2f}x  vs INT4_Reg={rec['speedup_vs_int4_reg']:.2f}x  "
-        f"vs TQ3_0Spl={rec['speedup_vs_tq3_nospill']:.2f}x"
+        f"vs SkipV={rec['speedup_vs_int4_skipv']:.2f}x  vs TQ3={rec['speedup_vs_tq3_nospill']:.2f}x"
     )
     return rec
 

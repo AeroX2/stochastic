@@ -96,34 +96,35 @@ def main():
         ("MHA-32h\nB=1, 32k", "MHA-32h B=1 L=32k"),
     ]
     bx = np.arange(len(picked))
-    w = 0.19
+    w = 0.16
     bars_spec = [
         ("FP16 (0-spill)", "fp16_us", "#4c566a"),
-        ("INT4_Reg (0-LDS, 0-spill)", "int4_reg_us", "#e07a5f"),
+        ("INT4_Reg (0-LDS)", "int4_reg_us", "#e07a5f"),
+        ("INT4_SkipV (0-LDS)", "int4_skipv_us", "#f2cc8f"),
         ("TQ3_0Spl (0-spill)", "tq3_nospill_us", "#d62728"),
         ("BitSpike + Q/O FWHT", "bitspike_plus_fwht_us", "#1f77b4"),
     ]
     for i, (lbl, key, col) in enumerate(bars_spec):
         vals = [by_name[k][key] for _, k in picked]
-        rects = ax.bar(bx + (i - 1.5) * w, vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.5)
+        rects = ax.bar(bx + (i - 2.0) * w, vals, width=w, color=col, label=lbl, edgecolor="white", linewidth=0.5)
         if key == "bitspike_plus_fwht_us":
             for j, rect in enumerate(rects):
                 c = by_name[picked[j][1]]
                 ax.text(
-                    rect.get_x() + rect.get_width() / 2.0 + 0.03,
+                    rect.get_x() + rect.get_width() / 2.0 + 0.02,
                     rect.get_height() + 34,
-                    f"{c['speedup_vs_fp16']:.2f}× FP16\n{c['speedup_vs_int4_reg']:.2f}× INT4",
-                    ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#0b3d91",
-                    bbox=dict(boxstyle="round,pad=0.18", fc="white", ec="#c5d9f1", lw=0.6, alpha=0.95),
+                    f"{c['speedup_vs_fp16']:.2f}× FP16\n{c['speedup_vs_int4_skipv']:.2f}× SkipV",
+                    ha="center", va="bottom", fontsize=6.8, fontweight="bold", color="#0b3d91",
+                    bbox=dict(boxstyle="round,pad=0.16", fc="white", ec="#c5d9f1", lw=0.6, alpha=0.95),
                 )
 
     ax.set_xticks(bx)
     ax.set_xticklabels([p[0] for p in picked])
     ax.set_ylabel("Single-Layer Decode Latency (µs)  ↓")
-    ax.set_title("B. Hostile Zero-Spill / Zero-LDS Audit (4.5% surv)")
+    ax.set_title("B. Cold-L2 (32 MB Flush) 0-Spill Audit (4.5% surv)")
     ax.set_ylim(0, 1580)
     ax.grid(axis="y", alpha=0.25, linestyle="--")
-    ax.legend(loc="upper right", frameon=True, framealpha=0.9)
+    ax.legend(loc="upper right", frameon=True, framealpha=0.9, fontsize=7.4)
 
     # -------------------------------------------------------------------------
     # PANEL C: Real End-to-End llama.cpp Decode Speed (14B-Q5_K_M)
@@ -149,23 +150,23 @@ def main():
     gain_f16 = (bs_y[-1] / f16_y[-1] - 1.0) * 100.0
     gain_q40 = (bs_y[-1] / q40_y[-1] - 1.0) * 100.0
     ax.annotate(
-        f"32.18 t/s\n(+{gain_f16:.1f}% vs F16\n +{gain_q40:.1f}% vs Q4_0)",
+        f"{bs_y[-1]:.2f} t/s\n(+{gain_f16:.1f}% vs F16\n +{gain_q40:.1f}% vs Q4_0)",
         xy=(16.0, bs_y[-1]),
-        xytext=(9.4, 38.6),
+        xytext=(8.6, 38.0),
         fontsize=7.6, fontweight="bold", color="#0b3d91",
         bbox=dict(boxstyle="round,pad=0.25", fc="#e8f1fc", ec="#1f77b4", lw=0.8),
         arrowprops=dict(arrowstyle="->", color="#1f77b4", lw=1.0),
     )
 
-    ppl = lb["perplexity_14b_c1024_b1_ub1"]
+    ppl = lb["perplexity_14b_c4096_2chunks"]
     ax.text(
         0.04, 0.06,
-        f"llama-perplexity (c=1024):\n"
+        f"llama-perplexity (2x4k = 8,192 tok):\n"
         f"  F16 KV:      {ppl['f16_kv']['ppl']:.4f}\n"
-        f"  Q4_0 KV:     {ppl['q4_0_kv']['ppl']:.4f} (+0.95%)\n"
-        f"  BitSpike-KV: {ppl['bitspike_kv_k15_t45']['ppl']:.4f} (-0.41%)",
+        f"  Q4_0 KV:     {ppl['q4_0_kv']['ppl']:.4f} (+{(ppl['q4_0_kv']['ppl']/ppl['f16_kv']['ppl']-1)*100:.2f}%)\n"
+        f"  BitSpike-KV: {ppl['bitspike_kv_k15_t45']['ppl']:.4f} (+{(ppl['bitspike_kv_k15_t45']['ppl']/ppl['f16_kv']['ppl']-1)*100:.2f}%)",
         transform=ax.transAxes,
-        fontsize=7.4, family="monospace",
+        fontsize=7.2, family="monospace",
         bbox=dict(boxstyle="round,pad=0.3", fc="#f8f9fa", ec="#adb5bd", lw=0.8),
     )
 

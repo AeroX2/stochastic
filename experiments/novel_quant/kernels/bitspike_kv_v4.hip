@@ -589,11 +589,266 @@ void bitspike_d256_stage2_kernel(
     reduce_8_subwarps_d256_and_store<G>(m, ls, o, partial_O, partial_m, partial_l, b, H_kv, h_kv, S2, s_idx, sw_id, slane);
 }
 
+// ============================================================================
+// ZERO-SPILL G=8 (2 x G=4) D=128 Kernels for Qwen2.5-72B (H_kv=8, G=8):
+//   Splits each G=8 group into 2 blocks of G=4 (grid.y = H_kv * 2), dropping
+//   VGPRs from 128+spills down to ~70-90 VGPRs with ZERO VGPR spills!
+// ============================================================================
+__global__ __launch_bounds__(BLOCK_THREADS, 2)
+void fp16_g8_nospill_kernel(
+    const __half* __restrict__ Q,
+    const __half* __restrict__ K,
+    const __half* __restrict__ V,
+    float* __restrict__ partial_O,
+    float* __restrict__ partial_m,
+    float* __restrict__ partial_l,
+    int H_kv, int L, int L_stride, int S, float inv_sqrt_d
+) {
+    int s_idx = blockIdx.x;
+    int h_blk = blockIdx.y; // 0 .. 2*H_kv - 1
+    int h_kv  = h_blk >> 1;
+    int b     = blockIdx.z;
+    int sw_id = threadIdx.x >> 4;
+    int slane = threadIdx.x & 15;
+
+    int tok_per_split = (L + S - 1) / S;
+    int t_start = s_idx * tok_per_split;
+    int t_end   = min(t_start + tok_per_split, L);
+
+    __half2 q_reg[4][4];
+    float m[4], ls[4], o[4][8];
+    __half2 scale_h2 = __float2half2_rn(inv_sqrt_d);
+    #pragma unroll
+    for (int g = 0; g < 4; ++g) {
+        int hq = (b * (H_kv * 2) + h_blk) * 4 + g;
+        float4 qv = *reinterpret_cast<const float4*>(Q + hq * HEAD_DIM + slane * 8);
+        const __half2* qp = reinterpret_cast<const __half2*>(&qv);
+        #pragma unroll
+        for (int k = 0; k < 4; ++k) q_reg[g][k] = __hmul2(qp[k], scale_h2);
+        m[g] = -1e30f; ls[g] = 0.0f;
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) o[g][k] = 0.0f;
+    }
+
+    size_t kv_off = (size_t)(b * H_kv + h_kv) * L_stride;
+    const __half* K_base = K + kv_off * HEAD_DIM;
+    const __half* V_base = V + kv_off * HEAD_DIM;
+
+    for (int t = t_start + sw_id; t < t_end; t += SW16_PER_BLK) {
+        float4 kv = *reinterpret_cast<const float4*>(K_base + (size_t)t * HEAD_DIM + slane * 8);
+        float4 vv = *reinterpret_cast<const float4*>(V_base + (size_t)t * HEAD_DIM + slane * 8);
+        const __half2* kp = reinterpret_cast<const __half2*>(&kv);
+        const __half2* vp = reinterpret_cast<const __half2*>(&vv);
+        float vf[8] = {
+            __low2float(vp[0]), __high2float(vp[0]), __low2float(vp[1]), __high2float(vp[1]),
+            __low2float(vp[2]), __high2float(vp[2]), __low2float(vp[3]), __high2float(vp[3])
+        };
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            __half2 acc = __hmul2(q_reg[g][0], kp[0]);
+            acc = __hfma2(q_reg[g][1], kp[1], acc);
+            acc = __hfma2(q_reg[g][2], kp[2], acc);
+            acc = __hfma2(q_reg[g][3], kp[3], acc);
+            float dot = subwarp16_sum(__low2float(acc) + __high2float(acc));
+            float m_new = fmaxf(m[g], dot);
+            float alpha = __expf(m[g] - m_new);
+            float beta  = __expf(dot - m_new);
+            ls[g] = ls[g] * alpha + beta;
+            #pragma unroll
+            for (int k = 0; k < 8; ++k) o[g][k] = o[g][k] * alpha + beta * vf[k];
+            m[g] = m_new;
+        }
+    }
+    reduce_16_subwarps_and_store<4>(m, ls, o, partial_O, partial_m, partial_l, b, H_kv * 2, h_blk, S, s_idx, sw_id, slane);
+}
+
+__global__ __launch_bounds__(BLOCK_THREADS, 2)
+void had4_g8_nospill_kernel(
+    const __half* __restrict__ Q_rot,
+    const uint32_t* __restrict__ K4,
+    const __half* __restrict__ K_scale,
+    const uint32_t* __restrict__ V4,
+    const __half* __restrict__ V_scale,
+    const float* __restrict__ cb4,
+    float* __restrict__ partial_O,
+    float* __restrict__ partial_m,
+    float* __restrict__ partial_l,
+    int H_kv, int L, int L_stride, int S, float inv_sqrt_d
+) {
+    __shared__ float s_cb4[16];
+    if (threadIdx.x < 16) s_cb4[threadIdx.x] = cb4[threadIdx.x];
+    __syncthreads();
+
+    int s_idx = blockIdx.x;
+    int h_blk = blockIdx.y;
+    int h_kv  = h_blk >> 1;
+    int b     = blockIdx.z;
+    int sw_id = threadIdx.x >> 4;
+    int slane = threadIdx.x & 15;
+
+    int tok_per_split = (L + S - 1) / S;
+    int t_start = s_idx * tok_per_split;
+    int t_end   = min(t_start + tok_per_split, L);
+
+    __half2 q_reg[4][4];
+    float m[4], ls[4], o[4][8];
+    #pragma unroll
+    for (int g = 0; g < 4; ++g) {
+        int hq = (b * (H_kv * 2) + h_blk) * 4 + g;
+        float4 qv = *reinterpret_cast<const float4*>(Q_rot + hq * HEAD_DIM + slane * 8);
+        const __half2* qp = reinterpret_cast<const __half2*>(&qv);
+        #pragma unroll
+        for (int k = 0; k < 4; ++k) q_reg[g][k] = qp[k];
+        m[g] = -1e30f; ls[g] = 0.0f;
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) o[g][k] = 0.0f;
+    }
+
+    size_t kv_off = (size_t)(b * H_kv + h_kv) * L_stride;
+    const uint32_t* K4_base = K4 + kv_off * 16;
+    const uint32_t* V4_base = V4 + kv_off * 16;
+    const __half* Ks_base = K_scale + kv_off;
+    const __half* Vs_base = V_scale + kv_off;
+
+    for (int t = t_start + sw_id; t < t_end; t += SW16_PER_BLK) {
+        uint32_t kw = K4_base[(size_t)t * 16 + slane];
+        uint32_t vw = V4_base[(size_t)t * 16 + slane];
+        float ks = __half2float(Ks_base[t]) * inv_sqrt_d;
+        float vs = __half2float(Vs_base[t]);
+        __half2 kh2[4];
+        float vf[8];
+        #pragma unroll
+        for (int k = 0; k < 4; ++k) {
+            kh2[k] = __halves2half2(__float2half(s_cb4[(kw >> (k * 8)) & 0xFu]),
+                                    __float2half(s_cb4[(kw >> (k * 8 + 4)) & 0xFu]));
+            vf[2 * k]     = s_cb4[(vw >> (k * 8)) & 0xFu] * vs;
+            vf[2 * k + 1] = s_cb4[(vw >> (k * 8 + 4)) & 0xFu] * vs;
+        }
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            __half2 acc = __hmul2(q_reg[g][0], kh2[0]);
+            acc = __hfma2(q_reg[g][1], kh2[1], acc);
+            acc = __hfma2(q_reg[g][2], kh2[2], acc);
+            acc = __hfma2(q_reg[g][3], kh2[3], acc);
+            float dot = subwarp16_sum(__low2float(acc) + __high2float(acc)) * ks;
+            float m_new = fmaxf(m[g], dot);
+            float alpha = __expf(m[g] - m_new);
+            float beta  = __expf(dot - m_new);
+            ls[g] = ls[g] * alpha + beta;
+            #pragma unroll
+            for (int k = 0; k < 8; ++k) o[g][k] = o[g][k] * alpha + beta * vf[k];
+            m[g] = m_new;
+        }
+    }
+    reduce_16_subwarps_and_store<4>(m, ls, o, partial_O, partial_m, partial_l, b, H_kv * 2, h_blk, S, s_idx, sw_id, slane);
+}
+
+__global__ __launch_bounds__(BLOCK_THREADS, 2)
+void bitspike_s2_g8_nospill_kernel(
+    const __half* __restrict__ Q_rot,
+    const uint16_t* __restrict__ K2_sm,
+    const __half2* __restrict__ K_meta,
+    const uint16_t* __restrict__ K_res,
+    const uint32_t* __restrict__ V4,
+    const __half* __restrict__ V_scale,
+    const int* __restrict__ surv_ids,
+    const unsigned int* __restrict__ surv_counts,
+    const float* __restrict__ cb4_nested,
+    const float* __restrict__ cb4_v,
+    float* __restrict__ partial_O,
+    float* __restrict__ partial_m,
+    float* __restrict__ partial_l,
+    int H_kv, int L_stride, int S2, float inv_sqrt_d
+) {
+    __shared__ float s_cb4_n[16];
+    __shared__ float s_cb4_v[16];
+    __shared__ __half2 s_Q[4][16][4];
+    int tid = threadIdx.x;
+    int s_idx = blockIdx.x;
+    int h_blk = blockIdx.y;
+    int h_kv  = h_blk >> 1;
+    int b     = blockIdx.z;
+    int bh_kv = b * H_kv + h_kv;
+    int sw_id = tid >> 4;
+    int slane = tid & 15;
+
+    if (tid < 16) { s_cb4_n[tid] = cb4_nested[tid]; s_cb4_v[tid] = cb4_v[tid]; }
+    if (sw_id == 0) {
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            int hq = (b * (H_kv * 2) + h_blk) * 4 + g;
+            float4 qv = *reinterpret_cast<const float4*>(Q_rot + hq * HEAD_DIM + slane * 8);
+            const __half2* qp = reinterpret_cast<const __half2*>(&qv);
+            #pragma unroll
+            for (int k = 0; k < 4; ++k) s_Q[g][slane][k] = qp[k];
+        }
+    }
+    __syncthreads();
+
+    int n_surv = (int)surv_counts[bh_kv];
+    int per_split = (n_surv + S2 - 1) / S2;
+    int i_start = s_idx * per_split;
+    int i_end   = min(i_start + per_split, n_surv);
+
+    float m[4], ls[4], o[4][8];
+    #pragma unroll
+    for (int g = 0; g < 4; ++g) {
+        m[g] = -1e30f; ls[g] = 0.0f;
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) o[g][k] = 0.0f;
+    }
+
+    size_t kv_off = (size_t)bh_kv * L_stride;
+    const uint16_t* K2_base   = K2_sm + kv_off * 16;
+    const __half2*  Km_base   = K_meta + kv_off;
+    const uint16_t* Kres_base = K_res + kv_off * 16;
+    const uint32_t* V4_base   = V4 + kv_off * 16;
+    const __half*   Vs_base   = V_scale + kv_off;
+    const int*      ids_base  = surv_ids + kv_off;
+
+    for (int idx = i_start + sw_id; idx < i_end; idx += SW16_PER_BLK) {
+        int t = ids_base[idx];
+        uint16_t k2w = K2_base[(size_t)t * 16 + slane];
+        uint16_t krw = Kres_base[(size_t)t * 16 + slane];
+        uint32_t vw  = V4_base[(size_t)t * 16 + slane];
+        float ks = __low2float(Km_base[t]) * inv_sqrt_d;
+        float vs = __half2float(Vs_base[t]);
+        __half2 kh2[4];
+        float vf[8];
+        #pragma unroll
+        for (int k = 0; k < 4; ++k) {
+            uint32_t c0 = sm_to_cell((k2w >> (k * 4)) & 3u);
+            uint32_t c1 = sm_to_cell((k2w >> (k * 4 + 2)) & 3u);
+            uint32_t r0 = (krw >> (k * 4)) & 3u;
+            uint32_t r1 = (krw >> (k * 4 + 2)) & 3u;
+            kh2[k] = __halves2half2(__float2half(s_cb4_n[c0 * 4u + r0]),
+                                    __float2half(s_cb4_n[c1 * 4u + r1]));
+            vf[2 * k]     = s_cb4_v[(vw >> (k * 8)) & 0xFu] * vs;
+            vf[2 * k + 1] = s_cb4_v[(vw >> (k * 8 + 4)) & 0xFu] * vs;
+        }
+        #pragma unroll
+        for (int g = 0; g < 4; ++g) {
+            __half2 acc = __hmul2(s_Q[g][slane][0], kh2[0]);
+            acc = __hfma2(s_Q[g][slane][1], kh2[1], acc);
+            acc = __hfma2(s_Q[g][slane][2], kh2[2], acc);
+            acc = __hfma2(s_Q[g][slane][3], kh2[3], acc);
+            float z4 = subwarp16_sum(__low2float(acc) + __high2float(acc)) * ks;
+            float m_new = fmaxf(m[g], z4);
+            float alpha = __expf(m[g] - m_new);
+            float beta  = __expf(z4 - m_new);
+            ls[g] = ls[g] * alpha + beta;
+            #pragma unroll
+            for (int k = 0; k < 8; ++k) o[g][k] = o[g][k] * alpha + beta * vf[k];
+            m[g] = m_new;
+        }
+    }
+    reduce_16_subwarps_and_store<4>(m, ls, o, partial_O, partial_m, partial_l, b, H_kv * 2, h_blk, S2, s_idx, sw_id, slane);
+}
+
 extern "C" {
 
 #define DISPATCH_G_V4(G, KERNEL, grid, block, ...) \
-    if (G == 8) { hipLaunchKernelGGL((KERNEL<8>), grid, block, 0, 0, __VA_ARGS__); } \
-    else if (G == 7) { hipLaunchKernelGGL((KERNEL<7>), grid, block, 0, 0, __VA_ARGS__); } \
+    if (G == 7) { hipLaunchKernelGGL((KERNEL<7>), grid, block, 0, 0, __VA_ARGS__); } \
     else if (G == 6) { hipLaunchKernelGGL((KERNEL<6>), grid, block, 0, 0, __VA_ARGS__); } \
     else if (G == 5) { hipLaunchKernelGGL((KERNEL<5>), grid, block, 0, 0, __VA_ARGS__); } \
     else if (G == 4) { hipLaunchKernelGGL((KERNEL<4>), grid, block, 0, 0, __VA_ARGS__); } \
@@ -610,10 +865,17 @@ void launch_fp16_v4(
     void* partial_O, void* partial_m, void* partial_l, void* out_O,
     int B, int H_kv, int G, int L, int L_stride, int S, float inv_sqrt_d
 ) {
-    DISPATCH_G_V4(G, fp16_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
-        (const __half*)Q, (const __half*)K, (const __half*)V,
-        (float*)partial_O, (float*)partial_m, (float*)partial_l,
-        H_kv, L, L_stride, S, inv_sqrt_d);
+    if (G == 8) {
+        hipLaunchKernelGGL(fp16_g8_nospill_kernel, dim3(S, H_kv * 2, B), dim3(BLOCK_THREADS), 0, 0,
+            (const __half*)Q, (const __half*)K, (const __half*)V,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    } else {
+        DISPATCH_G_V4(G, fp16_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
+            (const __half*)Q, (const __half*)K, (const __half*)V,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    }
     hipLaunchKernelGGL(splitk_reduce_v3_kernel, dim3(H_kv * G, B), dim3(128), 0, 0,
         (const float*)partial_O, (const float*)partial_m, (const float*)partial_l,
         (float*)out_O, H_kv * G, S);
@@ -625,11 +887,19 @@ void launch_had4_v4(
     void* partial_O, void* partial_m, void* partial_l, void* out_O,
     int B, int H_kv, int G, int L, int L_stride, int S, float inv_sqrt_d
 ) {
-    DISPATCH_G_V4(G, had4_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
-        (const __half*)Q_rot, (const uint32_t*)K4, (const __half*)K_scale,
-        (const uint32_t*)V4, (const __half*)V_scale, (const float*)cb4,
-        (float*)partial_O, (float*)partial_m, (float*)partial_l,
-        H_kv, L, L_stride, S, inv_sqrt_d);
+    if (G == 8) {
+        hipLaunchKernelGGL(had4_g8_nospill_kernel, dim3(S, H_kv * 2, B), dim3(BLOCK_THREADS), 0, 0,
+            (const __half*)Q_rot, (const uint32_t*)K4, (const __half*)K_scale,
+            (const uint32_t*)V4, (const __half*)V_scale, (const float*)cb4,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    } else {
+        DISPATCH_G_V4(G, had4_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
+            (const __half*)Q_rot, (const uint32_t*)K4, (const __half*)K_scale,
+            (const uint32_t*)V4, (const __half*)V_scale, (const float*)cb4,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    }
     hipLaunchKernelGGL(splitk_reduce_v3_kernel, dim3(H_kv * G, B), dim3(128), 0, 0,
         (const float*)partial_O, (const float*)partial_m, (const float*)partial_l,
         (float*)out_O, H_kv * G, S);
@@ -643,13 +913,23 @@ void launch_tq3_v4(
     void* partial_O, void* partial_m, void* partial_l, void* out_O,
     int B, int H_kv, int G, int L, int L_stride, int S, float inv_sqrt_d
 ) {
-    DISPATCH_G_V4(G, tq3_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
-        (const __half*)Q_rot, (const __half*)Q_qjl,
-        (const uint16_t*)K2, (const uint8_t*)K_qjl, (const __half2*)K_meta,
-        (const uint8_t*)V3, (const __half*)V_scale,
-        (const float*)cb2, (const float*)cb3,
-        (float*)partial_O, (float*)partial_m, (float*)partial_l,
-        H_kv, L, L_stride, S, inv_sqrt_d);
+    if (G == 8) {
+        hipLaunchKernelGGL((tq3_v3_kernel<8>), dim3(S, H_kv, B), dim3(BLOCK_THREADS), 0, 0,
+            (const __half*)Q_rot, (const __half*)Q_qjl,
+            (const uint16_t*)K2, (const uint8_t*)K_qjl, (const __half2*)K_meta,
+            (const uint8_t*)V3, (const __half*)V_scale,
+            (const float*)cb2, (const float*)cb3,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    } else {
+        DISPATCH_G_V4(G, tq3_v3_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
+            (const __half*)Q_rot, (const __half*)Q_qjl,
+            (const uint16_t*)K2, (const uint8_t*)K_qjl, (const __half2*)K_meta,
+            (const uint8_t*)V3, (const __half*)V_scale,
+            (const float*)cb2, (const float*)cb3,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L, L_stride, S, inv_sqrt_d);
+    }
     hipLaunchKernelGGL(splitk_reduce_v3_kernel, dim3(H_kv * G, B), dim3(128), 0, 0,
         (const float*)partial_O, (const float*)partial_m, (const float*)partial_l,
         (float*)out_O, H_kv * G, S);
@@ -668,20 +948,37 @@ void launch_bitspike_v4(
     uint16_t h_c0_bits, uint16_t h_c1_bits
 ) {
     (void)hipMemsetAsync(surv_counts, 0, (size_t)(B * H_kv) * sizeof(unsigned int), 0);
-    DISPATCH_G_V4(G, bitspike_v3_stage1_kernel, dim3(S1, H_kv, B), dim3(BLOCK_THREADS),
-        (const __half*)Q_rot, (const float*)Q_norm,
-        (const uint32_t*)K2_sm, (const __half2*)K_meta,
-        (int*)surv_ids, (unsigned int*)surv_counts,
-        H_kv, L, L_stride, S1, inv_sqrt_d, gain_s1, kappa, tau,
-        sink_s, recent_w, h_c0_bits, h_c1_bits);
-    DISPATCH_G_V4(G, bitspike_v3_stage2_kernel, dim3(S2, H_kv, B), dim3(BLOCK_THREADS),
-        (const __half*)Q_rot,
-        (const uint16_t*)K2_sm, (const __half2*)K_meta,
-        (const uint16_t*)K_res, (const uint32_t*)V4, (const __half*)V_scale,
-        (const int*)surv_ids, (const unsigned int*)surv_counts,
-        (const float*)cb4_nested, (const float*)cb4_v,
-        (float*)partial_O, (float*)partial_m, (float*)partial_l,
-        H_kv, L_stride, S2, inv_sqrt_d);
+    if (G == 8) {
+        hipLaunchKernelGGL((bitspike_v3_stage1_kernel<8>), dim3(S1, H_kv, B), dim3(BLOCK_THREADS), 0, 0,
+            (const __half*)Q_rot, (const float*)Q_norm,
+            (const uint32_t*)K2_sm, (const __half2*)K_meta,
+            (int*)surv_ids, (unsigned int*)surv_counts,
+            H_kv, L, L_stride, S1, inv_sqrt_d, gain_s1, kappa, tau,
+            sink_s, recent_w, h_c0_bits, h_c1_bits);
+        hipLaunchKernelGGL(bitspike_s2_g8_nospill_kernel, dim3(S2, H_kv * 2, B), dim3(BLOCK_THREADS), 0, 0,
+            (const __half*)Q_rot,
+            (const uint16_t*)K2_sm, (const __half2*)K_meta,
+            (const uint16_t*)K_res, (const uint32_t*)V4, (const __half*)V_scale,
+            (const int*)surv_ids, (const unsigned int*)surv_counts,
+            (const float*)cb4_nested, (const float*)cb4_v,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L_stride, S2, inv_sqrt_d);
+    } else {
+        DISPATCH_G_V4(G, bitspike_v3_stage1_kernel, dim3(S1, H_kv, B), dim3(BLOCK_THREADS),
+            (const __half*)Q_rot, (const float*)Q_norm,
+            (const uint32_t*)K2_sm, (const __half2*)K_meta,
+            (int*)surv_ids, (unsigned int*)surv_counts,
+            H_kv, L, L_stride, S1, inv_sqrt_d, gain_s1, kappa, tau,
+            sink_s, recent_w, h_c0_bits, h_c1_bits);
+        DISPATCH_G_V4(G, bitspike_v3_stage2_kernel, dim3(S2, H_kv, B), dim3(BLOCK_THREADS),
+            (const __half*)Q_rot,
+            (const uint16_t*)K2_sm, (const __half2*)K_meta,
+            (const uint16_t*)K_res, (const uint32_t*)V4, (const __half*)V_scale,
+            (const int*)surv_ids, (const unsigned int*)surv_counts,
+            (const float*)cb4_nested, (const float*)cb4_v,
+            (float*)partial_O, (float*)partial_m, (float*)partial_l,
+            H_kv, L_stride, S2, inv_sqrt_d);
+    }
     hipLaunchKernelGGL(splitk_reduce_v3_kernel, dim3(H_kv * G, B), dim3(128), 0, 0,
         (const float*)partial_O, (const float*)partial_m, (const float*)partial_l,
         (float*)out_O, H_kv * G, S2);

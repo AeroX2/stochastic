@@ -179,6 +179,96 @@ void int4_reg_dense_kernel(
 }
 
 // ============================================================================
+// 1b. ZERO-LDS INT4 WITH DYNAMIC V-SKIP (Skips V4 load/dequant if max_g(dot-m) < -14)
+// ============================================================================
+template <int G>
+__global__ __launch_bounds__(BLOCK_THREADS, 1)
+void int4_skipv_dense_kernel(
+    const __half* __restrict__ Q,
+    const uint32_t* __restrict__ K4,
+    const __half* __restrict__ K_scale,
+    const uint32_t* __restrict__ V4,
+    const __half* __restrict__ V_scale,
+    float* __restrict__ partial_O, float* __restrict__ partial_m, float* __restrict__ partial_l,
+    int H_kv, int L, int L_stride, int S, float inv_sqrt_d
+) {
+    __shared__ __half2 s_Q[G][16][4];
+    int s_idx = blockIdx.x, h_kv = blockIdx.y, b = blockIdx.z;
+    int sw_id = threadIdx.x >> 4, slane = threadIdx.x & 15;
+    if (sw_id == 0) {
+        #pragma unroll
+        for (int g = 0; g < G; ++g) {
+            int hq = (b * H_kv + h_kv) * G + g;
+            float4 qv = *reinterpret_cast<const float4*>(Q + hq * HEAD_DIM + slane * 8);
+            const __half2* qp = reinterpret_cast<const __half2*>(&qv);
+            #pragma unroll
+            for (int k = 0; k < 4; ++k) s_Q[g][slane][k] = qp[k];
+        }
+    }
+    __syncthreads();
+
+    int tok_per_split = (L + S - 1) / S;
+    int t_start = s_idx * tok_per_split;
+    int t_end   = min(t_start + tok_per_split, L);
+
+    float m[G], ls[G], o[G][8];
+    #pragma unroll
+    for (int g = 0; g < G; ++g) { m[g] = -1e30f; ls[g] = 0.0f; for (int k = 0; k < 8; ++k) o[g][k] = 0.0f; }
+
+    size_t kv_off = (size_t)(b * H_kv + h_kv) * L_stride;
+    const uint32_t* K4_base = K4 + kv_off * 16;
+    const uint32_t* V4_base = V4 + kv_off * 16;
+    const __half* Ks_base = K_scale + kv_off;
+    const __half* Vs_base = V_scale + kv_off;
+
+    __half2 h_sub = __float2half2_rn(1032.0f);
+    for (int t = t_start + sw_id; t < t_end; t += SW16_PER_BLK) {
+        uint32_t kw = K4_base[(size_t)t * 16 + slane];
+        float ks = __half2float(Ks_base[t]) * inv_sqrt_d;
+        __half2 kh0 = unpack_2x_int4_h2(kw,       h_sub);
+        __half2 kh1 = unpack_2x_int4_h2(kw >> 8,  h_sub);
+        __half2 kh2 = unpack_2x_int4_h2(kw >> 16, h_sub);
+        __half2 kh3 = unpack_2x_int4_h2(kw >> 24, h_sub);
+
+        float dots[G];
+        bool need_v = false;
+        #pragma unroll
+        for (int g = 0; g < G; ++g) {
+            __half2 acc = __hmul2(s_Q[g][slane][0], kh0);
+            acc = __hfma2(s_Q[g][slane][1], kh1, acc);
+            acc = __hfma2(s_Q[g][slane][2], kh2, acc);
+            acc = __hfma2(s_Q[g][slane][3], kh3, acc);
+            dots[g] = sw16_sum(__low2float(acc) + __high2float(acc)) * ks;
+            if (dots[g] - m[g] >= -14.0f) need_v = true;
+        }
+        if (need_v) {
+            uint32_t vw = V4_base[(size_t)t * 16 + slane];
+            __half2 vs_h2 = __half2half2(Vs_base[t]);
+            __half2 vh0 = __hmul2(unpack_2x_int4_h2(vw,       h_sub), vs_h2);
+            __half2 vh1 = __hmul2(unpack_2x_int4_h2(vw >> 8,  h_sub), vs_h2);
+            __half2 vh2 = __hmul2(unpack_2x_int4_h2(vw >> 16, h_sub), vs_h2);
+            __half2 vh3 = __hmul2(unpack_2x_int4_h2(vw >> 24, h_sub), vs_h2);
+            float vf[8] = {
+                __low2float(vh0), __high2float(vh0), __low2float(vh1), __high2float(vh1),
+                __low2float(vh2), __high2float(vh2), __low2float(vh3), __high2float(vh3)
+            };
+            #pragma unroll
+            for (int g = 0; g < G; ++g) {
+                float dot = dots[g];
+                float m_new = fmaxf(m[g], dot);
+                float alpha = __expf(m[g] - m_new);
+                float beta  = __expf(dot - m_new);
+                ls[g] = ls[g] * alpha + beta;
+                #pragma unroll
+                for (int k = 0; k < 8; ++k) o[g][k] = o[g][k] * alpha + beta * vf[k];
+                m[g] = m_new;
+            }
+        }
+    }
+    reduce16_store<G>(m, ls, o, partial_O, partial_m, partial_l, b, H_kv, h_kv, S, s_idx, sw_id, slane);
+}
+
+// ============================================================================
 // 2. ZERO-SPILL TURBOQUANT-3B KERNEL (Fixes the 69 VGPR spills in tq3_v3<7>!)
 // ============================================================================
 template <int G>
@@ -481,6 +571,18 @@ void launch_int4_reg(
     int B, int H_kv, int G, int L, int L_stride, int S, float inv_sqrt_d
 ) {
     DISP_AUDIT(G, int4_reg_dense_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
+        (const __half*)Q, (const uint32_t*)K4, (const __half*)Ks, (const uint32_t*)V4, (const __half*)Vs,
+        (float*)pO, (float*)pm, (float*)pl, H_kv, L, L_stride, S, inv_sqrt_d);
+    hipLaunchKernelGGL(audit_splitk_reduce, dim3(H_kv * G, B), dim3(128), 0, 0,
+        (const float*)pO, (const float*)pm, (const float*)pl, (float*)oO, H_kv * G, S);
+}
+
+void launch_int4_skipv(
+    const void* Q, const void* K4, const void* Ks, const void* V4, const void* Vs,
+    void* pO, void* pm, void* pl, void* oO,
+    int B, int H_kv, int G, int L, int L_stride, int S, float inv_sqrt_d
+) {
+    DISP_AUDIT(G, int4_skipv_dense_kernel, dim3(S, H_kv, B), dim3(BLOCK_THREADS),
         (const __half*)Q, (const uint32_t*)K4, (const __half*)Ks, (const uint32_t*)V4, (const __half*)Vs,
         (float*)pO, (float*)pm, (float*)pl, H_kv, L, L_stride, S, inv_sqrt_d);
     hipLaunchKernelGGL(audit_splitk_reduce, dim3(H_kv * G, B), dim3(128), 0, 0,

@@ -683,7 +683,8 @@ def main():
         for name, mode, cfg, vb in methods:
             nlls = per_nll[name]; ppl = math.exp(float(np.mean(nlls))); dppl = (ppl/fp16_p - 1.0)*100.0
             lm = np.mean(np.array(per_surv[name]), axis=0).tolist(); mu = float(np.mean(lm))
-            bw = 0.5*(2.25 + mu*(2.0+4.125)) if mode == "hip_bitspike" else (0.5*(2.25 + mu*4.125) if mode == "ablation_no_kref" else vb)
+            s1_b = model.d / 4.0 + 4.0
+            bw = (s1_b + mu * (model.d + 14.0)) * 8.0 / (2.0 * model.d) if mode == "hip_bitspike" else ((s1_b + mu * (0.75 * model.d + 14.0)) * 8.0 / (2.0 * model.d) if mode == "ablation_no_kref" else vb)
             st_tq3, st_kivi, st_nr = paired_stats(nlls, tq3_n), paired_stats(nlls, kivi_n), paired_stats(nlls, nr_n)
             print(f"{name:<22} | {ppl:8.4f} | {dppl:+7.2f}% | {mu*100:5.2f}% | {bw:6.3f} | {st_tq3['wilcoxon_p']:9.2e} | {st_kivi['wilcoxon_p']:9.2e}")
             summary[name] = {

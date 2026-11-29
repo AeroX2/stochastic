@@ -294,7 +294,8 @@ def run_streamed_ppl(model: NVMeStreamedAWQQwen2, runner: PackedRunnerV4, val_to
     for name, mode, cfg, vb in methods:
         nlls = per_nll[name]; ppl = math.exp(float(np.mean(nlls))); dppl = (ppl/fp16_p - 1.0)*100.0
         lm = np.mean(np.array(per_surv[name]), axis=0).tolist(); mu = float(np.mean(lm))
-        bw = 0.5*(2.25 + mu*(2.0+4.125)) if mode == "hip_bitspike" else (0.5*(2.25 + mu*4.125) if mode == "ablation_no_kref" else vb)
+        s1_b = model.d / 4.0 + 4.0
+        bw = (s1_b + mu * (model.d + 14.0)) * 8.0 / (2.0 * model.d) if mode == "hip_bitspike" else ((s1_b + mu * (0.75 * model.d + 14.0)) * 8.0 / (2.0 * model.d) if mode == "ablation_no_kref" else vb)
         st_tq3, st_kivi, st_nr = paired_stats(nlls, tq3_n), paired_stats(nlls, kivi_n), paired_stats(nlls, nr_n)
         print(f"{name:<22} | {ppl:8.4f} | {dppl:+7.2f}% | {mu*100:5.2f}% | {bw:6.3f} | {st_tq3['wilcoxon_p']:9.2e} | {st_kivi['wilcoxon_p']:9.2e}")
         summary[name] = {
@@ -439,6 +440,25 @@ def run_streamed_real_gpu(model: NVMeStreamedAWQQwen2, lib, cbs, val_tokens, len
     c1_b = int(np.float16(cbs["cb2"][3].item()).view(np.uint16))
     inv_sqrt_d = 1.0 / math.sqrt(model.d)
 
+    flush_buf = torch.empty(8 * 1024 * 1024, dtype=torch.int32, device="cuda")
+
+    def bench_cold(fn, warmup=2, iters=10):
+        for _ in range(warmup):
+            flush_buf.zero_()
+            fn()
+        torch.cuda.synchronize()
+        ts = []
+        for _ in range(iters):
+            flush_buf.zero_()
+            s_ev = torch.cuda.Event(enable_timing=True)
+            e_ev = torch.cuda.Event(enable_timing=True)
+            s_ev.record()
+            fn()
+            e_ev.record()
+            torch.cuda.synchronize()
+            ts.append(s_ev.elapsed_time(e_ev) * 1000.0)
+        return float(np.median(ts))
+
     all_res = {}
     for L in lengths:
         print(f"\n[Streamed Real W4 Activations] Capturing & timing native L={L} layer-by-layer across {model.n_layers}L...")
@@ -484,18 +504,18 @@ def run_streamed_real_gpu(model: NVMeStreamedAWQQwen2, lib, cbs, val_tokens, len
                 Qjh = torch.matmul(torch.matmul(Q, H_k.t()), H_qjl.t()).half().contiguous()
                 Qn = Q.norm(dim=-1).contiguous()
 
-                tf, _, _ = bench_kernel(lambda: lib.launch_fp16_v4(Qh.data_ptr(), Kh.data_ptr(), Vh.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d), warmup=2, iters=10)
+                tf = bench_cold(lambda: lib.launch_fp16_v4(Qh.data_ptr(), Kh.data_ptr(), Vh.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d))
                 del Kh, Vh
                 K4, Ks, _ = pack_had4_tensor(K, H_k, cb4_g, cbs["b4"].cuda())
                 V4, Vs, _ = pack_had4_tensor(V, H_v, cb4_g, cbs["b4"].cuda())
-                th4, _, _ = bench_kernel(lambda: lib.launch_had4_v4(Qrh.data_ptr(), K4.data_ptr(), Ks.data_ptr(), V4.data_ptr(), Vs.data_ptr(), cb4_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d), warmup=2, iters=10)
+                th4 = bench_cold(lambda: lib.launch_had4_v4(Qrh.data_ptr(), K4.data_ptr(), Ks.data_ptr(), V4.data_ptr(), Vs.data_ptr(), cb4_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d))
                 del K4, Ks, V4, Vs
                 k2p, kqp, km, v3p, v3s, _, _ = pack_tq3_tensors(K, V, H_k, H_qjl, H_v, cbs)
-                ttq, _, _ = bench_kernel(lambda: lib.launch_tq3_v4(Qrh.data_ptr(), Qjh.data_ptr(), k2p.data_ptr(), kqp.data_ptr(), km.data_ptr(), v3p.data_ptr(), v3s.data_ptr(), cb2_g.data_ptr(), cb3_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d), warmup=2, iters=10)
+                ttq = bench_cold(lambda: lib.launch_tq3_v4(Qrh.data_ptr(), Qjh.data_ptr(), k2p.data_ptr(), kqp.data_ptr(), km.data_ptr(), v3p.data_ptr(), v3s.data_ptr(), cb2_g.data_ptr(), cb3_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, inv_sqrt_d))
                 del k2p, kqp, km, v3p, v3s
                 K2s, Kmeta, Kres, V4b, Vsb, _, _, _, _ = pack_bitspike_v2_tensors(K, V, H_k, H_v, cbs)
                 for tag_bs, kappa, tau in [("fast", 1.2, 3.5), ("bal", 1.5, 4.5), ("acc", 2.0, 5.5)]:
-                    tb, _, _ = bench_kernel(lambda: lib.launch_bitspike_v4(Qrh.data_ptr(), Qn.data_ptr(), K2s.data_ptr(), Kmeta.data_ptr(), Kres.data_ptr(), V4b.data_ptr(), Vsb.data_ptr(), sids.data_ptr(), scnt.data_ptr(), cb4n_g.data_ptr(), cb4_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, S, inv_sqrt_d, gain_s1, kappa, tau, 4, 64, c0_b, c1_b), warmup=2, iters=10)
+                    tb = bench_cold(lambda: lib.launch_bitspike_v4(Qrh.data_ptr(), Qn.data_ptr(), K2s.data_ptr(), Kmeta.data_ptr(), Kres.data_ptr(), V4b.data_ptr(), Vsb.data_ptr(), sids.data_ptr(), scnt.data_ptr(), cb4n_g.data_ptr(), cb4_g.data_ptr(), pO.data_ptr(), pm.data_ptr(), pl.data_ptr(), oO.data_ptr(), B, model.H_kv, model.G, L, L, S, S, inv_sqrt_d, gain_s1, kappa, tau, 4, 64, c0_b, c1_b))
                     torch.cuda.synchronize()
                     sums[B][tag_bs] += tb
                     sums[B]["survs"][tag_bs].append(scnt.float().sum().item() / float(B * model.H_kv * L))

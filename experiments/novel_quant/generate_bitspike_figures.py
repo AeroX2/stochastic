@@ -117,26 +117,34 @@ def fig14_pareto(D):
             span = max(0.7, y_nr - fp16_ppl)
             ax.set_ylim(fp16_ppl - span * 0.14, y_nr + span * 0.16)
         else:
-            # SmolLM2-1.7B: TQ3 (115.8) and No-KRef (162.2) collapse off-scale!
+            # SmolLM2-1.7B: No-KRef and Had-2b collapse off-scale; TQ3 (11.28) is on-plot!
             ax.text(
-                1.30, 11.12,
-                f"Off-scale collapses at d=64:\n"
-                f"• TurboQuant-3b: {m['tq3_hip']['ppl']:.1f} (+1,232%)\n"
-                f"• Ablation No-KRef: {m['abl_NO_KREF']['ppl']:.1f} (+1,767%)\n"
-                f"• Hadamard-2b: {m['had2_dense']['ppl']:.1f} (+2,205%)",
+                1.30, 11.28,
+                f"Off-scale 2-bit collapses at d=64:\n"
+                f"• Ablation No-KRef: {m['abl_NO_KREF']['ppl']:.1f} (+{m['abl_NO_KREF']['dppl_pct']:,.0f}%)\n"
+                f"• Hadamard-2b: {m['had2_dense']['ppl']:.1f} (+{m['had2_dense']['dppl_pct']:,.0f}%)",
                 fontsize=7.9, color="#991b1b", fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.32", fc="#fef2f2", ec="#dc2626", lw=0.9),
             )
             ax.annotate(
                 f"Had-3b ({m['had3_dense']['ppl']:.2f})",
                 xy=(m["had3_dense"]["active_bw_bits_per_elem"], m["had3_dense"]["ppl"]),
-                xytext=(m["had3_dense"]["active_bw_bits_per_elem"] + 0.14, m["had3_dense"]["ppl"] - 0.06),
+                xytext=(m["had3_dense"]["active_bw_bits_per_elem"] + 0.14, m["had3_dense"]["ppl"] + 0.04),
                 fontsize=8.0, color="#c2410c", fontweight="bold",
             )
             ax.annotate(
-                "Adaptive BitSpike-Bal (9.17)\nbeats Fixed Top-3% (9.35) &\nKIVI-2b (9.70, p=5.7e-6)",
+                f"TQ3 ({m['tq3_hip']['ppl']:.2f})",
+                xy=(m["tq3_hip"]["active_bw_bits_per_elem"], m["tq3_hip"]["ppl"]),
+                xytext=(m["tq3_hip"]["active_bw_bits_per_elem"] + 0.14, m["tq3_hip"]["ppl"] - 0.16),
+                fontsize=8.0, color="#b2182b", fontweight="bold",
+            )
+            p_kivi = m["bitspike_hip_bal"]["vs_kivi"]["wilcoxon_p"]
+            ax.annotate(
+                f"Adaptive BitSpike-Bal ({m['bitspike_hip_bal']['ppl']:.2f})\n"
+                f"beats Fixed Top-3% ({m['abl_fixed_topk3']['ppl']:.2f}) &\n"
+                f"KIVI-2b ({m['kivi_2b']['ppl']:.2f}, p={p_kivi:.1e})",
                 xy=(bs_bw[1], bs_ppl[1]),
-                xytext=(1.78, 9.85),
+                xytext=(1.88, 9.95),
                 arrowprops=dict(arrowstyle="->", color="#009e73", lw=1.4),
                 fontsize=8.0, fontweight="bold", color="#006b4e",
                 bbox=dict(boxstyle="round,pad=0.28", fc="#eefaf6", ec="#009e73", lw=0.8),

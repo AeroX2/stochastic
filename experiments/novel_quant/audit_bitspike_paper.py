@@ -129,13 +129,17 @@ for fn in [
     assert data[fn]["unique_target_tokens"] == 10220, f"Wrong token count in {fn}"
 print("[PASS] 6. 20 strictly non-overlapping 4k windows (10,220 unique target tokens/model) confirmed across all 5 models")
 
-# 7. Verify honest prior-art attribution for Smooth-K / SageAttention & tq3_v3<7> spill disclosure
+# 7. Verify honest prior-art attribution, spill/bug disclosures, and ZERO overclaimed strings!
 assert "SageAttention" in PAPER and "Smooth K" in PAPER and "NSNQuant" in PAPER
 assert "SageAttention" in README
-assert "69 VGPR" in PAPER and "69-VGPR" in README
-print("[PASS] 7. Honest prior-art attribution (SageAttention Smooth-K) & 69-VGPR TQ3 spill disclosure verified in PAPER & README")
+assert "69-VGPR" in PAPER and "69-VGPR" in README
+assert "7-VGPR" in PAPER and "7-VGPR" in README
+for forbidden in ["115.78", "+1,232%", "2.74×", "Theorem (Two-Sided Error-Certified"]:
+    assert forbidden not in PAPER, f"Found stale/invalid claim in PAPER: {forbidden}"
+    assert forbidden not in README, f"Found stale/invalid claim in README: {forbidden}"
+print("[PASS] 7. Honest attributions, spill disclosures, and zero stale/overclaimed strings verified in PAPER & README")
 
-# 8. Verify ALL 14 new scaling, hybrid D=256, hostile audit, and live llama.cpp JSONs!
+# 8. Verify ALL 14 new scaling, hybrid D=256, cold-L2 hostile audit (incl. INT4_SkipV), and live llama.cpp JSONs!
 v4_files = [
     "rigorous_qwen25_14b_awq_20seq.json",
     "niah_hard_qwen25_14b_awq_8k.json",
@@ -189,14 +193,16 @@ for fn in [
         ])
 
 for c in hostile["cases"]:
+    assert c.get("cold_l2_flush_mb") == 32, f"Missing 32 MB L2 flush in {c['name']}"
     new_checks.extend([
         f"{c['fp16_us']:.1f}",
         f"{c['int4_reg_us']:.1f}",
+        f"{c['int4_skipv_us']:.1f}",
         f"{c['tq3_nospill_us']:.1f}",
         f"{c['bitspike_plus_fwht_us']:.1f}",
     ])
 
-ppl_lb = lb["perplexity_14b_c1024_b1_ub1"]
+ppl_lb = lb["perplexity_14b_c4096_2chunks"]
 new_checks.extend([
     f"{ppl_lb['f16_kv']['ppl']:.4f}",
     f"{ppl_lb['q4_0_kv']['ppl']:.4f}",
@@ -212,6 +218,6 @@ for meth in ["f16_kv", "q4_0_kv", "bitspike_kv"]:
 
 missing_new = [tok for tok in new_checks if tok not in PAPER]
 assert not missing_new, f"Paper missing verified scaling/audit/llama.cpp numbers: {missing_new}"
-print(f"[PASS] 8. All {len(new_checks)}/{len(new_checks)} scaling (14B->72B), hybrid D=256, hostile 0-spill audit & llama.cpp entries match JSONs exactly!")
+print(f"[PASS] 8. All {len(new_checks)}/{len(new_checks)} scaling (14B->72B 0-spill), hybrid D=256, cold-L2 audit (incl. INT4_SkipV) & llama.cpp entries match JSONs exactly!")
 
 print("\nALL 8 AUDIT CHECKS ACROSS 27 JSON ARTIFACTS PASSED 100%!")

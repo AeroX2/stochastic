@@ -284,7 +284,7 @@ class PackedKernelRunner:
             rn_k = res_k.norm(dim=-1, keepdim=True)
             res_qjl = torch.matmul(res_k, self.H_qjl.t())
             qjl_sgn = torch.where(res_qjl >= 0, 1.0, -1.0)
-            qjl_scale = rn_k * math.sqrt(math.pi / 2.0) / float(self.d)
+            qjl_scale = rn_k * math.sqrt(math.pi / 2.0) / math.sqrt(float(self.d))
             Vqr, _ = quantize_hadamard_lm(V_full, self.H_v, self.cb3_g, self.cbs["b3"].cuda())
             Vq = torch.matmul(Vqr, self.H_v)
         elif mode in ("ablation_no_kref", "ablation_fixed_topk", "bitspike_3b_nested", "bitspike_4b_pyt"):
@@ -600,14 +600,17 @@ def main():
         layer_mean = np.mean(np.array(per_method_layer_survs[name]), axis=0).tolist()
         mean_u = float(np.mean(layer_mean))
 
-        if mode in ("hip_bitspike", "bitspike_4b_pyt"):
-            bw = 0.5 * (2.25 + mean_u * (2.0 + 4.125))
+        s1_bytes = d / 4.0 + 4.0  # K2_sm + K_meta (36 B at d=128)
+        if mode in ("hip_bitspike", "bitspike_4b_pyt", "ablation_fixed_topk"):
+            # Stage-2 exact kernel traffic: K2_sm + K_meta re-read + K_res + V4 + V_scale + surv_ids R/W (142 B at d=128)
+            s2_bytes = d + 14.0
+            bw = (s1_bytes + mean_u * s2_bytes) * 8.0 / (2.0 * d)
         elif mode == "bitspike_3b_nested":
-            bw = 0.5 * (2.25 + mean_u * (1.0 + 3.125))
+            s2_bytes = 0.75 * d + 14.0  # 110 B at d=128
+            bw = (s1_bytes + mean_u * s2_bytes) * 8.0 / (2.0 * d)
         elif mode == "ablation_no_kref":
-            bw = 0.5 * (2.25 + mean_u * 4.125)
-        elif mode == "ablation_fixed_topk":
-            bw = 0.5 * (2.25 + mean_u * (2.0 + 4.125))
+            s2_bytes = 0.75 * d + 14.0  # K2_sm + K_meta + V4 + V_scale + surv_ids R/W (110 B at d=128)
+            bw = (s1_bytes + mean_u * s2_bytes) * 8.0 / (2.0 * d)
         else:
             bw = vram_b
 

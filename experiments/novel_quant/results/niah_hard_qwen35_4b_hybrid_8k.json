@@ -1,6 +1,6 @@
 {
   "model": "/home/james/models/hf_bitspike_eval/Qwen3.5-4B",
-  "artifact_sha256": "b5661f8508d0017a132ab329d151033d0fea4c88850edf6be840befafb00744c",
+  "artifact_sha256": "ed469ce551069c3ca75afda41cfaa84383c72a1685f3b97ec6d2b765f80d3fb9",
   "ctx": 8192,
   "niah": {
     "fp16_hip": {
@@ -8,7 +8,7 @@
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.0073338191956281665,
+      "mean_pk_nll": 0.007329545961692929,
       "gqa_union_surv": 1.0
     },
     "had4_hip": {
@@ -16,7 +16,7 @@
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.008676370745524764,
+      "mean_pk_nll": 0.008508614171296358,
       "gqa_union_surv": 1.0
     },
     "tq3_pyt": {
@@ -24,7 +24,7 @@
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.01160711762495339,
+      "mean_pk_nll": 0.0066735895816236734,
       "gqa_union_surv": 1.0
     },
     "kivi_2b": {
@@ -32,7 +32,7 @@
       "total_trials": 10,
       "exact_acc": 0.9,
       "digit_acc": 0.9857142857142858,
-      "mean_pk_nll": 0.08776041511446238,
+      "mean_pk_nll": 0.08585450677201152,
       "gqa_union_surv": 1.0
     },
     "abl_NO_KREF": {
@@ -40,32 +40,32 @@
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.01491080829873681,
-      "gqa_union_surv": 0.0919288842473179
+      "mean_pk_nll": 0.01962966131977737,
+      "gqa_union_surv": 0.09211704470217227
     },
     "bitspike_hip_fast": {
       "exact_hits": 10,
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.009229245828464627,
-      "gqa_union_surv": 0.0784408462926093
+      "mean_pk_nll": 0.009376839222386479,
+      "gqa_union_surv": 0.07841081576285316
     },
     "bitspike_hip_bal": {
       "exact_hits": 10,
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.009436409547924995,
-      "gqa_union_surv": 0.1674900618756394
+      "mean_pk_nll": 0.009549701446667313,
+      "gqa_union_surv": 0.16847351894767754
     },
     "bitspike_hip_acc": {
       "exact_hits": 10,
       "total_trials": 10,
       "exact_acc": 1.0,
       "digit_acc": 1.0,
-      "mean_pk_nll": 0.008089798642322421,
-      "gqa_union_surv": 0.33928070455250525
+      "mean_pk_nll": 0.008230441436171531,
+      "gqa_union_surv": 0.3401477135990088
     }
   }
 }
